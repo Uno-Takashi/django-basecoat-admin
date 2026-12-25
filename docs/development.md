@@ -34,6 +34,7 @@ uv.
 | `uv run nox` | All ten combinations of Django and Python, against the built package |
 | `uv run nox -t django-6.1` | One Django with all its Python versions |
 | `uv run nox -s e2e` | The browser tests on Django 5.2 and 6.1 |
+| `uv run nox -s package` | The wheel in a new, empty project, with `collectstatic` and hashed file names |
 | `uv run ruff check . && uv run ruff format --check .` | Style |
 
 The browser tests include an accessibility check with axe. Every test fails when a page reports an error in the console.
@@ -96,5 +97,5 @@ A new option needs a test, a line in these documents and, if django-unfold does 
 ## A release
 
 1. Set the version in `src/basecoat_admin/__init__.py` and date the entry in `CHANGELOG.md`.
-2. `uv build`, and look at the content of the wheel.
+2. `uv run nox -s package` and `uv build`. For PyPI, give the pictures in `README.md` complete addresses.
 3. Tag the commit. Publishing to PyPI is not automated yet.

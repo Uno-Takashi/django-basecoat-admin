@@ -56,6 +56,11 @@ jobs:
           UV_PYTHON_PREFERENCE: only-managed
           DJANGO: ${{ matrix.django }}
         run: uv run nox -t "django-$DJANGO"
+      - name: The wheel in an empty project
+        env:
+          UV_PYTHON_PREFERENCE: only-managed
+          DJANGO: ${{ matrix.django }}
+        run: uv run nox -s "package(django='$DJANGO')"
 
   browser:
     name: Browser, Django ${{ matrix.django }}

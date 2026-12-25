@@ -1,5 +1,7 @@
 """The version matrix. `uv run nox` runs everything; `uv run nox -t django-6.1` runs one Django."""
 
+from pathlib import Path
+
 import nox
 
 nox.options.default_venv_backend = "uv"
@@ -44,6 +46,19 @@ def e2e(session: nox.Session, django: str) -> None:
     session.install("--reinstall-package", project["project"]["name"], ".")
     session.run("playwright", "install", *(["--with-deps"] if "CI" in session.env else []), "chromium")
     session.run("pytest", "tests/e2e", "-n", "4", "--dist", "load", *session.posargs)
+
+
+@nox.session(python="3.14")
+@nox.parametrize("django", ["5.2", "6.0", "6.1"])
+def package(session: nox.Session, django: str) -> None:
+    """The wheel with nothing but Django, in a new project with the settings of a production server."""
+    folder = Path(session.create_tmp())
+    session.run("uv", "build", "--quiet", "--out-dir", str(folder / "dist"), external=True)
+    [wheel] = (folder / "dist").glob("*.whl")
+    session.install(f"django~={django}.0", str(wheel))
+    project = folder / "project"
+    project.mkdir()
+    session.run("python", "scripts/check_package.py", str(project))
 
 
 @nox.session

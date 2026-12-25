@@ -67,7 +67,7 @@
 - [x] T029 Browser tests with a strict policy in tests/e2e/
 - [x] T030 Visual review in light, dark and mobile
 - [x] T031 README, docs/, docs/unfold-parity.md, THIRD_PARTY_NOTICES.md, CHANGELOG.md, CI workflow
-- [ ] T032 Build the wheel and install it into an empty project
+- [x] T032 Build the wheel and install it into an empty project
 
 ## Dependencies
 
