@@ -5,8 +5,10 @@ from typing import Any
 
 from django import template
 from django.conf import settings
+from django.contrib.admin.templatetags.admin_modify import submit_row
 from django.contrib.admin.views.main import PAGE_VAR
 from django.forms import BoundField, Media
+from django.template.loader import select_template
 from django.urls import NoReverseMatch, reverse
 from django.utils.html import format_html_join
 from django.utils.safestring import SafeString, mark_safe
@@ -178,6 +180,31 @@ def styled_checkbox(html: str) -> str:
         if plain in html:
             return mark_safe(html.replace(plain, with_class, 1))  # noqa: S308
     return html
+
+
+# Forms
+
+
+@register.simple_tag(takes_context=True)
+def change_form_actions(context: template.Context) -> SafeString:
+    """The menu of actions above a form, a feature of Django 6.1. Its own tag only exists there."""
+    opts = context["opts"]
+    found = select_template(
+        [
+            f"admin/{opts.app_label}/{opts.model_name}/change_form_actions.html",
+            f"admin/{opts.app_label}/change_form_actions.html",
+            "admin/change_form_actions.html",
+        ]
+    )
+    return found.render(context.flatten())
+
+
+@register.simple_tag(takes_context=True)
+def default_submit_name(context: template.Context) -> str:
+    """Name of the first save button that the form shows."""
+    shown = submit_row(context)
+    names = {"show_save": "_save", "show_save_and_continue": "_continue"}
+    return next((name for flag, name in names.items() if shown.get(flag)), "")
 
 
 # Form fields

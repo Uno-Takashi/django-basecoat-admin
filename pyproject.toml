@@ -57,7 +57,12 @@ pythonpath = ["tests"]
 testpaths = ["tests"]
 # Parallel by default; use `-n0` to debug.
 addopts = ["-n", "auto", "--dist", "loadscope", "-ra", "--strict-markers"]
-filterwarnings = ["error", "ignore::ResourceWarning"]
+filterwarnings = [
+    "error",
+    "ignore::ResourceWarning",
+    # Django 5.2, for the `URLField` of the example project.
+    "ignore:The default scheme will be changed",
+]
 markers = ["e2e: runs a real browser"]
 
 [tool.ruff]

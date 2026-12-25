@@ -55,6 +55,27 @@ for (const file of readdirSync(join(modules, 'lucide-static/icons')).sort()) {
 }
 writeFileSync(target(`${PACKAGE}/data/lucide.json`), `${JSON.stringify(icons)}\n`);
 
+// Pictures for markup that only CSS can reach. Their colours fit light and dark pages.
+for (const [name, icon, colour] of [
+  ['yes', 'circle-check', '#16a34a'],
+  ['no', 'circle-x', '#dc2626'],
+  ['unknown', 'circle-question-mark', '#737373'],
+  ['calendar', 'calendar', '#737373'],
+  ['clock', 'clock', '#737373'],
+  ['search', 'search', '#737373'],
+  ['left', 'chevron-left', '#737373'],
+  ['right', 'chevron-right', '#737373'],
+  ['add', 'plus', '#737373'],
+  ['change', 'pencil', '#737373'],
+  ['delete', 'trash-2', '#737373'],
+  ['view', 'eye', '#737373'],
+]) {
+  writeFileSync(
+    target(`${STATIC}/img/${name}.svg`),
+    `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="${colour}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icons[icon]}</svg>\n`,
+  );
+}
+
 // Tailwind's colour scales for THEME_ACCENT and THEME_BASE.
 const theme = readFileSync(join(modules, 'tailwindcss/theme.css'), 'utf8');
 const scales = {};

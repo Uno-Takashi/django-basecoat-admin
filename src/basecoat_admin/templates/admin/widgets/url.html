@@ -1,0 +1,1 @@
+{% if url_valid %}<div class="url"><p>{{ current_label }} <a href="{{ widget.href }}">{{ widget.value }}</a></p>{% endif %}{% include "django/forms/widgets/input.html" %}{% if url_valid %}</div>{% endif %}

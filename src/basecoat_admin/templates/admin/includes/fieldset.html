@@ -1,0 +1,40 @@
+{% load basecoat_admin %}
+<fieldset class="module aligned{% if not heading_level or heading_level == 2 %} card{% endif %} {{ fieldset.classes }}"{% if fieldset.name %} aria-labelledby="{{ prefix }}-{{ id_prefix }}-{{ id_suffix }}-heading"{% endif %}>
+  {% if fieldset.name %}
+  {% if fieldset.is_collapsible %}<details><summary>{% endif %}
+  <h{{ heading_level|default:2 }} id="{{ prefix }}-{{ id_prefix }}-{{ id_suffix }}-heading" class="fieldset-heading">{{ fieldset.name }}</h{{ heading_level|default:2 }}>
+  {% if fieldset.is_collapsible %}{% icon "chevron-down" %}</summary>{% endif %}
+  {% endif %}
+  {% if fieldset.description %}<div class="description">{{ fieldset.description|safe }}</div>{% endif %}
+  <div class="fieldset-body">
+    {% for line in fieldset %}
+    <div class="form-row{% if line.fields|length != 1 %} flex-container form-multiline{% endif %}{% if not line.has_visible_field %} hidden{% endif %}{% for field in line %}{% if field.field.name %} field-{{ field.field.name }}{% endif %}{% endfor %}">
+      {% for field in line %}
+      {% with several=line.fields|length|add:"-1" %}
+      <{% if field.field.use_fieldset %}fieldset{% if field.field.help_text %} aria-describedby="{{ field.field.auto_id }}_helptext"{% endif %}{% else %}div{% endif %} class="field{% if several %} fieldBox{% if field.field.name %} field-{{ field.field.name }}{% endif %}{% endif %}{% if field.errors %} errors{% endif %}{% if field.field.is_hidden %} hidden{% endif %}{% if field.is_checkbox %} checkbox-row{% endif %}"{% if field.errors %} data-invalid="true"{% endif %}{% if field.is_checkbox %} data-orientation="horizontal"{% endif %}>
+        {% if field.is_checkbox %}
+        {{ field.field|styled }}
+        <section>
+          <label for="{{ field.field.id_for_label }}"{% if field.field.field.required %} class="required"{% endif %}>{{ field.field.label|capfirst }}</label>
+          {% if field.field.help_text %}<div class="help" id="{{ field.field.auto_id }}_helptext">{{ field.field.help_text|safe }}</div>{% endif %}
+          {% if field.errors %}<div role="alert">{{ field.errors }}</div>{% endif %}
+        </section>
+        {% elif field.is_readonly %}
+        <span class="field-label">{{ field.field.label|capfirst }}</span>
+        <div class="readonly">{{ field.contents }}</div>
+        {% if field.field.help_text %}<div class="help">{{ field.field.help_text|safe }}</div>{% endif %}
+        {% else %}
+        {% if field.field.use_fieldset %}<legend{% if field.field.field.required %} class="required"{% endif %}>{{ field.field.label|capfirst }}</legend>
+        {% else %}<label for="{{ field.field.id_for_label }}"{% if field.field.field.required %} class="required"{% endif %}>{{ field.field.label|capfirst }}</label>{% endif %}
+        <div class="control">{{ field.field|styled }}</div>
+        {% if field.field.help_text %}<div class="help{% if field.field.is_hidden %} hidden{% endif %}"{% if field.field.auto_id %} id="{{ field.field.auto_id }}_helptext"{% endif %}>{{ field.field.help_text|safe }}</div>{% endif %}
+        {% if field.errors %}<div role="alert">{{ field.errors }}</div>{% endif %}
+        {% endif %}
+      </{% if field.field.use_fieldset %}fieldset{% else %}div{% endif %}>
+      {% endwith %}
+      {% endfor %}
+    </div>
+    {% endfor %}
+  </div>
+  {% if fieldset.name and fieldset.is_collapsible %}</details>{% endif %}
+</fieldset>
