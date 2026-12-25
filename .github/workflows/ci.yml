@@ -69,6 +69,33 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
+  environments:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Lowest versions, os: ubuntu-latest, sessions: lowest }
+          - { name: PyPy, os: ubuntu-latest, sessions: "tests(django=5.2, python=pypy3.11)" }
+          - { name: Windows, os: windows-latest, sessions: &both "tests(django=5.2, python=3.10)|tests(django=6.1, python=3.14)|package(django='6.1')" }
+          - { name: macOS, os: macos-latest, sessions: *both }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+        with:
+          enable-cache: true
+      - run: uv sync --frozen
+      - shell: bash
+        env:
+          UV_PYTHON_PREFERENCE: only-managed
+          SESSIONS: ${{ matrix.sessions }}
+        run: |
+          IFS='|' read -ra sessions <<< "$SESSIONS"
+          uv run nox -s "${sessions[@]}"
+
   coverage:
     name: Coverage
     needs: tests
@@ -133,7 +160,7 @@ jobs:
   publish:
     name: Publish the preview and the coverage
     if: github.ref == 'refs/heads/main'
-    needs: [lint, tests, coverage, preview, browser]
+    needs: [lint, tests, environments, coverage, preview, browser]
     runs-on: ubuntu-latest
     permissions:
       pages: write

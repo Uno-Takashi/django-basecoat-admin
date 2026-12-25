@@ -56,7 +56,7 @@ def check_static_files(html: str, folder: Path) -> set[str]:
 def main() -> None:
     folder = Path(sys.argv[1]).resolve()
     subprocess.run([sys.executable, "-m", "django", "startproject", "shop", folder], check=True)  # noqa: S603
-    with (folder / "shop" / "settings.py").open("a") as settings:
+    with (folder / "shop" / "settings.py").open("a", encoding="utf-8") as settings:
         settings.write(PRODUCTION)
     manage(folder, "check", "--fail-level", "WARNING")
     manage(folder, "migrate", "--verbosity", "0")

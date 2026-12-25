@@ -30,7 +30,7 @@ def imported_modules(file: Path) -> set[str]:
     """Absolute names; relative imports are resolved against the package."""
     package = file.relative_to(ROOT.parent).parent.parts
     names = set()
-    for node in ast.walk(ast.parse(file.read_text())):
+    for node in ast.walk(ast.parse(file.read_text(encoding="utf-8"))):
         if isinstance(node, ast.Import):
             names |= {alias.name for alias in node.names}
         elif isinstance(node, ast.ImportFrom):

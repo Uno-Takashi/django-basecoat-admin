@@ -20,24 +20,26 @@ BLOCK = re.compile(r"^( *)```(\w+)\n(.*?)^\1```$", re.MULTILINE | re.DOTALL)
 
 
 def text(name: str) -> str:
-    return (ROOT / "docs" / name).read_text()
+    return (ROOT / "docs" / name).read_text(encoding="utf-8")
 
 
 def blocks(document: Path, language: str) -> list[str]:
     return [
-        textwrap.dedent(code) for _, found, code in BLOCK.findall(document.read_text()) if found == language
+        textwrap.dedent(code)
+        for _, found, code in BLOCK.findall(document.read_text(encoding="utf-8"))
+        if found == language
     ]
 
 
 def anchors(document: Path) -> set[str]:
     """The names that GitHub gives to headings."""
-    headings = re.findall(r"^#+ (.+)$", document.read_text(), re.MULTILINE)
+    headings = re.findall(r"^#+ (.+)$", document.read_text(encoding="utf-8"), re.MULTILINE)
     return {re.sub(r"[^\w\- ]", "", heading.lower()).replace(" ", "-") for heading in headings}
 
 
 @pytest.mark.parametrize("document", DOCUMENTS, ids=lambda document: document.name)
 def test_links(document):
-    for target in re.findall(r"\]\(([^)\s]+)\)", document.read_text()):
+    for target in re.findall(r"\]\(([^)\s]+)\)", document.read_text(encoding="utf-8")):
         if not target.startswith("http"):
             path, _, anchor = target.partition("#")
             linked = (document.parent / path).resolve() if path else document
@@ -104,7 +106,7 @@ def test_every_filter_and_widget_is_described():
         if inspect.isclass(value) and value.__module__ == filters.__name__ and issubclass(value, ListFilter)
     } - helpers
     assert {name for name in names if f"`{name}`" not in text("lists.md")} == set()
-    assert f"{len(names)} filters" in (ROOT / "README.md").read_text()
+    assert f"{len(names)} filters" in (ROOT / "README.md").read_text(encoding="utf-8")
     for name, value in vars(widgets).items():
         if inspect.isclass(value) and value.__module__ == widgets.__name__ and issubclass(value, Widget):
             assert f"`{name}`" in text("forms.md"), name
@@ -116,7 +118,7 @@ def test_every_component_is_described():
         assert f"`{template.relative_to(folder).as_posix()}`" in text("components.md"), template
 
 
-CONTRACT = (ROOT / "specs/001-basecoat-admin-theme/contracts/public-api.md").read_text()
+CONTRACT = (ROOT / "specs/001-basecoat-admin-theme/contracts/public-api.md").read_text(encoding="utf-8")
 
 
 def test_what_the_contract_names_exists():

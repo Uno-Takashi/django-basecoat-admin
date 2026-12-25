@@ -10,7 +10,7 @@ Rules live in a Django-free core; the edge is ordinary Django code. See [researc
 
 ## Technical Context
 
-**Language/Version**: Python 3.10 to 3.15; JavaScript (no build step for our own file)
+**Language/Version**: Python 3.10 to 3.15, PyPy 3.11; JavaScript (no build step for our own file)
 
 **Primary Dependencies**: Django 5.2, 6.0, 6.1. Vendored: basecoat-css 1.5.2, Lucide 1.96, Chart.js 4.6. Development:
 Tailwind CSS 4.3, uv, nox, ruff

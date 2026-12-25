@@ -1,3 +1,4 @@
+import os
 import subprocess
 import sys
 from importlib.util import find_spec
@@ -34,6 +35,8 @@ def configure(settings):
 @pytest.fixture(scope="session")
 def preview(tmp_path_factory) -> Path:
     """The example project as static pages."""
+    if not hasattr(os, "fork"):
+        pytest.skip("The script needs a system with fork, such as the Dev Container")
     folder = tmp_path_factory.mktemp("preview")
     script = Path(__file__).parents[1] / "scripts/build_preview.py"
     subprocess.run(
