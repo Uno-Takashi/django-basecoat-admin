@@ -1,7 +1,7 @@
 {% load basecoat_admin %}
-<div class="field form-row field-{{ field.name }}"{% if field.errors %} data-invalid="true"{% endif %}>
-  <label for="{{ field.id_for_label }}"{% if field.field.required %} class="required"{% endif %}>{{ field.label }}</label>
+<{% if field.use_fieldset %}fieldset{% if field.help_text %} aria-describedby="{{ field.auto_id }}_helptext"{% endif %}{% else %}div{% endif %} class="field form-row field-{{ field.name }}"{% if field.errors %} data-invalid="true"{% endif %}>
+  {% if field.use_fieldset %}<legend{% if field.field.required %} class="required"{% endif %}>{{ field.label }}</legend>{% else %}<label for="{{ field.id_for_label }}"{% if field.field.required %} class="required"{% endif %}>{{ field.label }}</label>{% endif %}
   {{ field|styled }}
   {% if field.help_text %}<div class="help"{% if field.auto_id %} id="{{ field.auto_id }}_helptext"{% endif %}>{{ field.help_text|safe }}</div>{% endif %}
   {% if field.errors %}<div role="alert">{{ field.errors }}</div>{% endif %}
-</div>
+</{% if field.use_fieldset %}fieldset{% else %}div{% endif %}>

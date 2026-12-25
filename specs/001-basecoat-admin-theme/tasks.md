@@ -22,9 +22,9 @@
 ## Phase 3: User Story 1 - A themed admin without code changes (P1)
 
 - [x] T010 [US1] Page frame: base, sidebar, header, theme switch in templates/admin/base.html
-- [ ] T011 [US1] List, form, inline, delete, history, index, login and password templates
-- [ ] T012 [US1] Bridge CSS for Django's generated markup in frontend/src/admin.css
-- [ ] T013 [US1] Page tests with plain admin classes in tests/integration/test_pages.py
+- [x] T011 [US1] List, form, inline, delete, history, index, login and password templates
+- [x] T012 [US1] Bridge CSS for Django's generated markup in frontend/src/admin.css
+- [x] T013 [US1] Page tests with plain admin classes in tests/integration/test_pages.py
 
 ## Phase 4: User Story 2 - Several Django versions (P1)
 
