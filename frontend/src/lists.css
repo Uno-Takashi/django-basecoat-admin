@@ -275,10 +275,10 @@
     }
   }
 
-  .list-before {
+  .list-before > :last-child {
     @apply mb-4;
   }
-  .list-after {
+  .list-after > :first-child {
     @apply mt-4;
   }
 

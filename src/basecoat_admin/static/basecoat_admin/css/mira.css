@@ -457,6 +457,9 @@
     border-style: var(--tw-border-style);
     border-width: 1px;
   }
+  .text-destructive {
+    color: var(--color-destructive);
+  }
   .accent-foreground {
     accent-color: var(--color-foreground);
   }
@@ -11447,10 +11450,10 @@
     border-width: 1px;
     padding: calc(var(--spacing) * 3);
   }
-  .list-before {
+  .list-before > :last-child {
     margin-bottom: calc(var(--spacing) * 4);
   }
-  .list-after {
+  .list-after > :first-child {
     margin-top: calc(var(--spacing) * 4);
   }
   #result_list .row-tools {
@@ -11786,6 +11789,89 @@
       }
     }
   }
+  .form-before > :last-child {
+    margin-bottom: calc(var(--spacing) * 6);
+  }
+  .form-after > :first-child {
+    margin-top: calc(var(--spacing) * 6);
+  }
+  .fieldset-tabs > [role="tablist"] {
+    margin-inline: calc(var(--spacing) * 6);
+    margin-bottom: var(--spacing);
+    max-width: calc(100% - 3rem);
+    justify-content: flex-start;
+    overflow-x: auto;
+    scrollbar-width: none;
+    > [role="tab"] {
+      flex: none;
+    }
+  }
+  .fieldset-tabs > [role="tabpanel"] > fieldset {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 5);
+    > .fieldset-heading {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border-width: 0;
+    }
+    > details[open] > summary {
+      margin-bottom: calc(var(--spacing) * 5);
+    }
+  }
+  @media (scripting: none) {
+    [role="tabpanel"][hidden] {
+      display: block;
+    }
+  }
+  .fieldset-body > .form-row:not(:has(> .field:not([hidden]))) {
+    display: none;
+  }
+  form[data-compressed] .fieldset-body {
+    gap: 0px;
+  }
+  form[data-compressed] .fieldset-body > .form-row {
+    max-width: none;
+    border-bottom-style: var(--tw-border-style);
+    border-bottom-width: 1px;
+    padding-block: calc(var(--spacing) * 3);
+    &:first-child {
+      padding-top: 0px;
+    }
+    &:last-child {
+      border-bottom-style: var(--tw-border-style);
+      border-bottom-width: 0px;
+    }
+    &:last-child {
+      padding-bottom: 0px;
+    }
+  }
+  @media (width >= 48rem) {
+    form[data-compressed] .form-row:not(.form-multiline) > .field:not(.checkbox-row, [hidden]) {
+      display: grid;
+      grid-template-columns: minmax(0,14rem) minmax(0,42rem);
+      align-items: flex-start;
+      column-gap: calc(var(--spacing) * 6);
+    }
+    form[data-compressed] .form-row:not(.form-multiline) > .field:not(.checkbox-row, [hidden]) > :is(label, legend, .field-label) {
+      padding-top: calc(var(--spacing) * 2);
+    }
+    form[data-compressed] .form-row:not(.form-multiline) > .field:not(.checkbox-row, [hidden]) > .readonly {
+      padding-top: calc(var(--spacing) * 1.5);
+    }
+    form[data-compressed] .form-row:not(.form-multiline) > .field:not(.checkbox-row, [hidden]) > :not(label, legend, .field-label) {
+      grid-column-start: 2;
+    }
+    form[data-compressed] .form-row:not(.form-multiline) > .checkbox-row {
+      padding-inline-start: 15.5rem;
+    }
+  }
   .field {
     min-width: 0px;
     gap: calc(var(--spacing) * 2);
@@ -12055,6 +12141,9 @@
     &:not(:has(tr.has_original)) .original {
       width: 1px;
       padding: 0px;
+      + :is(th, td) {
+        padding-inline-start: calc(var(--spacing) * 6);
+      }
     }
     .column-delete, td.delete {
       width: 1px;

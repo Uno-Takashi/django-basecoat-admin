@@ -1,5 +1,5 @@
 import re
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable, Mapping
 from typing import Any
 
 from django.contrib import admin
@@ -33,6 +33,16 @@ class ModelAdmin(ActionsMixin, admin.ModelAdmin):
     ordering_field: str | None = None
     hide_ordering_field = False
     show_add_link = True
+
+    # Forms. Fieldsets with the class "tab" share one card and become its tabs.
+    compressed_fields = False
+    conditional_fields: Mapping[str, str] = {}
+    readonly_preprocess_fields: Mapping[str, str | Callable[[Any], Any]] = {}
+    warn_unsaved_form = False
+    change_form_before_template: str | None = None
+    change_form_after_template: str | None = None
+    change_form_outer_before_template: str | None = None
+    change_form_outer_after_template: str | None = None
 
     def __init__(self, model: type[Model], admin_site: admin.AdminSite) -> None:
         super().__init__(model, admin_site)

@@ -40,6 +40,7 @@ class PaymentInline(admin.TabularInline):
 
 @admin.register(Customer)
 class CustomerAdmin(ModelAdmin):
+    compressed_fields = True
     list_before_template = "shop/customers_before.html"
     list_display = ["display_name", "country", "latest_orders", "vip", "joined"]
     list_filter = [
@@ -122,7 +123,17 @@ class OrderAdmin(ModelAdmin):
     actions_detail = ["mark_paid", "send", {"title": "More", "items": ["receipt", "refund", "cancel"]}]
     actions_submit_line = ["save_and_pay"]
     autocomplete_fields = ["customer"]
+    change_form_outer_before_template = "shop/order_note.html"
+    conditional_fields = {
+        "cancel_reason": "status == 'cancelled'",
+        "tracking_code": "status == 'sent' || express",
+    }
     date_hierarchy = "placed"
+    fieldsets = [
+        (None, {"fields": [("number", "customer"), ("status", "total"), "cancel_reason", "placed"]}),
+        ("Delivery", {"classes": ["tab"], "fields": ["express", "due", "tracking_code"]}),
+        ("Notes", {"classes": ["tab"], "fields": ["note", "handled_by"]}),
+    ]
     inlines = [OrderLineInline, PaymentInline]
     list_display = ["number", "customer", "display_status", "total", "placed"]
     list_filter = [
@@ -135,6 +146,7 @@ class OrderAdmin(ModelAdmin):
     list_sections_classes = "lg:grid-cols-2"
     list_select_related = ["customer"]
     search_fields = ["number", "customer__name"]
+    warn_unsaved_form = True
 
     def get_queryset(self, request):
         return super().get_queryset(request).prefetch_related("lines__product")

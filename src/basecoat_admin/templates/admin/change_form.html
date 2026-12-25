@@ -43,7 +43,8 @@
 
 {% block content %}
 <div id="content-main">
-  <form {% if has_file_field %}enctype="multipart/form-data" {% endif %}{% if form_url %}action="{{ form_url }}" {% endif %}method="post" id="{{ opts.model_name }}_form" novalidate>{% csrf_token %}{% block form_top %}{% endblock %}
+  {% if adminform.model_admin.change_form_outer_before_template %}<div class="form-before">{% include adminform.model_admin.change_form_outer_before_template %}</div>{% endif %}
+  <form {% if has_file_field %}enctype="multipart/form-data" {% endif %}{% if form_url %}action="{{ form_url }}" {% endif %}method="post" id="{{ opts.model_name }}_form"{% form_attributes adminform %} novalidate>{% csrf_token %}{% block form_top %}{% endblock %}
     <div class="form-body">
       {% if action_form and not is_popup %}
       {# The first button of a form is what the Enter key presses. That must not be the one that runs an action. #}
@@ -64,9 +65,25 @@
       </div>
       {% endif %}
 
+      {% if adminform.model_admin.change_form_before_template %}<div class="contents">{% include adminform.model_admin.change_form_before_template %}</div>{% endif %}
+
       {% block field_sets %}
-      {% for fieldset in adminform %}
-      {% include "admin/includes/fieldset.html" with heading_level=2 prefix="fieldset" id_prefix=0 id_suffix=forloop.counter0 %}
+      {% fieldset_groups adminform as groups %}
+      {% for group in groups %}
+      {% if group.tabs %}
+      <div class="card tabs fieldset-tabs">
+        <nav role="tablist" aria-orientation="horizontal">
+          {% for tab in group.tabs %}<button type="button" role="tab" id="fieldset-tab-{{ tab.index }}-button" aria-controls="fieldset-tab-{{ tab.index }}" aria-selected="{{ tab.is_open|yesno:'true,false' }}"{% if not tab.is_open %} tabindex="-1"{% endif %}>{% if tab.has_errors %}{% icon "circle-alert" "text-destructive" %}{% endif %}{% if tab.fieldset.name %}{{ tab.fieldset.name }}{% else %}{% translate "General" %}{% endif %}</button>{% endfor %}
+        </nav>
+        {% for tab in group.tabs %}
+        <div role="tabpanel" id="fieldset-tab-{{ tab.index }}" aria-labelledby="fieldset-tab-{{ tab.index }}-button"{% if not tab.is_open %} hidden{% endif %}>
+          {% include "admin/includes/fieldset.html" with fieldset=tab.fieldset heading_level=3 prefix="fieldset" id_prefix=0 id_suffix=tab.index %}
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      {% include "admin/includes/fieldset.html" with fieldset=group.fieldset heading_level=2 prefix="fieldset" id_prefix=0 id_suffix=group.index %}
+      {% endif %}
       {% endfor %}
       {% endblock %}
 
@@ -80,6 +97,8 @@
 
       {% block after_related_objects %}{% endblock %}
 
+      {% if adminform.model_admin.change_form_after_template %}<div class="contents">{% include adminform.model_admin.change_form_after_template %}</div>{% endif %}
+
       <div class="form-footer">{% block submit_buttons_bottom %}{% submit_row %}{% endblock %}</div>
 
       {% block admin_change_form_document_ready %}
@@ -89,5 +108,6 @@
       {% prepopulated_fields_js %}
     </div>
   </form>
+  {% if adminform.model_admin.change_form_outer_after_template %}<div class="form-after">{% include adminform.model_admin.change_form_outer_after_template %}</div>{% endif %}
 </div>
 {% endblock %}
