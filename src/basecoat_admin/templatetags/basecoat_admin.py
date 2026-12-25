@@ -16,14 +16,18 @@ from django.utils.module_loading import import_string
 from django.utils.safestring import SafeString, mark_safe
 
 from .. import compat
+from ..adapters.charts import Chart, chart
 from ..adapters.icons import render_icon
 from ..adapters.inlines import InlineExtras, inline_extras
 from ..adapters.listing import list_extras, query_pairs
+from ..adapters.nodes import do_capture, do_component
 from ..adapters.settings import SETTINGS_NAME, get_config
 from ..adapters.styling import kind_of, style_widget
 from ..adapters.theme import request_theme
 from ..adapters.values import RequestValues
 from ..domain.conditions import parse_condition
+from ..domain.labels import button_variant, tone
+from ..domain.progress import Part, progress_parts
 from ..domain.theme import DEFAULT_STYLE, css_version, render_css
 
 register = template.Library()
@@ -65,6 +69,27 @@ def model_tabs(context: template.Context, opts: Any, *, detail: bool = False) ->
     option = "detail_models" if detail else "models"
     groups = context.get("tab_groups") or ()
     return {"tabs": next((group.items for group in groups if opts.label_lower in getattr(group, option)), ())}
+
+
+register.tag("component", do_component)
+register.tag("capture", do_capture)
+
+
+# Components
+
+register.filter("button_variant", button_variant)
+register.filter("tone", tone)
+
+
+@register.simple_tag
+def chart_data(data: Any, options: Any = None) -> Chart:
+    return chart(data, options)
+
+
+@register.filter
+def parts(items: Any) -> list[Part]:
+    """The items of a progress bar with their places."""
+    return progress_parts(items or ())
 
 
 # Page frame

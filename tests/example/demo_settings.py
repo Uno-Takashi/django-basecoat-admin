@@ -14,6 +14,7 @@ BASECOAT_ADMIN = {
         {"title": "Django", "link": "https://www.djangoproject.com/", "icon": "globe"},
     ],
     "SHOW_LANGUAGES": True,
+    "DASHBOARD_CALLBACK": "example.dashboard.dashboard",
     "COMMAND": {
         "search_models": True,
         "show_history": True,
@@ -57,6 +58,11 @@ BASECOAT_ADMIN = {
                         "title": "Orders",
                         "icon": "shopping-cart",
                         "link": reverse_lazy("admin:shop_order_changelist"),
+                    },
+                    {
+                        "title": "Report",
+                        "icon": "chart-column",
+                        "link": reverse_lazy("admin:shop_order_report"),
                     },
                     {
                         "title": "Products",

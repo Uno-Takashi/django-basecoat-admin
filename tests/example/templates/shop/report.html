@@ -1,0 +1,18 @@
+{% extends "admin/base_site.html" %}
+{% load basecoat_admin %}
+
+{% block content %}
+{% component "basecoat_admin/components/flex.html" with class="flex-wrap items-center gap-3 mb-6" %}
+  {% component "basecoat_admin/components/navigation.html" with items=periods label="Period" %}{% endcomponent %}
+  {% component "basecoat_admin/components/button.html" with href="?print=1" variant="default" icon="printer" class="ms-auto" %}Print{% endcomponent %}
+  {% component "basecoat_admin/components/button.html" with icon="mail" name="send" value="1" %}Send{% endcomponent %}
+{% endcomponent %}
+{% component "basecoat_admin/components/card.html" with title="Goal" title_icon="target" label="2026" %}
+  {% component "basecoat_admin/components/progress.html" with title="Orders" description=description value=goal color="success" %}{% endcomponent %}
+  {% component "basecoat_admin/components/separator.html" %}{% endcomponent %}
+  {% component "basecoat_admin/components/text.html" %}
+    {% component "basecoat_admin/components/icon.html" %}info{% endcomponent %}
+    The goal counts all orders. {% component "basecoat_admin/components/link.html" with href="https://example.com/" external=1 %}How we count{% endcomponent %}
+  {% endcomponent %}
+{% endcomponent %}
+{% endblock %}

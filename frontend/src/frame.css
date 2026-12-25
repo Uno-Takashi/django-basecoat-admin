@@ -202,7 +202,8 @@
     &.colMS {
       @apply xl:grid xl:grid-cols-[minmax(0,1fr)_20rem] xl:items-start xl:gap-6;
       > .titles-and-tools,
-      > .page-tabs {
+      > .page-tabs,
+      > .dashboard-section {
         @apply xl:col-span-2;
       }
     }

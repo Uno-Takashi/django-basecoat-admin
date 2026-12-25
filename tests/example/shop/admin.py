@@ -25,6 +25,7 @@ from basecoat_admin.sections import TableSection, TemplateSection
 
 from .forms import CategoryForm, ImportForm, ProductForm, SendForm
 from .models import Attachment, Category, Customer, Order, OrderLine, Payment, Product, Subscription
+from .views import OrderReport
 
 
 class OrderLineInline(TabularInline):
@@ -172,6 +173,7 @@ class OrderAdmin(ModelAdmin):
         "cancel_reason": "status == 'cancelled'",
         "tracking_code": "status == 'sent' || express",
     }
+    custom_urls = [("report/", "shop_order_report", OrderReport.as_view())]
     date_hierarchy = "placed"
     fieldsets = [
         (None, {"fields": [("number", "customer"), ("status", "total"), "cancel_reason", "placed"]}),

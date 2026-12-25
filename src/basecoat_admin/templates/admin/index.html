@@ -8,6 +8,7 @@
 {% block nav-breadcrumbs %}<div class="breadcrumb"></div>{% endblock %}
 
 {% block content %}
+{% block dashboard %}{% endblock %}
 <div id="content-main" class="app-list">
   {% include "admin/app_list.html" with app_list=app_list show_changelinks=True %}
 </div>

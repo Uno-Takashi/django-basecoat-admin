@@ -39,6 +39,7 @@ for (const style of STYLES) {
 // to a missing file.
 for (const [from, to] of [
   ['basecoat-css/dist/js/all.min.js', 'basecoat.min.js'],
+  ['basecoat-css/dist/js/chart.min.js', 'basecoat-chart.min.js'],
   ['chart.js/dist/chart.umd.min.js', 'chart.umd.min.js'],
 ]) {
   const script = readFileSync(join(modules, from), 'utf8').replace(/\n\/\/# sourceMappingURL=.*\s*$/, '');
@@ -95,7 +96,7 @@ writeFileSync(
 
 // The licences of everything that is copied or compiled into the package.
 const notices = [
-  ['Basecoat', 'basecoat-css', 'the stylesheets and `basecoat.min.js`'],
+  ['Basecoat', 'basecoat-css', 'the stylesheets, `basecoat.min.js` and `basecoat-chart.min.js`'],
   ['Tailwind CSS', 'tailwindcss', 'the stylesheets and the colour scales'],
   ['Chart.js', 'chart.js', '`chart.umd.min.js`'],
   ['@kurkle/color', '@kurkle/color', '`chart.umd.min.js`'],
