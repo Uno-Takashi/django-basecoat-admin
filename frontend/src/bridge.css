@@ -84,7 +84,7 @@
   }
 
   .errornote {
-    @apply border-destructive/30 bg-destructive/5 text-destructive rounded-lg border px-4 py-3 text-sm font-medium;
+    @apply border-destructive/30 bg-destructive/5 text-(--destructive-text) rounded-lg border px-4 py-3 text-sm font-medium;
   }
   .errorlist {
     @apply text-destructive m-0 list-none p-0 text-sm;
@@ -120,7 +120,7 @@
     @apply bg-background text-foreground hover:bg-muted dark:bg-input/30 border;
   }
   .deletelink:not(.btn) {
-    @apply bg-destructive/10 text-destructive hover:bg-destructive/20 inline-flex h-9 items-center rounded-md px-3 text-sm font-medium;
+    @apply bg-destructive/10 text-(--destructive-text) hover:bg-destructive/20 inline-flex h-9 items-center rounded-md px-3 text-sm font-medium;
   }
   .object-tools {
     @apply m-0 flex list-none flex-wrap items-center gap-2 p-0;

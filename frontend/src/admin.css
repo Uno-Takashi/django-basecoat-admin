@@ -23,14 +23,19 @@
 /* A class of Django for fieldsets that fold. Tailwind has a utility with this name, which would hide them. */
 @source not inline("collapse");
 
-/* Colours that Basecoat does not have. Text on the soft background keeps a contrast of at least 4.5:1. */
+/* Colours that Basecoat does not have. Text on the soft background keeps a contrast of at least 4.5:1. Basecoat's own
+   grey and red reach only 4.3:1 and 4:1 there, so light pages have them a little darker. */
 :root {
+  --muted-foreground: oklch(0.53 0 0);
+  --destructive-text: color-mix(in oklab, var(--destructive) 85%, black);
   --success: oklch(0.45 0.12 152);
   --info: oklch(0.46 0.16 255);
   --warning: oklch(0.47 0.11 62);
 }
 
 .dark {
+  --muted-foreground: oklch(0.708 0 0);
+  --destructive-text: var(--destructive);
   --success: oklch(0.8 0.15 152);
   --info: oklch(0.78 0.12 250);
   --warning: oklch(0.83 0.14 80);
@@ -43,6 +48,11 @@
 }
 
 @layer components {
+  .btn[data-variant="destructive"],
+  .badge[data-variant="destructive"],
+  .alert[data-variant="destructive"] {
+    color: var(--destructive-text);
+  }
   .btn[data-variant="success"],
   .badge[data-variant="success"] {
     @apply bg-success/10 text-success dark:bg-success/20;

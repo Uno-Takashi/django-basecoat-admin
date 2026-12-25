@@ -511,6 +511,27 @@
     });
   }
 
+  // What Django's scripts build. Select2 does not take over the name of its field.
+  const makeAccessible = () => {
+    for (const select of $$('select.admin-autocomplete')) {
+      const name = select.ariaLabel ?? select.labels[0]?.textContent.trim();
+      const box = select.nextElementSibling;
+      if (!name || !box?.matches('.select2')) continue;
+      for (const part of $$('[role="combobox"], [role="textbox"], .select2-search__field', box)) {
+        part.removeAttribute('aria-labelledby');
+        part.ariaLabel = name;
+      }
+    }
+    for (const hint of $$('.help-tooltip[aria-label]')) hint.role = 'img';
+    // A table that scrolls can be reached with the keyboard, also when nothing in it takes the focus.
+    for (const box of $$('.table-container')) {
+      if (box.scrollWidth > box.clientWidth && !$('a, button, input, select, textarea', box)) box.tabIndex = 0;
+    }
+  };
+  addEventListener('load', makeAccessible); // The dual lists are built on `load`,
+  document.addEventListener('DOMContentLoaded', () => window.django?.jQuery?.(makeAccessible)); // Select2 when jQuery is ready.
+  document.addEventListener('formset:added', () => setTimeout(makeAccessible));
+
   // Charts. Basecoat draws them with Chart.js; the scripts are large, so only a page with a chart loads them.
   const load = (src) =>
     new Promise((resolve, reject) => {

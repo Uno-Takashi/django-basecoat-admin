@@ -32,6 +32,14 @@ def kind_of(widget: forms.Widget) -> WidgetKind:
     return WidgetKind.OTHER
 
 
+def name_widget(widget: forms.Widget, label: object) -> None:
+    """A name for a field in a table, where only the head of the column says what it is."""
+    if isinstance(widget, RelatedFieldWidgetWrapper):
+        widget = widget.widget
+    if not isinstance(widget, forms.RadioSelect | forms.CheckboxSelectMultiple):  # Their choices have names.
+        widget.attrs.setdefault("aria-label", str(label))
+
+
 def style_widget(widget: forms.Widget) -> None:
     """Safe to call on the widgets of a form instance: Django copies them for every form."""
     if isinstance(widget, RelatedFieldWidgetWrapper):

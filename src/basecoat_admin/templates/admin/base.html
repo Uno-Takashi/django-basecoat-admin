@@ -34,7 +34,7 @@
 <nav id="nav-sidebar" aria-label="{% translate 'Sidebar' %}">
 <header>
 {% else %}
-<div class="standalone-brand">
+<header class="standalone-brand">
 {% endif %}
   <div id="branding">{% block branding %}{% endblock %}</div>
 {% if has_permission and is_nav_sidebar_enabled %}
@@ -45,7 +45,7 @@
 </nav>
 </aside>
 {% else %}
-</div>
+</header>
 {% endif %}
 {% endif %}
 

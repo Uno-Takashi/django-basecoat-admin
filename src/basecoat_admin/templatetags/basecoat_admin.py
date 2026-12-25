@@ -14,6 +14,7 @@ from django.urls import NoReverseMatch, reverse
 from django.utils.html import conditional_escape, format_html_join
 from django.utils.module_loading import import_string
 from django.utils.safestring import SafeString, mark_safe
+from django.utils.text import capfirst
 
 from .. import compat
 from ..adapters.charts import Chart, chart
@@ -22,7 +23,7 @@ from ..adapters.inlines import InlineExtras, inline_extras
 from ..adapters.listing import list_extras, query_pairs
 from ..adapters.nodes import do_capture, do_component
 from ..adapters.settings import SETTINGS_NAME, get_config
-from ..adapters.styling import kind_of, style_widget
+from ..adapters.styling import kind_of, name_widget, style_widget
 from ..adapters.theme import request_theme
 from ..adapters.values import RequestValues
 from ..domain.conditions import parse_condition
@@ -205,7 +206,7 @@ def prepare_list(context: template.Context, cl: Any) -> str:
     if cl.formset:
         for form in cl.formset.forms:
             for field in form:
-                styled(field)
+                styled_cell(field)
     return ""
 
 
@@ -318,6 +319,13 @@ def styled(field: BoundField) -> BoundField:
     if field.errors:
         field.field.widget.attrs.setdefault("aria-invalid", "true")
     return field
+
+
+@register.filter
+def styled_cell(field: BoundField) -> BoundField:
+    """The same for a field in a table, which has no label of its own."""
+    name_widget(field.field.widget, capfirst(field.label))
+    return styled(field)
 
 
 @register.simple_tag

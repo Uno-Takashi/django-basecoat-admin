@@ -204,3 +204,9 @@ def test_actions_above_the_form(admin, book, monkeypatch):
         url, {"CHANGE_FORM-action": "print_label", "_selected_action": book.pk, "index": "0"}, follow=True
     )
     assert "Printed Emma" in text(done)
+
+
+def test_fields_in_tables_have_a_name(admin, book):
+    html = admin.get(f"/admin/library/book/{book.pk}/change/").text
+    assert re.search(r'<input[^>]*name="copies-0-shelf"[^>]*aria-label="Shelf"', html)
+    assert re.search(r'<input[^>]*name="copies-0-DELETE"[^>]*aria-label="Delete"', html)

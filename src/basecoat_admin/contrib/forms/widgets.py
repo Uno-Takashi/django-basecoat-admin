@@ -2,6 +2,7 @@ import json
 from typing import Any
 
 from django import forms
+from django.utils.translation import gettext
 
 
 class ArrayWidget(forms.MultiWidget):
@@ -11,6 +12,7 @@ class ArrayWidget(forms.MultiWidget):
     """
 
     template_name = "admin/widgets/basecoat_array.html"
+    use_fieldset = True
 
     def __init__(
         self, widget_class: type[forms.Widget] | None = None, *, as_json: bool = False, **kwargs: Any
@@ -44,7 +46,7 @@ class ArrayWidget(forms.MultiWidget):
         self.widgets = [self._part() for _ in range(max(len(values), 1))]
         for widget in self.widgets:
             widget.is_required = False
-            widget.attrs = {**widget.attrs, **styled}
+            widget.attrs = {"aria-label": gettext("Value"), **widget.attrs, **styled}
         self.widgets_names = [""] * len(self.widgets)
         return super().get_context(name, values, {**(attrs or {}), "required": False})
 

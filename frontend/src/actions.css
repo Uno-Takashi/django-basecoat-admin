@@ -27,10 +27,10 @@
     min-width: 9rem;
   }
   [role="menuitem"][data-variant="destructive"] {
-    @apply text-destructive hover:bg-destructive/10 hover:text-destructive;
+    @apply hover:bg-destructive/10 text-(--destructive-text) hover:text-(--destructive-text);
 
     &.active {
-      @apply bg-destructive/10 text-destructive;
+      @apply bg-destructive/10 text-(--destructive-text);
     }
   }
 
