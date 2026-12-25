@@ -1,5 +1,6 @@
 """The version matrix. `uv run nox` runs everything; `uv run nox -t django-6.1` runs one Django."""
 
+import json
 from pathlib import Path
 
 import nox
@@ -34,7 +35,10 @@ def tests(session: nox.Session, django: str) -> None:
     # Always build it again: uv does not notice changes in the sources.
     session.install("--reinstall-package", project["project"]["name"], ".")
     session.run("python", "-m", "django", "--version")
-    session.run("pytest", "tests", "-m", "not e2e", *session.posargs)
+    session.run(
+        *("pytest", "tests", "-m", "not e2e", "--cov", "--cov-report=", *session.posargs),
+        env={"COVERAGE_FILE": f".coverage.{django}-{session.python}"},
+    )
 
 
 @nox.session(python="3.14")
@@ -59,6 +63,19 @@ def package(session: nox.Session, django: str) -> None:
     project = folder / "project"
     project.mkdir()
     session.run("python", "scripts/check_package.py", str(project))
+
+
+@nox.session(python="3.14")
+def coverage(session: nox.Session) -> None:
+    """One report from all the versions that `tests` has run on. Arguments: the folder for the pages."""
+    folder = Path(*(session.posargs or ["build/coverage"]))
+    session.install("coverage>=7.10")
+    session.run("coverage", "combine", "--keep")
+    session.run("coverage", "html", "--quiet", "--directory", str(folder))
+    total = session.run("coverage", "report", "--format=total", silent=True).strip()
+    badge = {"schemaVersion": 1, "label": "coverage", "message": f"{total}%", "color": "brightgreen"}
+    (folder / "badge.json").write_text(json.dumps(badge))
+    session.run("coverage", "report", "--fail-under=95")
 
 
 @nox.session

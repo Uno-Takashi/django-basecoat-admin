@@ -30,6 +30,7 @@ classifiers = [
 [dependency-groups]
 test = [
     "pytest>=9",
+    "pytest-cov>=7",
     "pytest-django>=4.14",
     "pytest-xdist>=3.9",
     "pillow>=11",
@@ -67,6 +68,18 @@ filterwarnings = [
     "ignore:The default scheme will be changed",
 ]
 markers = ["e2e: runs a real browser"]
+
+[tool.coverage.run]
+branch = true
+source_pkgs = ["basecoat_admin"]
+
+[tool.coverage.paths]
+# nox tests the installed package.
+source = ["src/basecoat_admin", "*/site-packages/basecoat_admin"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
 
 [tool.ruff]
 line-length = 110

@@ -1,5 +1,8 @@
 # django-basecoat-admin
 
+[![CI](https://github.com/Uno-Takashi/django-basecoat-admin/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Uno-Takashi/django-basecoat-admin/actions/workflows/ci.yml?query=branch%3Amain)
+[![Coverage](https://img.shields.io/endpoint?url=https://uno-takashi.github.io/django-basecoat-admin/coverage/badge.json)](https://uno-takashi.github.io/django-basecoat-admin/coverage/)
+
 A theme for the Django admin, built on the CSS of [Basecoat](https://basecoatui.com/), with options for lists, filters,
 forms, actions and dashboards.
 
