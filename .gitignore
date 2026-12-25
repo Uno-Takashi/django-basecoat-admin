@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.venv/
+.nox/
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+*.egg-info/
+node_modules/
+frontend/build/
+test-results/
+tests/example/db.sqlite3
+tests/example/media/
+.env
