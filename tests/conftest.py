@@ -1,4 +1,9 @@
+from importlib.util import find_spec
+
 import pytest
+
+# The browser tests have their own dependency group.
+collect_ignore = [] if find_spec("playwright") else ["e2e"]
 
 
 @pytest.fixture

@@ -34,7 +34,7 @@ test = [
     "pytest-xdist>=3.9",
     "pillow>=11",
 ]
-e2e = ["pytest-playwright>=0.7"]
+e2e = ["playwright>=1.50"]
 dev = [
     { include-group = "test" },
     { include-group = "e2e" },

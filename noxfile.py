@@ -35,6 +35,17 @@ def tests(session: nox.Session, django: str) -> None:
     session.run("pytest", "tests", "-m", "not e2e", *session.posargs)
 
 
+@nox.session(python="3.14")
+@nox.parametrize("django", ["5.2", "6.1"])
+def e2e(session: nox.Session, django: str) -> None:
+    """The scripts of Django and of the theme in a browser: the oldest and the newest markup."""
+    project = nox.project.load_toml("pyproject.toml")
+    session.install(f"django~={django}.0", *nox.project.dependency_groups(project, "test", "e2e"))
+    session.install("--reinstall-package", project["project"]["name"], ".")
+    session.run("playwright", "install", *(["--with-deps"] if "CI" in session.env else []), "chromium")
+    session.run("pytest", "tests/e2e", "-n", "4", "--dist", "load", *session.posargs)
+
+
 @nox.session
 def lint(session: nox.Session) -> None:
     session.install("ruff")

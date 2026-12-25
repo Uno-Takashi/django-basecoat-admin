@@ -28,13 +28,13 @@
 
 ## Phase 4: User Story 2 - Several Django versions (P1)
 
-- [ ] T014 [US2] Nonce tags and change form actions, tests in tests/integration/test_compat.py
-- [ ] T015 [US2] Run the version matrix with nox
+- [x] T014 [US2] Nonce tags and change form actions, tests in tests/integration/test_compat.py
+- [x] T015 [US2] Run the version matrix with nox
 
 ## Phase 5: User Story 3 - Branding and navigation (P2)
 
-- [ ] T016 [US3] Settings-driven branding, colours, navigation, tabs, languages, login
-- [ ] T017 [US3] Tests in tests/integration/test_settings.py
+- [x] T016 [US3] Settings-driven branding, colours, navigation, tabs, languages, login
+- [x] T017 [US3] Tests in tests/integration/test_settings.py
 
 ## Phase 6: User Story 4 - Actions (P2)
 
@@ -64,7 +64,7 @@
 ## Phase 11: Polish
 
 - [ ] T028 Japanese translation
-- [ ] T029 Browser tests with a strict policy in tests/e2e/
+- [x] T029 Browser tests with a strict policy in tests/e2e/
 - [ ] T030 Visual review in light, dark and mobile
 - [ ] T031 README, docs/, docs/unfold-parity.md, THIRD_PARTY_NOTICES.md, CHANGELOG.md, CI workflow
 - [ ] T032 Build the wheel and install it into an empty project
