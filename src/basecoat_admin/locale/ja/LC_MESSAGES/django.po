@@ -1,0 +1,150 @@
+# Japanese texts of django-basecoat-admin.
+# Only what Django does not translate itself. After a change:
+#   msgfmt --check -o django.mo django.po
+msgid ""
+msgstr ""
+"Project-Id-Version: django-basecoat-admin\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "All selected"
+msgstr "すべて選択済み"
+
+#, python-format
+msgid "Select all %(module_name)s"
+msgstr "すべての%(module_name)sを選択"
+
+msgid "Run"
+msgstr "実行"
+
+msgid "From"
+msgstr "から"
+
+msgid "To"
+msgstr "まで"
+
+msgid "Basecoat admin"
+msgstr "Basecoat 管理画面"
+
+msgid "Account"
+msgstr "アカウント"
+
+msgid "General"
+msgstr "全般"
+
+msgid "Actions"
+msgstr "操作"
+
+msgid "Details"
+msgstr "詳細"
+
+msgid "No results"
+msgstr "該当する項目がありません"
+
+msgid "Nothing matches the search and the filters."
+msgstr "検索とフィルターの条件に一致するものがありません。"
+
+msgid "Chart"
+msgstr "グラフ"
+
+msgid "No data"
+msgstr "データがありません"
+
+msgid "Show as a table"
+msgstr "表で表示"
+
+msgid "Colour scheme"
+msgstr "配色"
+
+msgid "Light"
+msgstr "ライト"
+
+msgid "Dark"
+msgstr "ダーク"
+
+msgid "System"
+msgstr "システムに合わせる"
+
+msgid "Type to search"
+msgstr "検索語を入力"
+
+msgid "Results"
+msgstr "検索結果"
+
+msgid "Models and records appear here."
+msgstr "モデルとデータがここに表示されます。"
+
+msgid "The search did not work. Reload the page and try again."
+msgstr "検索できませんでした。ページを再読み込みして、もう一度お試しください。"
+
+msgid "Recent"
+msgstr "最近開いた項目"
+
+msgid "Clear the list"
+msgstr "履歴を消去"
+
+#, python-format
+msgid "Filter by %(field_name)s"
+msgstr "%(field_name)sで絞り込む"
+
+#, python-format
+msgid "Deleting the %(object_name)s “%(escaped_object)s” would result in deleting related objects, but your account doesn't have permission to delete the following types of objects:"
+msgstr "%(object_name)s「%(escaped_object)s」を削除すると関連するオブジェクトも削除されますが、このアカウントには次の種類のオブジェクトを削除する権限がありません:"
+
+#, python-format
+msgid "Deleting the %(object_name)s “%(escaped_object)s” would require deleting the following protected related objects:"
+msgstr "%(object_name)s「%(escaped_object)s」を削除するには、保護されている次の関連オブジェクトも削除する必要があります:"
+
+#, python-format
+msgid "Are you sure you want to delete the %(object_name)s “%(escaped_object)s”? All of the following related items will be deleted:"
+msgstr "%(object_name)s「%(escaped_object)s」を削除しますか? 関連する次の項目もすべて削除されます:"
+
+msgid "Submit"
+msgstr "送信"
+
+msgid "Cancel"
+msgstr "キャンセル"
+
+msgid "Move"
+msgstr "移動"
+
+msgid "Drag, or use the arrow keys"
+msgstr "ドラッグするか、矢印キーで移動します"
+
+msgid "Apply filters"
+msgstr "フィルターを適用"
+
+msgid "Language"
+msgstr "言語"
+
+msgid "(opens in a new tab)"
+msgstr "(新しいタブで開きます)"
+
+msgid "All applications"
+msgstr "すべてのアプリケーション"
+
+#, python-format
+msgid "Pagination %(name)s"
+msgstr "%(name)sのページ"
+
+#, python-format
+msgid "Pagination %(name)s entries"
+msgstr "%(name)sのページ"
+
+msgid "Previous page"
+msgstr "前のページ"
+
+msgid "Next page"
+msgstr "次のページ"
+
+#, python-format
+msgid "Search %(name)s"
+msgstr "%(name)sの検索"
+
+#, python-format
+msgid "…and %(count)d more object."
+msgid_plural "…and %(count)d more objects."
+msgstr[0] "ほか %(count)d 件"
