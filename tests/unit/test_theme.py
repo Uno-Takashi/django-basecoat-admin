@@ -104,3 +104,23 @@ def test_contrast_matches_wcag():
     assert contrast("rgb(118 118 118)", "#ffffff") == pytest.approx(4.54, abs=0.01)
     assert contrast("oklch(100% 0 0)", "oklch(0 0 0)") == pytest.approx(21, abs=0.05)
     assert contrast("red", "#ffffff") is None
+
+
+@pytest.mark.parametrize(
+    ("same", "expected"),
+    [
+        # Red, green and blue of sRGB, with the contrast that WCAG gives them on white
+        (["#ff0000", "#f00", "rgb(255, 0, 0)", "hsl(0 100% 50%)", "oklch(62.8% 0.2577 29.23)"], 4.0),
+        (["#00ff00", "#0F0", "rgb(0 255 0)", "hsl(120deg, 100%, 50%)", "oklch(86.64% 0.2948 142.5)"], 1.37),
+        (["#0000ff", "#00f", "hsl(240 100% 50%)", "oklch(45.2% 0.3132 264.05)"], 8.59),
+    ],
+)
+def test_contrast_of_colours_in_every_notation(same, expected):
+    for color in same:
+        assert contrast(color, "#ffffff") == pytest.approx(expected, abs=0.01), color
+
+
+@pytest.mark.parametrize("color", ["#ff0", "hsl(60 100% 50%)", "#ffff00"])
+def test_text_on_a_light_colour_is_dark(color):
+    theme = build_theme(colors={"primary": {"500": color, "600": color}})
+    assert theme.light["primary-foreground"] == theme.dark["primary-foreground"] == "#000000"

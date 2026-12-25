@@ -65,7 +65,8 @@ Links (`SITE_DROPDOWN`, `ACCOUNT`) have `title`, `link`, `icon`, `permission` an
 | `STYLES`, `SCRIPTS` | `[]` | Addresses of own stylesheets and scripts for every page |
 
 Later rows win: first the scales from `THEME_ACCENT` and `THEME_BASE` or `COLORS`, then single tokens. The text colour on a
-button is chosen so that its contrast is at least 4.5:1.
+button is chosen so that its contrast is at least 4.5:1. This works for `#rrggbb`, `#rgb`, `rgb()`, `hsl()` and `oklch()`
+without transparency. For other notations, such as `rebeccapurple`, set `primary-foreground` in `TOKENS`.
 
 ```python
 BASECOAT_ADMIN = {
