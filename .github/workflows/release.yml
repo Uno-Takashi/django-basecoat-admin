@@ -1,10 +1,15 @@
 name: Release
 
-# A published GitHub release goes to PyPI. Started by hand, the same files go to TestPyPI as a trial.
+# A published GitHub release goes to PyPI. Started by hand, it is a rehearsal.
 on:
   release:
     types: [published]
   workflow_dispatch:
+    inputs:
+      testpypi:
+        description: Upload to TestPyPI
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -50,7 +55,7 @@ jobs:
 
   testpypi:
     name: Publish to TestPyPI
-    if: github.event_name == 'workflow_dispatch'
+    if: inputs.testpypi
     needs: build
     runs-on: ubuntu-latest
     permissions:
