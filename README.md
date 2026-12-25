@@ -1,10 +1,96 @@
 # django-basecoat-admin
 
-A theme for the Django admin, built on [Basecoat](https://basecoatui.com/), with the features of
-[django-unfold](https://unfoldadmin.com/) as its reference. Django 5.2, 6.0 and 6.1.
+A theme for the Django admin, built on the CSS of [Basecoat](https://basecoatui.com/). Its features follow
+[django-unfold](https://unfoldadmin.com/), with the same names for settings and options where that is possible.
 
-> In development. Nothing is released yet. The specification is in [`specs/`](specs/).
+![A list with labels, row actions and a menu](docs/images/list.png)
 
-## License
+- **Nothing to rewrite.** Plain `admin.ModelAdmin` classes are themed as they are.
+- **Django only.** No other Python dependency, and no Node.js in your project: the stylesheets are in the package.
+- **Strict security policy.** No inline scripts, styles or event handlers. It works with a Content Security Policy that
+  allows only nonces.
+- **Tested versions.** Django 5.2, 6.0 and 6.1, with every Python from 3.12 that the release supports.
 
-MIT
+> **Status:** 0.1.0, not released on PyPI yet.
+
+## Installation
+
+```bash
+pip install git+https://github.com/Uno-Takashi/django-basecoat-admin
+```
+
+Put it **before** `django.contrib.admin`:
+
+```python
+INSTALLED_APPS = [
+    "basecoat_admin",
+    "django.contrib.admin",
+    # ...
+]
+```
+
+That is all. For the options, change the base class where you need them:
+
+```python
+from django.contrib import admin
+
+from basecoat_admin.admin import ModelAdmin
+from basecoat_admin.decorators import display
+
+from .models import Order
+
+
+@admin.register(Order)
+class OrderAdmin(ModelAdmin):
+    list_display = ["number", "customer", "show_status"]
+    warn_unsaved_form = True
+
+    @display(description="Status", ordering="status", label={"paid": "success", "cancelled": "danger"})
+    def show_status(self, order):
+        return order.status, order.get_status_display()
+```
+
+And the look of the site in the settings:
+
+```python
+BASECOAT_ADMIN = {
+    "SITE_HEADER": "Bookshop",
+    "SITE_SYMBOL": "book-open-text",
+    "STYLE": "nova",
+    "THEME_ACCENT": "indigo",
+}
+```
+
+## What is in it
+
+| | |
+|---|---|
+| **Site** | Eight Basecoat styles, light and dark, accent and base colours, own logo, sidebar with groups, badges and permissions, tabs, language menu, environment label |
+| **Search** | A command menu (Ctrl+K or ⌘K) for pages, records and own results |
+| **Lists** | Labels, two-line cells, menus in cells, content below a row, ordering by dragging, a paginator that does not count |
+| **Filters** | 23 filters with form fields: text, checkboxes, dropdowns, autocomplete, numbers, sliders, dates |
+| **Actions** | Above a list, on rows, on a form and next to Save, with permissions, menus and dialogs with forms |
+| **Forms** | Tabs, conditional fields, compact layout, a warning about unsaved changes, widgets |
+| **Inlines** | Tabs, folding, ordering, pages, a counter, inlines without a foreign key |
+| **Own pages** | Cards, tables, charts, progress bars and more as template components |
+
+![The first page with cards and charts](docs/images/dashboard.png)
+
+![A form with tabs and inlines, in dark mode](docs/images/form-dark.png)
+
+## Documentation
+
+- [Installation](docs/installation.md): own admin sites, security policy, moving from django-unfold
+- [Settings](docs/settings.md): everything in `BASECOAT_ADMIN`
+- [Lists and filters](docs/lists.md)
+- [Actions](docs/actions.md)
+- [Forms, inlines and widgets](docs/forms.md)
+- [Components and own pages](docs/components.md)
+- [Differences from django-unfold](docs/unfold-parity.md), and what is missing
+- [Development](docs/development.md): the Dev Container, tests, architecture
+- [Changelog](CHANGELOG.md)
+
+## Licence
+
+MIT. Parts of Basecoat, Tailwind CSS, Lucide and Chart.js are included; see
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). This project is not connected with Basecoat or django-unfold.
