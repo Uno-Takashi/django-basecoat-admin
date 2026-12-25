@@ -14,9 +14,9 @@
 
 - [x] T004 [P] Domain rules in src/basecoat_admin/domain/
 - [x] T005 Use cases and ports in src/basecoat_admin/application/
-- [ ] T006 Django adapters, compat.py, sites.py, apps.py, checks.py
-- [ ] T007 Template tags in src/basecoat_admin/templatetags/basecoat_admin.py
-- [ ] T008 Example project in tests/example/
+- [x] T006 Django adapters, compat.py, sites.py, apps.py, checks.py
+- [x] T007 First template tags in src/basecoat_admin/templatetags/basecoat_admin.py
+- [x] T008 Example project in tests/example/
 - [x] T009 [P] Unit tests, including the dependency rule, in tests/unit/
 
 ## Phase 3: User Story 1 - A themed admin without code changes (P1)

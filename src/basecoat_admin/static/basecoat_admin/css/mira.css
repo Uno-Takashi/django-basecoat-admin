@@ -267,6 +267,9 @@
   .block {
     display: block;
   }
+  .inline {
+    display: inline;
+  }
   .table {
     display: table;
   }
