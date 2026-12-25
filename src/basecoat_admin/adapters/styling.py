@@ -11,6 +11,7 @@ _CHOICE_TEMPLATES = {
     "django/forms/widgets/checkbox_select.html",
 }
 _CHOICES = "admin/widgets/radio.html"
+_NOT_TEXT = {"button", "color", "hidden", "image", "radio", "range", "reset", "submit"}
 
 
 def kind_of(widget: forms.Widget) -> WidgetKind:
@@ -26,7 +27,7 @@ def kind_of(widget: forms.Widget) -> WidgetKind:
         return WidgetKind.TEXTAREA
     if isinstance(widget, forms.Select):
         return WidgetKind.SELECT
-    if isinstance(widget, forms.TextInput) or getattr(widget, "input_type", None) in {"text", "password"}:
+    if isinstance(widget, forms.widgets.Input) and widget.input_type not in _NOT_TEXT:
         return WidgetKind.INPUT
     return WidgetKind.OTHER
 

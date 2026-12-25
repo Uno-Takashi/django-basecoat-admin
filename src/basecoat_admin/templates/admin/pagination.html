@@ -1,0 +1,16 @@
+{% load i18n basecoat_admin %}
+<nav class="paginator" aria-label="{% blocktranslate with name=cl.opts.verbose_name_plural %}Pagination {{ name }}{% endblocktranslate %}">
+  <span class="paginator-count">{{ cl.result_count }} {% if cl.result_count == 1 %}{{ cl.opts.verbose_name }}{% else %}{{ cl.opts.verbose_name_plural }}{% endif %}</span>
+  {% if show_all_url %}<a href="{{ show_all_url }}" class="showall">{% translate 'Show all' %}</a>{% endif %}
+  {% if pagination_required %}
+  <ul>
+    {% if cl.page_num > 1 %}<li><a href="{% page_url cl cl.page_num|add:"-1" %}" rel="prev" class="btn" data-variant="ghost" data-size="icon-sm" aria-label="{% translate 'Previous page' %}">{% icon "chevron-left" "rtl:rotate-180" %}</a></li>{% endif %}
+    {% for i in page_range %}
+    {% if i == cl.paginator.ELLIPSIS %}<li class="paginator-gap" aria-hidden="true">{{ i }}</li>
+    {% elif i == cl.page_num %}<li><a href="" class="btn" data-variant="outline" data-size="sm" aria-current="page">{{ i }}</a></li>
+    {% else %}<li><a href="{% page_url cl i %}" class="btn" data-variant="ghost" data-size="sm">{{ i }}</a></li>{% endif %}
+    {% endfor %}
+    {% if cl.page_num < cl.paginator.num_pages %}<li><a href="{% page_url cl cl.page_num|add:"1" %}" rel="next" class="btn" data-variant="ghost" data-size="icon-sm" aria-label="{% translate 'Next page' %}">{% icon "chevron-right" "rtl:rotate-180" %}</a></li>{% endif %}
+  </ul>
+  {% endif %}
+</nav>

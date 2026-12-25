@@ -5,10 +5,11 @@ from typing import Any
 
 from django import template
 from django.conf import settings
+from django.contrib.admin.views.main import PAGE_VAR
 from django.forms import BoundField, Media
 from django.urls import NoReverseMatch, reverse
 from django.utils.html import format_html_join
-from django.utils.safestring import SafeString
+from django.utils.safestring import SafeString, mark_safe
 
 from .. import compat
 from ..adapters.icons import render_icon
@@ -47,6 +48,16 @@ def tab_list(context: template.Context, page: str) -> dict[str, Any]:
     """The tabs from `TABS` whose `page` is this name, for own pages."""
     groups = context.get("tab_groups") or ()
     return {"tabs": next((group.items for group in groups if group.page == page), ())}
+
+
+@register.inclusion_tag("basecoat_admin/helpers/tabs.html", takes_context=True)
+def model_tabs(context: template.Context, opts: Any, *, detail: bool = False) -> dict[str, Any]:
+    """The tabs from `TABS` for a model's list, or for its forms."""
+    if context.get("is_popup"):
+        return {"tabs": ()}
+    option = "detail_models" if detail else "models"
+    groups = context.get("tab_groups") or ()
+    return {"tabs": next((group.items for group in groups if opts.label_lower in getattr(group, option)), ())}
 
 
 # Page frame
@@ -132,6 +143,41 @@ def language_choices(
 def object_text(value: Any) -> str:
     """An object's text, or a placeholder if it is empty."""
     return compat.object_display(value)
+
+
+# Lists
+
+
+@register.simple_tag
+def prepare_list(cl: Any) -> str:
+    """Styles the fields of `list_editable`, before Django's `result_list` renders them."""
+    if cl.formset:
+        for form in cl.formset.forms:
+            for field in form:
+                styled(field)
+    return ""
+
+
+@register.simple_tag
+def page_url(cl: Any, number: int) -> str:
+    return cl.get_query_string({PAGE_VAR: number})
+
+
+_CHECKBOXES = (
+    ('id="action-toggle"', 'id="action-toggle" class="input"'),
+    ('class="action-select"', 'class="action-select input"'),
+)
+
+
+@register.filter
+def styled_checkbox(html: str) -> str:
+    """Django writes the checkboxes of the actions as finished HTML, so the class is added to that."""
+    if not isinstance(html, SafeString):
+        return html
+    for plain, with_class in _CHECKBOXES:
+        if plain in html:
+            return mark_safe(html.replace(plain, with_class, 1))  # noqa: S308
+    return html
 
 
 # Form fields

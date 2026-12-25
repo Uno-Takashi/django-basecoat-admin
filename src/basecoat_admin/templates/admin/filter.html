@@ -1,0 +1,9 @@
+{% load i18n basecoat_admin %}
+<details class="filter" data-filter-title="{{ title }}" open>
+  <summary>{% blocktranslate with filter_title=title %} By {{ filter_title }} {% endblocktranslate %}{% icon "chevron-down" %}</summary>
+  <ul>
+    {% for choice in choices %}
+    <li{% if choice.selected %} class="selected"{% endif %}><a href="{{ choice.query_string|iriencode }}"{% if choice.selected %} aria-current="true"{% endif %}>{{ choice.display }}</a></li>
+    {% endfor %}
+  </ul>
+</details>

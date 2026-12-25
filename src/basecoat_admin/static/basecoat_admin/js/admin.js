@@ -53,6 +53,15 @@
     });
   }
 
+  // Dialogs: a button names the dialog that it opens. A click beside the dialog closes it.
+  document.addEventListener('click', (event) => {
+    const opener = event.target.closest('[data-open-dialog]');
+    if (opener) document.getElementById(opener.dataset.openDialog)?.showModal();
+    else if (event.target.closest('[data-close-dialog]') || event.target.matches('dialog[open]')) {
+      event.target.closest('dialog')?.close();
+    }
+  });
+
   document.addEventListener('DOMContentLoaded', () => {
     // Transitions start with the first change by the user, not while the page is set up.
     requestAnimationFrame(() => requestAnimationFrame(() => root.toggleAttribute('data-ready', true)));

@@ -1,0 +1,16 @@
+{% load i18n basecoat_admin %}
+{% if show %}
+<nav class="toplinks" aria-label="{% blocktranslate %}Filter by {{ field_name }}{% endblocktranslate %}">
+  {% icon "calendar" %}
+  {% block date-hierarchy-toplinks %}
+  {% block date-hierarchy-back %}
+  {% if back %}<a href="{{ back.link }}" class="btn date-back" data-variant="outline" data-size="sm">{% icon "chevron-left" "rtl:rotate-180" %}{{ back.title }}</a>{% endif %}
+  {% endblock %}
+  {% block date-hierarchy-choices %}
+  {% for choice in choices %}
+  {% if choice.link %}<a href="{{ choice.link }}" class="btn" data-variant="ghost" data-size="sm">{{ choice.title }}</a>{% else %}<strong>{{ choice.title }}</strong>{% endif %}
+  {% endfor %}
+  {% endblock %}
+  {% endblock %}
+</nav>
+{% endif %}
