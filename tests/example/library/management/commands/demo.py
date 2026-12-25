@@ -2,7 +2,8 @@ from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from django.core.management.base import BaseCommand
 
-from example.library.data import fill
+from example.library import data as library
+from example.shop import data as shop
 
 
 class Command(BaseCommand):
@@ -15,5 +16,6 @@ class Command(BaseCommand):
             user = get_user_model().objects.create_superuser(
                 "admin", "admin@example.com", "admin", first_name="Ada"
             )
-        fill(user)
+        library.fill(user)
+        shop.fill()
         self.stdout.write(self.style.SUCCESS("Ready. Sign in at /admin/ as admin with the password admin."))

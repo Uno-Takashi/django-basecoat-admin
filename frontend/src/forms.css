@@ -77,6 +77,9 @@
     > legend {
       @apply mb-2;
     }
+    > .checkbox-label {
+      @apply flex w-fit items-center gap-2;
+    }
     > .help {
       @apply text-xs;
     }

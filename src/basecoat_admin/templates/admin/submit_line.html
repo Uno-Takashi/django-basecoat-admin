@@ -5,6 +5,8 @@
   {% if show_save_as_new %}<input type="submit" value="{% translate 'Save as new' %}" class="btn" data-variant="outline" name="_saveasnew">{% endif %}
   {% if show_save_and_add_another %}<input type="submit" value="{% translate 'Save and add another' %}" class="btn" data-variant="outline" name="_addanother">{% endif %}
   {% if show_save_and_continue %}<input type="submit" value="{% if can_change %}{% translate 'Save and continue editing' %}{% else %}{% translate 'Save and view' %}{% endif %}" class="btn" data-variant="outline" name="_continue">{% endif %}
+  {% for action in actions_submit_line %}<button type="submit" name="{{ action.name }}" value="1" class="btn" data-variant="{{ action.variant.button }}"{% attributes action.attrs %}>{% if action.icon %}{% icon action.icon %}{% endif %}{{ action.title }}</button>
+  {% endfor %}
   {% if show_close %}
   {% url opts|admin_urlname:'changelist' as changelist_url %}
   <a href="{% add_preserved_filters changelist_url %}" class="btn closelink" data-variant="outline">{% translate 'Close' %}</a>

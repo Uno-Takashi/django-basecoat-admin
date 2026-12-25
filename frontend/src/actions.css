@@ -1,0 +1,48 @@
+/* Buttons and menus of actions, and their dialog. */
+
+@layer components {
+  /* The actions of a row stay in sight while a wide table scrolls. */
+  .row-actions {
+    @apply bg-card sticky end-0 w-px py-1! text-end whitespace-nowrap;
+
+    tr:hover > & {
+      background: color-mix(in oklab, var(--muted) 50%, var(--card));
+    }
+    tr:has(.action-select:checked) > & {
+      @apply bg-muted;
+    }
+    /* Above the same column of the rows below. */
+    &:has([aria-expanded="true"]) {
+      @apply z-10;
+    }
+
+    > div {
+      @apply inline-flex items-center gap-1;
+    }
+  }
+  /* The script sets the position. */
+  .table-container .dropdown-menu > [data-popover] {
+    @apply fixed m-0;
+    inset: var(--menu-top, 0) auto auto var(--menu-left, 0);
+    min-width: 9rem;
+  }
+  [role="menuitem"][data-variant="destructive"] {
+    @apply text-destructive hover:bg-destructive/10 hover:text-destructive;
+
+    &.active {
+      @apply bg-destructive/10 text-destructive;
+    }
+  }
+
+  .action-dialog {
+    form {
+      @apply flex flex-col gap-5;
+    }
+    section:not(:has(.field, .alert)) {
+      @apply hidden;
+    }
+    &[aria-busy="true"] footer {
+      @apply pointer-events-none opacity-60;
+    }
+  }
+}

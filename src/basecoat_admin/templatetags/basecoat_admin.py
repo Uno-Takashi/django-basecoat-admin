@@ -165,14 +165,31 @@ def nested_list(context: template.Context, items: Any) -> SafeString:
 # Lists
 
 
-@register.simple_tag
-def prepare_list(cl: Any) -> str:
-    """Styles the fields of `list_editable`, before Django's `result_list` renders them."""
+@register.simple_tag(takes_context=True)
+def prepare_list(context: template.Context, cl: Any) -> str:
+    """Styles the fields of `list_editable` and hands over what the rows need.
+
+    Django's `result_list` renders its template with a context of its own, which holds little more than `cl`.
+    """
+    cl.basecoat_row_actions = context.get("actions_row") or ()
     if cl.formset:
         for form in cl.formset.forms:
             for field in form:
                 styled(field)
     return ""
+
+
+@register.inclusion_tag("basecoat_admin/helpers/row_actions.html")
+def row_actions(cl: Any, index: int) -> dict[str, Any]:
+    """The actions of the row with this index: some as buttons, the others in a menu."""
+    obj = cl.result_list[index]
+    actions = cl.model_admin.row_action_links(cl.basecoat_row_actions, obj)
+    return {
+        "buttons": [action for action in actions if not action.in_menu],
+        "items": [action for action in actions if action.in_menu],
+        "row": index,
+        "object": obj,
+    }
 
 
 @register.simple_tag

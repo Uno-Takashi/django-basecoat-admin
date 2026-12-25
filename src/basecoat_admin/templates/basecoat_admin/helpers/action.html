@@ -1,0 +1,11 @@
+{% load basecoat_admin %}
+{% if action.is_menu %}
+<div class="dropdown-menu">
+  <button type="button" class="btn" data-variant="{{ action.variant.button }}" id="{{ menu_id }}-{{ number }}-trigger" aria-haspopup="menu" aria-controls="{{ menu_id }}-{{ number }}" aria-expanded="false">{% if action.icon %}{% icon action.icon %}{% endif %}{{ action.title }}{% icon "chevron-down" %}</button>
+  <div data-popover data-align="end" aria-hidden="true">
+    <div role="menu" id="{{ menu_id }}-{{ number }}" aria-labelledby="{{ menu_id }}-{{ number }}-trigger">
+      {% for item in action.items %}{% include "basecoat_admin/helpers/action_item.html" with action=item role="menuitem" %}{% endfor %}
+    </div>
+  </div>
+</div>
+{% else %}{% include "basecoat_admin/helpers/action_item.html" with css_class="btn" %}{% endif %}

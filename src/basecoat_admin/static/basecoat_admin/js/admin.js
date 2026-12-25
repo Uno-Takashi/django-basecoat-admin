@@ -62,6 +62,88 @@
     }
   });
 
+  // Actions that ask first. The form is fetched into a dialog and checked by the server; only a valid one is sent,
+  // as an ordinary form, so the browser shows whatever the action answers. Without the header the answer is not a
+  // dialog (login page, no permission, a form that needs scripts) and the browser opens the address itself.
+  const HEADER = 'X-Basecoat-Dialog';
+  const parse = (html) => new DOMParser().parseFromString(html, 'text/html').querySelector('dialog');
+  const focusFirst = (dialog) =>
+    ($('[aria-invalid="true"]', dialog) ?? $('form :is(input:not([type="hidden"]), select, textarea)', dialog))?.focus();
+
+  document.addEventListener('click', async (event) => {
+    const link = event.target.closest('a[data-action-dialog]');
+    if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.button) return;
+    event.preventDefault();
+    if (link.ariaBusy === 'true') return;
+    link.ariaBusy = 'true';
+    try {
+      const response = await fetch(link.href, { headers: { [HEADER]: 'form' } });
+      if (!response.headers.has(HEADER)) return location.assign(link.href);
+      $('.action-dialog')?.remove();
+      const dialog = document.importNode(parse(await response.text()), true);
+      document.body.append(dialog);
+      dialog.showModal();
+      focusFirst(dialog);
+    } catch {
+      location.assign(link.href);
+    } finally {
+      link.ariaBusy = null;
+    }
+  });
+
+  document.addEventListener('submit', async (event) => {
+    const form = event.target;
+    if (form.id !== 'action-dialog-form') return;
+    event.preventDefault();
+    const dialog = form.closest('dialog');
+    if (dialog.ariaBusy === 'true') return;
+    dialog.ariaBusy = 'true';
+    let answer;
+    try {
+      // `getAttribute`, because a field may be called "action".
+      answer = await fetch(form.getAttribute('action'), {
+        method: 'POST',
+        body: new FormData(form),
+        headers: { [HEADER]: 'validate' },
+      });
+    } catch {
+      // The ordinary form shows what is wrong.
+    }
+    dialog.ariaBusy = null;
+    if (answer?.headers.get(HEADER) === 'invalid') {
+      form.replaceChildren(...$('form', parse(await answer.text())).childNodes);
+      return focusFirst(dialog);
+    }
+    HTMLFormElement.prototype.submit.call(form);
+    dialog.close();
+  });
+
+  // Menus in a table that scrolls would be cut off, so they are placed in the window instead.
+  const TABLE_MENU = '.table-container .dropdown-menu';
+  let placed;
+  document.addEventListener('basecoat:popover', (event) => {
+    const menu = event.detail?.source;
+    if (!menu?.matches?.(TABLE_MENU)) return;
+    const panel = $(':scope > [data-popover]', menu);
+    const button = menu.getBoundingClientRect();
+    const { offsetWidth: width, offsetHeight: height } = panel;
+    const above = button.bottom + height + 8 > innerHeight && button.top > height + 8;
+    placed = { menu, top: button.top, left: button.left };
+    const start = getComputedStyle(menu).direction === 'rtl' ? button.left : button.right - width;
+    panel.style.setProperty('--menu-top', `${above ? button.top - height - 4 : button.bottom + 4}px`);
+    panel.style.setProperty('--menu-left', `${Math.max(8, Math.min(start, innerWidth - width - 8))}px`);
+  });
+  document.addEventListener(
+    'scroll',
+    () => {
+      // Scrolling that ended just before the menu opened is reported late, so only a button that moved counts.
+      if (!placed || !$(':scope > [aria-expanded="true"]', placed.menu)) return;
+      const { top, left } = placed.menu.getBoundingClientRect();
+      if (Math.abs(top - placed.top) > 1 || Math.abs(left - placed.left) > 1) placed.menu.close(false);
+    },
+    true,
+  );
+
   document.addEventListener('DOMContentLoaded', () => {
     // Transitions start with the first change by the user, not while the page is set up.
     requestAnimationFrame(() => requestAnimationFrame(() => root.toggleAttribute('data-ready', true)));

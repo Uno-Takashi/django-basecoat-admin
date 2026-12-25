@@ -12,6 +12,7 @@ ALLOWED_HOSTS = ["*"]
 ROOT_URLCONF = "example.urls"
 USE_TZ = True
 TIME_ZONE = "UTC"
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"  # The default from Django 6.0.
 LANGUAGE_CODE = "en"
 LANGUAGES = [("en", "English"), ("ja", "日本語"), ("ar", "العربية")]
 
@@ -24,6 +25,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "example.library",
+    "example.shop",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",

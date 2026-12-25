@@ -1,0 +1,44 @@
+"""System checks for the options of `ModelAdmin`."""
+
+from collections.abc import Iterator
+from typing import Any
+
+from django.contrib.admin.checks import ModelAdminChecks
+from django.core import checks
+
+from ..domain.actions import action_names
+
+_ACTION_OPTIONS = ("actions_list", "actions_row", "actions_detail", "actions_submit_line")
+# Names that would replace an address of Django's admin.
+_TAKEN = {"add", "autocomplete", "change", "changelist", "delete", "history"}
+
+
+class BasecoatModelAdminChecks(ModelAdminChecks):
+    def check(self, admin_obj: Any, **kwargs: Any) -> list[checks.CheckMessage]:
+        return [*super().check(admin_obj, **kwargs), *self._check_action_options(admin_obj)]
+
+    def _check_action_options(self, admin_obj: Any) -> Iterator[checks.CheckMessage]:
+        for option in _ACTION_OPTIONS:
+            for name in action_names(getattr(admin_obj, option)):
+                method = getattr(admin_obj, name, None)
+                if not callable(method):
+                    owner = type(admin_obj).__name__
+                    yield checks.Error(
+                        f"{option!r} refers to {name!r}, which is not a method of {owner}.",
+                        obj=type(admin_obj),
+                        id="basecoat_admin.E010",
+                    )
+                    continue
+                if name in _TAKEN:
+                    yield checks.Error(
+                        f"The action {name!r} in {option!r} has the name of a page of Django's admin.",
+                        obj=type(admin_obj),
+                        id="basecoat_admin.E011",
+                    )
+                for permission in getattr(method, "allowed_permissions", ()):
+                    if "." not in permission and not hasattr(admin_obj, f"has_{permission}_permission"):
+                        yield checks.Error(
+                            f"The action {name!r} needs the method 'has_{permission}_permission'.",
+                            obj=type(admin_obj),
+                            id="basecoat_admin.E012",
+                        )
