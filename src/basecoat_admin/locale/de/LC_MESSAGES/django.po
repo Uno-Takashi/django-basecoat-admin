@@ -1,0 +1,169 @@
+# German texts of django-basecoat-admin.
+# Only what Django does not translate itself. After a change:
+#   msgfmt --check -o django.mo django.po
+msgid ""
+msgstr ""
+"Project-Id-Version: django-basecoat-admin\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "All selected"
+msgstr "Alles ausgewählt"
+
+#, python-format
+msgid "Select all %(module_name)s"
+msgstr "Alle %(module_name)s auswählen"
+
+msgid "Run"
+msgstr "Ausführen"
+
+msgid "From"
+msgstr "Von"
+
+msgid "To"
+msgstr "Bis"
+
+msgid "Basecoat admin"
+msgstr "Basecoat-Administration"
+
+msgid "Account"
+msgstr "Konto"
+
+msgid "General"
+msgstr "Allgemein"
+
+msgid "Actions"
+msgstr "Aktionen"
+
+msgid "Details"
+msgstr "Details"
+
+msgid "No results"
+msgstr "Keine Ergebnisse"
+
+msgid "Nothing matches the search and the filters."
+msgstr "Nichts entspricht der Suche und den Filtern."
+
+msgid "Chart"
+msgstr "Diagramm"
+
+msgid "No data"
+msgstr "Keine Daten"
+
+msgid "Show as a table"
+msgstr "Als Tabelle anzeigen"
+
+msgid "Colour scheme"
+msgstr "Farbschema"
+
+msgid "Light"
+msgstr "Hell"
+
+msgid "Dark"
+msgstr "Dunkel"
+
+msgid "System"
+msgstr "System"
+
+msgid "Type to search"
+msgstr "Suchbegriff eingeben"
+
+msgid "Results"
+msgstr "Ergebnisse"
+
+msgid "Models and records appear here."
+msgstr "Hier erscheinen Modelle und Datensätze."
+
+msgid "The search did not work. Reload the page and try again."
+msgstr "Die Suche hat nicht funktioniert. Laden Sie die Seite neu und versuchen Sie es noch einmal."
+
+msgid "Recent"
+msgstr "Zuletzt geöffnet"
+
+msgid "Clear the list"
+msgstr "Liste leeren"
+
+#, python-format
+msgid "Filter by %(field_name)s"
+msgstr "Nach %(field_name)s filtern"
+
+#, python-format
+msgid "Deleting the %(object_name)s “%(escaped_object)s” would result in deleting related objects, but your account doesn't have permission to delete the following types of objects:"
+msgstr "Das Löschen des %(object_name)s „%(escaped_object)s“ hätte das Löschen davon abhängiger Daten zur Folge, aber Sie haben nicht die nötigen Rechte, um die folgenden davon abhängigen Daten zu löschen:"
+
+#, python-format
+msgid "Deleting the %(object_name)s “%(escaped_object)s” would require deleting the following protected related objects:"
+msgstr "Das Löschen von %(object_name)s „%(escaped_object)s“ würde ein Löschen der folgenden geschützten verwandten Objekte erfordern:"
+
+#, python-format
+msgid "Are you sure you want to delete the %(object_name)s “%(escaped_object)s”? All of the following related items will be deleted:"
+msgstr "Sind Sie sicher, dass Sie %(object_name)s „%(escaped_object)s“ löschen wollen? Es werden zusätzlich die folgenden davon abhängigen Daten gelöscht:"
+
+msgid "Submit"
+msgstr "Absenden"
+
+msgid "Cancel"
+msgstr "Abbrechen"
+
+msgid "Value"
+msgstr "Wert"
+
+msgid "No colour"
+msgstr "Keine Farbe"
+
+msgid "Move"
+msgstr "Verschieben"
+
+msgid "Drag, or use the arrow keys"
+msgstr "Ziehen oder die Pfeiltasten verwenden"
+
+msgid "Apply filters"
+msgstr "Filter anwenden"
+
+msgid "Language"
+msgstr "Sprache"
+
+msgid "(opens in a new tab)"
+msgstr "(öffnet in einem neuen Tab)"
+
+msgid "All applications"
+msgstr "Alle Anwendungen"
+
+#, python-format
+msgid "Pagination %(name)s"
+msgstr "Seiten: %(name)s"
+
+#, python-format
+msgid "Pagination %(name)s entries"
+msgstr "Seiten: %(name)s"
+
+msgid "Previous page"
+msgstr "Vorherige Seite"
+
+msgid "Next page"
+msgstr "Nächste Seite"
+
+#, python-format
+msgid "Search %(name)s"
+msgstr "%(name)s durchsuchen"
+
+msgid "This action will <strong>enable</strong> password-based authentication for this user."
+msgstr "Diese Aktion wird die passwortbasierte Authentifizierung für diesen Benutzer <strong>aktivieren</strong>."
+
+msgid "Disable password-based authentication"
+msgstr "Passwortbasierte Authentifizierung deaktivieren"
+
+msgid "Enable password-based authentication"
+msgstr "Passwortbasierte Authentifizierung aktivieren"
+
+msgid "After you’ve created a user, you’ll be able to edit more user options."
+msgstr "Nachdem Sie einen Benutzer angelegt haben, können Sie weitere Benutzeroptionen bearbeiten."
+
+#, python-format
+msgid "…and %(count)d more object."
+msgid_plural "…and %(count)d more objects."
+msgstr[0] "… und %(count)d weiteres Objekt."
+msgstr[1] "… und %(count)d weitere Objekte."

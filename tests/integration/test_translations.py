@@ -6,13 +6,14 @@ from gettext import GNUTranslations
 from pathlib import Path
 
 import pytest
+from django.utils.translation import to_language, to_locale
 from django.utils.translation.template import templatize
 from django.utils.translation.trans_real import translation
 
 import basecoat_admin
 
 PACKAGE = Path(basecoat_admin.__file__).parent
-LANGUAGES = sorted(path.name for path in (PACKAGE / "locale").iterdir())
+LANGUAGES = sorted(to_language(path.name) for path in (PACKAGE / "locale").iterdir())
 STRING = r"""((?:u?(?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')\s*)+)"""  # One string, or several in a row
 CALL = re.compile(rf"\b(?:_|gettext|gettext_lazy)\(\s*{STRING}")
 PLURAL = re.compile(rf"\bngettext(?:_lazy)?\(\s*{STRING},\s*{STRING}")
@@ -36,27 +37,28 @@ def texts() -> dict[str, str]:
     return {text: name for text, name in found.items() if text not in SAME}
 
 
-def translated(text: str, language: str) -> str | None:
-    """`None` without a translation. One that looks like the English text is a translation too."""
+def translations(text: str, language: str) -> list[str]:
+    """The translation or its plural forms, also when they look like the English text."""
     catalog = translation(language)._catalog
-    return next((catalog[key] for key in (text, (text, 0)) if key in catalog), None)
+    return [catalog[key] for key in (text, *((text, number) for number in range(6))) if key in catalog]
 
 
 @pytest.mark.parametrize("language", LANGUAGES)
 def test_every_text_is_translated(language):
-    assert {text: name for text, name in texts().items() if not translated(text, language)} == {}
+    assert {text: name for text, name in texts().items() if not translations(text, language)} == {}
 
 
 @pytest.mark.parametrize("language", LANGUAGES)
 def test_placeholders_are_kept(language):
-    names = re.compile(r"%\((\w+)\)")
-    wrong = [t for t in texts() if {*names.findall(translated(t, language) or t)} != {*names.findall(t)}]
-    assert wrong == []
+    def names(*texts: str) -> set[str]:
+        return {name for text in texts for name in re.findall(r"%\((\w+)\)", text)}
+
+    assert [text for text in texts() if names(*translations(text, language)) != names(text)] == []
 
 
 @pytest.mark.parametrize("language", LANGUAGES)
 def test_the_compiled_file_is_up_to_date(language):
-    folder = PACKAGE / "locale" / language / "LC_MESSAGES"
+    folder = PACKAGE / "locale" / to_locale(language) / "LC_MESSAGES"
     source = re.findall(
         rf"^msgid {STRING}(?:msgid_plural {STRING})?msgstr(?:\[0\])? {STRING}",
         (folder / "django.po").read_text(),

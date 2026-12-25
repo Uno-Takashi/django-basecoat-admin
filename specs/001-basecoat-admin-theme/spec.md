@@ -168,7 +168,7 @@ A developer replaces the index with cards, tables, progress bars, trackers and c
   a paginator that does not count.
 - **FR-014**: Command search MUST cover models, and optionally records and a custom callback, within view permissions.
 - **FR-015**: Reusable dashboard components MUST be available to templates.
-- **FR-016**: The interface text MUST be translatable, with English and Japanese included.
+- **FR-016**: The interface text MUST be translatable, with English, Japanese and ten more major languages included.
 - **FR-017**: The package MUST be installable without Node.js.
 - **FR-018**: The documents MUST describe every option, and state what is not included.
 

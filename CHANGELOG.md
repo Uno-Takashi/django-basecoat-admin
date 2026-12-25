@@ -12,6 +12,7 @@ The first version.
 - Settings for branding, colours, sidebar and tabs; command search
 - Options for lists, forms and inlines; actions with permissions and dialogs; 23 filters; widgets
 - Components and charts for own pages
-- Japanese translation
+- Arabic, Chinese (simplified and traditional), French, German, Italian, Japanese, Korean, Portuguese (Brazil), Russian and
+  Spanish, besides English; right-to-left layout
 - A preview of the example project as static pages
 - Works with a Content Security Policy that allows only nonces

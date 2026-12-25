@@ -63,7 +63,7 @@
 
 ## Phase 11: Polish
 
-- [x] T028 Japanese translation
+- [x] T028 Translations
 - [x] T029 Browser tests with a strict policy in tests/e2e/
 - [x] T030 Visual review in light, dark and mobile
 - [x] T031 README, docs/, docs/limits.md, THIRD_PARTY_NOTICES.md, CHANGELOG.md, CI workflow

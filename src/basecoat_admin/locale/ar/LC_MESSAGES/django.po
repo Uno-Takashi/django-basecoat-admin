@@ -1,0 +1,161 @@
+# Arabic texts of django-basecoat-admin.
+# Only what Django does not translate itself. After a change:
+#   msgfmt --check -o django.mo django.po
+msgid ""
+msgstr ""
+"Project-Id-Version: django-basecoat-admin\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
+
+msgid "All selected"
+msgstr "تم اختيار الكل"
+
+#, python-format
+msgid "Select all %(module_name)s"
+msgstr "اختيار جميع %(module_name)s"
+
+msgid "Run"
+msgstr "تنفيذ"
+
+msgid "From"
+msgstr "من"
+
+msgid "To"
+msgstr "إلى"
+
+msgid "Basecoat admin"
+msgstr "إدارة Basecoat"
+
+msgid "Account"
+msgstr "الحساب"
+
+msgid "General"
+msgstr "عام"
+
+msgid "Actions"
+msgstr "الإجراءات"
+
+msgid "Details"
+msgstr "التفاصيل"
+
+msgid "No results"
+msgstr "لا توجد نتائج"
+
+msgid "Nothing matches the search and the filters."
+msgstr "لا يوجد ما يطابق البحث والمرشّحات."
+
+msgid "Chart"
+msgstr "رسم بياني"
+
+msgid "No data"
+msgstr "لا توجد بيانات"
+
+msgid "Show as a table"
+msgstr "عرض كجدول"
+
+msgid "Colour scheme"
+msgstr "نظام الألوان"
+
+msgid "Light"
+msgstr "فاتح"
+
+msgid "Dark"
+msgstr "داكن"
+
+msgid "System"
+msgstr "النظام"
+
+msgid "Type to search"
+msgstr "اكتب للبحث"
+
+msgid "Results"
+msgstr "النتائج"
+
+msgid "Models and records appear here."
+msgstr "تظهر النماذج والسجلات هنا."
+
+msgid "The search did not work. Reload the page and try again."
+msgstr "لم ينجح البحث. أعد تحميل الصفحة وحاول مرة أخرى."
+
+msgid "Recent"
+msgstr "الأخيرة"
+
+msgid "Clear the list"
+msgstr "مسح القائمة"
+
+#, python-format
+msgid "Filter by %(field_name)s"
+msgstr "التصفية حسب %(field_name)s"
+
+#, python-format
+msgid "Deleting the %(object_name)s “%(escaped_object)s” would result in deleting related objects, but your account doesn't have permission to delete the following types of objects:"
+msgstr "حذف العنصر %(object_name)s '%(escaped_object)s' سيتسبب بحذف العناصر المرتبطة به، إلا أنك لا تملك صلاحية حذف العناصر التالية:"
+
+#, python-format
+msgid "Deleting the %(object_name)s “%(escaped_object)s” would require deleting the following protected related objects:"
+msgstr "حذف %(object_name)s '%(escaped_object)s' يتطلب حذف العناصر المرتبطة المحمية التالية:"
+
+#, python-format
+msgid "Are you sure you want to delete the %(object_name)s “%(escaped_object)s”? All of the following related items will be deleted:"
+msgstr "متأكد أنك تريد حذف العنصر %(object_name)s \"%(escaped_object)s\"؟ سيتم حذف جميع العناصر التالية المرتبطة به:"
+
+msgid "Submit"
+msgstr "إرسال"
+
+msgid "Cancel"
+msgstr "إلغاء"
+
+msgid "Value"
+msgstr "القيمة"
+
+msgid "No colour"
+msgstr "بلا لون"
+
+msgid "Move"
+msgstr "نقل"
+
+msgid "Drag, or use the arrow keys"
+msgstr "اسحب أو استخدم مفاتيح الأسهم"
+
+msgid "Apply filters"
+msgstr "تطبيق المرشّحات"
+
+msgid "Language"
+msgstr "اللغة"
+
+msgid "(opens in a new tab)"
+msgstr "(يُفتح في علامة تبويب جديدة)"
+
+msgid "All applications"
+msgstr "جميع التطبيقات"
+
+#, python-format
+msgid "Pagination %(name)s"
+msgstr "صفحات %(name)s"
+
+#, python-format
+msgid "Pagination %(name)s entries"
+msgstr "صفحات %(name)s"
+
+msgid "Previous page"
+msgstr "الصفحة السابقة"
+
+msgid "Next page"
+msgstr "الصفحة التالية"
+
+#, python-format
+msgid "Search %(name)s"
+msgstr "البحث في %(name)s"
+
+#, python-format
+msgid "…and %(count)d more object."
+msgid_plural "…and %(count)d more objects."
+msgstr[0] "…ولا عناصر أخرى (%(count)d)."
+msgstr[1] "…وعنصر واحد آخر (%(count)d)."
+msgstr[2] "…وعنصران آخران (%(count)d)."
+msgstr[3] "…و%(count)d عناصر أخرى."
+msgstr[4] "…و%(count)d عنصرًا آخر."
+msgstr[5] "…و%(count)d عنصر آخر."
