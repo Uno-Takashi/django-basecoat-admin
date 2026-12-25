@@ -1,10 +1,13 @@
-{% load i18n admin_list %}
+{% load i18n admin_list basecoat_admin %}
 <header><h2 id="changelist-filter-header">{% translate 'Filter' %}</h2></header>
 <search id="changelist-filter" class="scrollbar" aria-labelledby="changelist-filter-header">
+  {% if cl.basecoat.has_filter_form %}<form id="changelist-filter-form" method="get">{% endif %}
   {% for spec in cl.filter_specs %}{% admin_list_filter cl spec %}{% endfor %}
+  {% if cl.basecoat.has_filter_form %}{% for name, value in cl.basecoat.other_parameters %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}</form>{% endif %}
 </search>
-{% if cl.is_facets_optional or cl.has_active_filters %}
+{% if cl.is_facets_optional or cl.has_active_filters or cl.basecoat.has_filter_form %}
 <footer id="changelist-filter-extra-actions">
+  {% if cl.basecoat.has_filter_form %}<button type="submit" form="changelist-filter-form" class="btn" data-size="sm">{% translate "Apply filters" %}</button>{% endif %}
   {% if cl.has_active_filters %}<a href="{{ cl.clear_all_filters_qs }}" class="btn" data-variant="outline" data-size="sm">{% translate "Clear all filters" %}</a>{% endif %}
   {% if cl.is_facets_optional %}
   {% if cl.add_facets %}<a href="{{ cl.remove_facet_link }}" class="btn hidelink" data-variant="ghost" data-size="sm">{% translate "Hide counts" %}</a>

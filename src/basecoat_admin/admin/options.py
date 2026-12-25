@@ -1,3 +1,4 @@
+import re
 from collections.abc import Iterable
 from typing import Any
 
@@ -11,6 +12,8 @@ from ..paginator import InfinitePaginator
 from ..sections import BaseSection
 from .actions import ActionsMixin
 from .checks import BasecoatModelAdminChecks
+
+_RANGE_END = re.compile(r"_(?:from|to)(?:_[01])?$")
 
 
 class ModelAdmin(ActionsMixin, admin.ModelAdmin):
@@ -40,6 +43,12 @@ class ModelAdmin(ActionsMixin, admin.ModelAdmin):
                     setattr(self, option, [*names, self.ordering_field])
         if issubclass(self.paginator, InfinitePaginator):
             self.show_full_result_count = False
+
+    def lookup_allowed(self, lookup: str, value: Any, request: HttpRequest) -> bool:
+        """Also knows the parameters of filters for ranges, which are no lookups: `customer__joined_from`."""
+        field = _RANGE_END.sub("", lookup)
+        allowed = super().lookup_allowed
+        return allowed(lookup, value, request) or (field != lookup and allowed(field, value, request))
 
     def get_list_display(self, request: HttpRequest) -> Any:
         names = super().get_list_display(request)

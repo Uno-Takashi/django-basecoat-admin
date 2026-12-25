@@ -5,6 +5,18 @@ from django.db.models import Sum
 from django.http import HttpResponse
 
 from basecoat_admin.admin import ModelAdmin
+from basecoat_admin.contrib.filters.admin import (
+    AllValuesCheckboxFilter,
+    AutocompleteSelectFilter,
+    BooleanRadioFilter,
+    FieldTextFilter,
+    MultipleChoicesDropdownFilter,
+    RangeDateFilter,
+    RangeDateTimeFilter,
+    RangeNumericFilter,
+    RelatedDropdownFilter,
+    SliderNumericFilter,
+)
 from basecoat_admin.decorators import action, display
 from basecoat_admin.enums import ActionVariant
 from basecoat_admin.paginator import InfinitePaginator
@@ -30,7 +42,12 @@ class PaymentInline(admin.TabularInline):
 class CustomerAdmin(ModelAdmin):
     list_before_template = "shop/customers_before.html"
     list_display = ["display_name", "country", "latest_orders", "vip", "joined"]
-    list_filter = ["vip", "country"]
+    list_filter = [
+        ("name", FieldTextFilter),
+        ("country", AllValuesCheckboxFilter),
+        ("joined", RangeDateFilter),
+        "vip",  # Django's own filters may stand between them.
+    ]
     list_filter_sheet = False
     search_fields = ["name", "email"]
 
@@ -60,6 +77,12 @@ class CategoryAdmin(ModelAdmin):
 @admin.register(Product)
 class ProductAdmin(ModelAdmin):
     list_display = ["name", "sku", "category", "price", "stock"]
+    list_filter = [
+        ("category", RelatedDropdownFilter),
+        ("price", SliderNumericFilter),
+        ("stock", RangeNumericFilter),
+        ("is_digital", BooleanRadioFilter),
+    ]
     search_fields = ["name", "sku"]
 
 
@@ -102,7 +125,12 @@ class OrderAdmin(ModelAdmin):
     date_hierarchy = "placed"
     inlines = [OrderLineInline, PaymentInline]
     list_display = ["number", "customer", "display_status", "total", "placed"]
-    list_filter = ["status", "express", "placed"]
+    list_filter = [
+        ("status", MultipleChoicesDropdownFilter),
+        ("customer", AutocompleteSelectFilter),
+        ("placed", RangeDateTimeFilter),
+        "express",
+    ]
     list_sections = [LinesSection, DeliverySection]
     list_sections_classes = "lg:grid-cols-2"
     list_select_related = ["customer"]

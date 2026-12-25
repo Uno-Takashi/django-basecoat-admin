@@ -66,7 +66,7 @@ def test_sections_of_a_row(goto, order):
 def test_filter_sheet(goto, order):
     page = goto("shop/order/")
     page.get_by_role("button", name="Filter").click()
-    page.locator("#changelist-filter").get_by_role("link", name="Paid").click()
+    page.locator("#changelist-filter").get_by_role("link", name="Yes").click()
     expect(page.locator("#changelist .empty")).to_be_visible()
 
 

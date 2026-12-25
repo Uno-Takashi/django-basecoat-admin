@@ -5,7 +5,7 @@
     @apply flex flex-col gap-6;
 
     &[data-filter-panel] {
-      @apply xl:grid xl:grid-cols-[minmax(0,1fr)_15rem] xl:items-start;
+      @apply xl:grid xl:grid-cols-[minmax(0,1fr)_17rem] xl:items-start;
     }
   }
   .changelist-main {
@@ -188,9 +188,11 @@
       @apply flex flex-wrap gap-2 border-t pt-3;
     }
   }
-  #changelist-filter {
+  #changelist-filter,
+  #changelist-filter-form {
     @apply flex flex-col gap-4;
-
+  }
+  #changelist-filter {
     .sheet & {
       @apply min-h-0 flex-1 overflow-y-auto px-4;
     }
@@ -216,6 +218,60 @@
     }
     li.selected > a {
       @apply bg-accent text-accent-foreground font-medium;
+    }
+  }
+
+  .filter-fields {
+    @apply mt-1 grid gap-3 px-0.5 pb-1;
+
+    &:has(input[type="number"]):has(> :nth-child(2)) {
+      @apply grid-cols-2;
+    }
+    &:has(input[type="time"]) {
+      @apply grid-cols-[minmax(0,4fr)_minmax(0,3fr)] items-end gap-x-2;
+    }
+    .input:not([type="checkbox"], [type="radio"], [type="range"]),
+    .select {
+      @apply w-full min-w-0 text-sm;
+    }
+    .input[type="range"] {
+      @apply w-full;
+    }
+    .choices {
+      @apply gap-2;
+    }
+    .select2 {
+      @apply w-full!;
+    }
+    [role="alert"] {
+      @apply text-destructive mt-1 text-xs;
+    }
+  }
+  .filter-field {
+    @apply min-w-0;
+
+    > label {
+      @apply text-muted-foreground mb-1.5 flex justify-between text-xs;
+    }
+    output {
+      @apply text-foreground tabular-nums;
+    }
+  }
+  .dropdown-checkboxes {
+    > summary {
+      @apply w-full cursor-pointer list-none justify-between px-3 font-normal;
+      &::-webkit-details-marker {
+        @apply hidden;
+      }
+      > span {
+        @apply truncate;
+      }
+      > svg {
+        @apply text-muted-foreground;
+      }
+    }
+    > .choices {
+      @apply mt-1.5 max-h-56 overflow-y-auto rounded-md border p-3;
     }
   }
 

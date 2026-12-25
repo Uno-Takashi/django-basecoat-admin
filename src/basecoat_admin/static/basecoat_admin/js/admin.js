@@ -147,6 +147,33 @@
     true,
   );
 
+  // Filters: what filters nothing stays out of the address
+  document.addEventListener('formdata', ({ target, formData }) => {
+    if (target.id !== 'changelist-filter-form') return;
+    for (const field of $$('.filter-fields [name]', target)) {
+      const { idle } = field.dataset;
+      if (idle === undefined ? !field.value : Number(field.value) === Number(idle)) formData.delete(field.name);
+    }
+  });
+  document.addEventListener('input', ({ target }) => {
+    if (!target.matches('.filter-fields input[type="range"]')) return;
+    // The two ends of a range push each other.
+    const [from, to] = $$('input[type="range"]', target.closest('.filter-fields'));
+    if (Number(from.value) > Number(to.value)) {
+      const other = target === from ? to : from;
+      other.value = target.value;
+      other.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    $(`output[for="${CSS.escape(target.id)}"]`).value = target.value;
+  });
+  document.addEventListener('change', ({ target }) => {
+    const dropdown = target.closest('.dropdown-checkboxes');
+    if (!dropdown) return;
+    const summary = $('summary > span', dropdown);
+    const chosen = $$('input:checked', dropdown).map((input) => input.parentElement.textContent.trim());
+    summary.textContent = chosen.join(', ') || summary.dataset.empty;
+  });
+
   // Sections below a row
   document.addEventListener('click', (event) => {
     const button = event.target.closest('[data-row-sections]');

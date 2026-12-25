@@ -1,0 +1,15 @@
+{% load i18n basecoat_admin %}
+<details class="filter" data-filter-title="{{ title }}" open>
+  <summary>{% blocktranslate with filter_title=title %} By {{ filter_title }} {% endblocktranslate %}{% icon "chevron-down" %}</summary>
+  {% for choice in choices %}
+  <div class="filter-fields" role="group" aria-label="{{ title }}">
+    {% for field in choice.form %}
+    <div class="filter-field"{% if field.errors %} data-invalid="true"{% endif %}>
+      {% if field.label %}<label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.widget.input_type == "range" %} <output for="{{ field.id_for_label }}">{{ field.value }}</output>{% endif %}</label>{% endif %}
+      {{ field|styled }}
+      {% if field.errors %}<div role="alert">{{ field.errors }}</div>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% endfor %}
+</details>
