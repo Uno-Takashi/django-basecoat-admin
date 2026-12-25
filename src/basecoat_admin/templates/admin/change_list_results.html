@@ -1,0 +1,44 @@
+{% load i18n basecoat_admin %}
+{% if result_hidden_fields %}
+<div class="hiddenfields">{% for item in result_hidden_fields %}{{ item }}{% endfor %}</div>
+{% endif %}
+{% if results %}
+<div class="results table-container">
+  <table id="result_list" class="table">
+    <thead>
+      <tr>
+        {% for header in result_headers %}
+        <th scope="col"{{ header.class_attrib }}{% if header.sorted %} aria-sort="{{ header.ascending|yesno:'ascending,descending' }}"{% endif %}>
+          <div class="column-header">
+            <div class="text">{% if header.sortable %}<a href="{{ header.url_primary }}">{{ header.text|capfirst }}</a>{% else %}<span>{{ header.text|styled_checkbox|capfirst }}</span>{% endif %}</div>
+            {% if header.sortable and header.sort_priority > 0 %}
+            <div class="sortoptions">
+              <a href="{{ header.url_toggle }}" class="toggle {{ header.ascending|yesno:'ascending,descending' }}" title="{% translate "Toggle sorting" %}">{% if header.ascending %}{% icon "arrow-up" %}{% else %}{% icon "arrow-down" %}{% endif %}<span class="sr-only">{% translate "Toggle sorting" %}</span></a>
+              {% if num_sorted_fields > 1 %}<span class="sortpriority" title="{% blocktranslate with priority_number=header.sort_priority %}Sorting priority: {{ priority_number }}{% endblocktranslate %}">{{ header.sort_priority }}</span>{% endif %}
+              <a class="sortremove" href="{{ header.url_remove }}" title="{% translate "Remove from sorting" %}">{% icon "x" %}<span class="sr-only">{% translate "Remove from sorting" %}</span></a>
+            </div>
+            {% endif %}
+          </div>
+        </th>
+        {% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for result in results %}
+      {% if result.form and result.form.non_field_errors %}
+      <tr class="row-errors"><td colspan="{{ result|length }}">{{ result.form.non_field_errors }}</td></tr>
+      {% endif %}
+      <tr>{% for item in result %}{{ item|styled_checkbox }}{% endfor %}</tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty">
+  <header>
+    <figure>{% icon "inbox" %}</figure>
+    <h3>{% translate 'No results' %}</h3>
+    {% if cl.has_active_filters or cl.query %}<p>{% translate 'Nothing matches the search and the filters.' %}</p>{% endif %}
+  </header>
+</div>
+{% endif %}

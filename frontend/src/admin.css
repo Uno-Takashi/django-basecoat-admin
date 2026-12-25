@@ -1,6 +1,7 @@
 /* The theme's own styles, on top of Basecoat. Built into one file per Basecoat style by ../build.mjs. */
 
 @import "./frame.css";
+@import "./lists.css";
 @import "./bridge.css";
 
 @source "../../src/basecoat_admin/templates";

@@ -60,7 +60,11 @@
 
   /* `ol` since Django 6.1; before that a `div` with "›" between the links. */
   .breadcrumbs {
-    @apply text-muted-foreground flex min-w-0 list-none flex-nowrap items-center gap-1.5 truncate text-sm;
+    @apply text-muted-foreground flex min-w-0 list-none items-center gap-1.5 truncate text-sm;
+
+    .breadcrumb > & {
+      @apply flex-nowrap;
+    }
 
     > li {
       @apply truncate;
@@ -107,7 +111,7 @@
   /* Buttons without Basecoat's class */
   .submit-row input[type="submit"],
   .submit-row input[type="button"],
-  :is(a, button, input).button,
+  :is(a, button, input).button:not(.btn),
   .object-tools > li > a:not(.btn) {
     @apply bg-primary text-primary-foreground hover:bg-primary/80 focus-visible:ring-ring/50 inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-md px-3 text-sm font-medium whitespace-nowrap no-underline outline-none focus-visible:ring-3;
   }
@@ -143,5 +147,21 @@
   :is(.form-row, .flex-container)
     > input:not(.input):is([type="text"], [type="password"], [type="email"], [type="number"], [type="url"]) {
     @apply border-input dark:bg-input/30 focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:border-destructive h-9 w-full rounded-md border bg-transparent px-2.5 py-1 text-base shadow-xs outline-none focus-visible:ring-3 md:text-sm;
+  }
+
+  /* Icons that Django writes as images. The files are named by their start, because their names may contain a hash. */
+  img[src*="/admin/img/icon-yes"],
+  img[src*="/admin/img/icon-no"],
+  img[src*="/admin/img/icon-unknown"] {
+    @apply inline-block size-4;
+  }
+  img[src*="/admin/img/icon-yes"] {
+    content: url("../img/yes.svg");
+  }
+  img[src*="/admin/img/icon-no"] {
+    content: url("../img/no.svg");
+  }
+  img[src*="/admin/img/icon-unknown"] {
+    content: url("../img/unknown.svg");
   }
 }

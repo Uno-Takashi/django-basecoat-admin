@@ -1,0 +1,14 @@
+{% load i18n admin_list %}
+<header><h2 id="changelist-filter-header">{% translate 'Filter' %}</h2></header>
+<search id="changelist-filter" class="scrollbar" aria-labelledby="changelist-filter-header">
+  {% for spec in cl.filter_specs %}{% admin_list_filter cl spec %}{% endfor %}
+</search>
+{% if cl.is_facets_optional or cl.has_active_filters %}
+<footer id="changelist-filter-extra-actions">
+  {% if cl.has_active_filters %}<a href="{{ cl.clear_all_filters_qs }}" class="btn" data-variant="outline" data-size="sm">{% translate "Clear all filters" %}</a>{% endif %}
+  {% if cl.is_facets_optional %}
+  {% if cl.add_facets %}<a href="{{ cl.remove_facet_link }}" class="btn hidelink" data-variant="ghost" data-size="sm">{% translate "Hide counts" %}</a>
+  {% else %}<a href="{{ cl.add_facet_link }}" class="btn viewlink" data-variant="ghost" data-size="sm">{% translate "Show counts" %}</a>{% endif %}
+  {% endif %}
+</footer>
+{% endif %}
