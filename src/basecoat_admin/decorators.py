@@ -1,7 +1,12 @@
 from collections.abc import Callable, Iterable, Mapping
+from functools import wraps
 from typing import Any
 
+from django.template.loader import render_to_string
+from django.utils.html import format_html
+
 from .domain.actions import ActionVariant
+from .domain.labels import label_tone
 
 
 def action(
@@ -40,5 +45,93 @@ def action(
         func.extra_options = dict(extra_options or {})
         func.post = post
         return func
+
+    return decorator if function is None else decorator(function)
+
+
+def _label(value: Any, label: Any) -> str:
+    text = value
+    if isinstance(value, tuple | list):
+        value, text = value
+    return render_to_string(
+        "basecoat_admin/helpers/display_label.html", {"text": text, "tone": label_tone(value, label)}
+    )
+
+
+def _header(value: Any, _option: Any) -> str:
+    """`[title, subtitle, initials, image]`, of which only the title is needed.
+
+    The image is `{"path": ..., "squared": ..., "borderless": ...}` and replaces the initials.
+    """
+    title, subtitle, *extras = [*value, None]
+    image = next((extra for extra in extras if isinstance(extra, Mapping) and extra.get("path")), None)
+    initials = next((extra for extra in extras if extra and not isinstance(extra, Mapping)), None)
+    context = {"title": title, "subtitle": subtitle, "initials": initials, "image": image}
+    return render_to_string("basecoat_admin/helpers/display_header.html", context)
+
+
+def _dropdown(value: Any, _option: Any) -> str:
+    """`{"title": ..., "items": [{"title": ..., "link": ...}]}`, or `"content"` instead of the items."""
+    return render_to_string("basecoat_admin/helpers/display_dropdown.html", {"dropdown": value})
+
+
+def _image(value: Any, _option: Any) -> str:
+    url = getattr(value, "url", value)
+    return render_to_string("basecoat_admin/helpers/display_image.html", {"url": url})
+
+
+def display(
+    function: Callable[..., Any] | None = None,
+    *,
+    boolean: bool | None = None,
+    image: bool | None = None,
+    ordering: Any = None,
+    description: Any = None,
+    empty_value: str | None = None,
+    dropdown: bool | None = None,
+    label: Any = None,
+    header: bool | None = None,
+    wrapper_class: str | None = None,
+) -> Callable:
+    """Django's `display` with richer cells, for lists and for read-only fields.
+
+    `label` shows a badge: `True`, a tone for all values, or a mapping of values to tones. `header` shows two
+    lines with initials or a picture, `dropdown` opens more content, `image` shows a picture by its address.
+    """
+    if boolean is not None and empty_value is not None:
+        raise ValueError(
+            "The boolean and empty_value arguments to the @display decorator are mutually exclusive."
+        )
+    looks = [
+        (render, option)
+        for render, option in ((_label, label), (_header, header), (_dropdown, dropdown), (_image, image))
+        if option
+    ]
+    if len(looks) > 1:
+        raise ValueError("Use only one of label, header, dropdown and image.")
+
+    def decorator(func: Callable[..., Any]) -> Callable[..., Any]:
+        result = func
+        if looks or wrapper_class:
+            [(render, option)] = looks or [(lambda value, _option: value, None)]
+
+            @wraps(func)
+            def result(*args: Any, **kwargs: Any) -> Any:
+                value = func(*args, **kwargs)
+                # Empty stays empty, so that Django shows the empty value.
+                if value is None or value == "":
+                    return value
+                html = render(value, option)
+                return format_html('<div class="{}">{}</div>', wrapper_class, html) if wrapper_class else html
+
+        if boolean is not None:
+            result.boolean = boolean
+        if ordering is not None:
+            result.admin_order_field = ordering
+        if description is not None:
+            result.short_description = description
+        if empty_value is not None:
+            result.empty_value_display = empty_value
+        return result
 
     return decorator if function is None else decorator(function)

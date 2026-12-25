@@ -4,11 +4,12 @@
 {% endif %}
 {% if results %}
 <div class="results table-container">
-  <table id="result_list" class="table">
+  <table id="result_list" class="table"{% if cl.basecoat.draggable %} data-ordering-field="{{ cl.basecoat.ordering_field }}" data-direction="{{ cl.basecoat.direction }}"{% endif %}>
     <thead>
       <tr>
+        {% if cl.basecoat.has_tools %}<th scope="col" class="row-tools"><span class="sr-only">{% translate 'Details' %}</span></th>{% endif %}
         {% for header in result_headers %}
-        <th scope="col"{{ header.class_attrib }}{% if header.sorted %} aria-sort="{{ header.ascending|yesno:'ascending,descending' }}"{% endif %}>
+        <th scope="col"{{ header.class_attrib }}{% if header.class_attrib|in_hidden_column:cl %} hidden{% endif %}{% if header.sorted %} aria-sort="{{ header.ascending|yesno:'ascending,descending' }}"{% endif %}>
           <div class="column-header">
             <div class="text">{% if header.sortable %}<a href="{{ header.url_primary }}">{{ header.text|capfirst }}</a>{% else %}<span>{{ header.text|styled_checkbox|capfirst }}</span>{% endif %}</div>
             {% if header.sortable and header.sort_priority > 0 %}
@@ -21,7 +22,7 @@
           </div>
         </th>
         {% endfor %}
-        {% if cl.basecoat_row_actions %}<th scope="col" class="row-actions"><span class="sr-only">{% translate 'Actions' %}</span></th>{% endif %}
+        {% if cl.basecoat.row_actions %}<th scope="col" class="row-actions"><span class="sr-only">{% translate 'Actions' %}</span></th>{% endif %}
       </tr>
     </thead>
     <tbody>
@@ -29,7 +30,8 @@
       {% if result.form and result.form.non_field_errors %}
       <tr class="row-errors"><td colspan="100">{{ result.form.non_field_errors }}</td></tr>
       {% endif %}
-      <tr>{% for item in result %}{{ item|styled_checkbox }}{% endfor %}{% if cl.basecoat_row_actions %}{% row_actions cl forloop.counter0 %}{% endif %}</tr>
+      <tr>{% if cl.basecoat.has_tools %}{% row_tools cl forloop.counter0 %}{% endif %}{% for item in result %}{% list_cell cl item %}{% endfor %}{% if cl.basecoat.row_actions %}{% row_actions cl forloop.counter0 %}{% endif %}</tr>
+      {% if cl.basecoat.sections %}{% row_sections cl forloop.counter0 %}{% endif %}
       {% endfor %}
     </tbody>
   </table>

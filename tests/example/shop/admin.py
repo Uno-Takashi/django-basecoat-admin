@@ -5,8 +5,10 @@ from django.db.models import Sum
 from django.http import HttpResponse
 
 from basecoat_admin.admin import ModelAdmin
-from basecoat_admin.decorators import action
+from basecoat_admin.decorators import action, display
 from basecoat_admin.enums import ActionVariant
+from basecoat_admin.paginator import InfinitePaginator
+from basecoat_admin.sections import TableSection, TemplateSection
 
 from .forms import ImportForm, SendForm
 from .models import Category, Customer, Order, OrderLine, Payment, Product
@@ -26,13 +28,32 @@ class PaymentInline(admin.TabularInline):
 
 @admin.register(Customer)
 class CustomerAdmin(ModelAdmin):
-    list_display = ["name", "email", "country", "vip", "joined"]
+    list_before_template = "shop/customers_before.html"
+    list_display = ["display_name", "country", "latest_orders", "vip", "joined"]
+    list_filter = ["vip", "country"]
+    list_filter_sheet = False
     search_fields = ["name", "email"]
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).prefetch_related("orders")
+
+    @display(description="Customer", header=True, ordering="name")
+    def display_name(self, customer):
+        initials = "".join(word[0] for word in customer.name.split()[:2])
+        return customer.name, customer.email, initials
+
+    @display(description="Orders", dropdown=True)
+    def latest_orders(self, customer):
+        orders = customer.orders.all()[:5]
+        links = [{"title": order.number, "link": f"/admin/shop/order/{order.pk}/change/"} for order in orders]
+        return {"title": f"{len(customer.orders.all())} orders", "items": links}
 
 
 @admin.register(Category)
 class CategoryAdmin(ModelAdmin):
-    list_display = ["name", "position"]
+    hide_ordering_field = True
+    list_display = ["name"]
+    ordering_field = "position"
     search_fields = ["name"]
 
 
@@ -40,6 +61,32 @@ class CategoryAdmin(ModelAdmin):
 class ProductAdmin(ModelAdmin):
     list_display = ["name", "sku", "category", "price", "stock"]
     search_fields = ["name", "sku"]
+
+
+@admin.register(Payment)
+class PaymentAdmin(ModelAdmin):
+    """A table that would be slow to count."""
+
+    list_display = ["order", "method", "amount", "paid"]
+    list_per_page = 10
+    list_select_related = ["order"]
+    paginator = InfinitePaginator
+    show_add_link = False
+
+
+class LinesSection(TableSection):
+    verbose_name = "Items"
+    related_name = "lines"
+    fields = ["product", "quantity", "price", "sum"]
+    height = 200
+
+    @admin.display(description="Sum")
+    def sum(self, line):
+        return line.quantity * line.price
+
+
+class DeliverySection(TemplateSection):
+    template_name = "shop/delivery.html"
 
 
 @admin.register(Order)
@@ -54,10 +101,27 @@ class OrderAdmin(ModelAdmin):
     autocomplete_fields = ["customer"]
     date_hierarchy = "placed"
     inlines = [OrderLineInline, PaymentInline]
-    list_display = ["number", "customer", "status", "total", "placed"]
+    list_display = ["number", "customer", "display_status", "total", "placed"]
     list_filter = ["status", "express", "placed"]
+    list_sections = [LinesSection, DeliverySection]
+    list_sections_classes = "lg:grid-cols-2"
     list_select_related = ["customer"]
     search_fields = ["number", "customer__name"]
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).prefetch_related("lines__product")
+
+    @display(
+        description="Status",
+        ordering="status",
+        label={
+            Order.Status.NEW: "info",
+            Order.Status.PAID: "success",
+            Order.Status.CANCELLED: "danger",
+        },
+    )
+    def display_status(self, order):
+        return order.status, order.get_status_display()
 
     # Above the list
 

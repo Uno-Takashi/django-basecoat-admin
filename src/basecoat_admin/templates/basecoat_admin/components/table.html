@@ -1,0 +1,10 @@
+{% if title %}<h3 class="table-title">{{ title }}</h3>{% endif %}
+<div class="table-container"{% if height %} data-max-height="{{ height }}"{% endif %}>
+  <table class="table">
+    {% if table.headers %}<thead><tr>{% for header in table.headers %}<th scope="col">{{ header|capfirst }}</th>{% endfor %}</tr></thead>{% endif %}
+    <tbody>
+      {% for row in table.rows %}<tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>
+      {% empty %}<tr><td colspan="{{ table.headers|length|default:1 }}" class="quiet">{% firstof table.empty "–" %}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>

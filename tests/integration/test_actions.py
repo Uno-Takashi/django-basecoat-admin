@@ -78,7 +78,7 @@ def test_actions_in_rows(admin, order):
     assert f'<a href="/admin/shop/order/{order.pk}/send/" data-action-dialog role="menuitem"' in page
     assert 'data-variant="destructive"' in page
     assert '<form id="basecoat-post" method="post" hidden>' in page
-    row = re.search(r"<tbody>.*?</tbody>", page)[0]
+    row = re.search(r"<tbody>.*?<tr class=.row-sections", page)[0]
     assert row.count("<td") + row.count("<th") == page.split("</thead>")[0].count("<th ")
 
 

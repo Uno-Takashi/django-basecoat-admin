@@ -157,7 +157,11 @@
     @apply flex-1 p-4 outline-none md:p-6;
   }
   #content {
-    @apply flex min-w-0 flex-col gap-4;
+    @apply mx-auto flex w-full max-w-[90rem] min-w-0 flex-col gap-4;
+
+    .fullwidth & {
+      @apply max-w-none;
+    }
 
     &.colMS {
       @apply xl:grid xl:grid-cols-[minmax(0,1fr)_20rem] xl:items-start xl:gap-6;

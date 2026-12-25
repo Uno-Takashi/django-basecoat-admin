@@ -1,0 +1,236 @@
+"""The options for lists of the theme's own admin class, and the display decorator."""
+
+import datetime
+import re
+
+import pytest
+from django.contrib import admin as django_admin
+from django.utils.timezone import make_aware
+from example.shop.models import Category, Customer, Order, OrderLine, Payment, Product
+
+from basecoat_admin.decorators import display
+from basecoat_admin.sections import BaseSection, TableSection, TemplateSection
+
+ORDERS = "/admin/shop/order/"
+CATEGORIES = "/admin/shop/category/"
+
+
+def text(response) -> str:
+    return " ".join(response.content.decode().split())
+
+
+@pytest.fixture
+def order(db):
+    customer = Customer.objects.create(name="Hana Sato", email="hana@example.com", joined="2026-01-01")
+    placed = make_aware(datetime.datetime(2026, 3, 1))
+    order = Order.objects.create(number="2026-1", customer=customer, placed=placed, status="paid")
+    lamp = Product.objects.create(name="Lamp", sku="L-1", price=10)
+    OrderLine.objects.create(order=order, product=lamp, quantity=3, price=10)
+    return order
+
+
+@pytest.fixture
+def option(monkeypatch):
+    """`option(Order, list_fullwidth=True)` changes options for one test."""
+
+    def option(model, **values):
+        for name, value in values.items():
+            monkeypatch.setattr(django_admin.site._registry[model], name, value)
+
+    return option
+
+
+# Sections
+
+
+def test_sections(admin, order):
+    page = text(admin.get(ORDERS))
+    assert 'aria-controls="row-0-sections" aria-expanded="false" aria-label="Details: 2026-1"' in page
+    assert '<tr class="row-sections" id="row-0-sections" hidden>' in page
+    assert '<h3 class="table-title">Items</h3>' in page
+    assert "<td>Lamp</td><td>3</td><td>10.00</td><td>30.00</td>" in page
+    assert ">Sum</th>" in page
+    assert "Not sent yet." in page
+    assert "row-sections" not in text(admin.get(f"{ORDERS}?_popup=1"))
+
+
+def test_sections_cost_no_queries_per_row(admin, order, django_assert_num_queries):
+    from django.db import connection
+    from django.test.utils import CaptureQueriesContext
+
+    with CaptureQueriesContext(connection) as one:
+        admin.get(ORDERS)
+    for number in range(4):
+        Order.objects.create(number=f"X-{number}", customer=order.customer, placed=order.placed)
+    with django_assert_num_queries(len(one)):
+        admin.get(ORDERS)
+
+
+def test_section_classes(rf, order):
+    class Own(TableSection):
+        related_name = "lines"
+        fields = ("quantity", "note")
+
+        def note(self, line):
+            return "<b>"
+
+    html = Own(rf.get("/"), order).render()
+    assert ">Note</th>" in html
+    assert "<td>&lt;b&gt;</td>" in html
+    with pytest.raises(NotImplementedError):
+        BaseSection(rf.get("/"), order).render()
+
+    class Page(TemplateSection):
+        template_name = "shop/note.html"
+
+        def get_context_data(self, request, instance):
+            return {"note": f"{request.path} {instance}"}
+
+    assert "Note: / 2026-1" in Page(rf.get("/"), order).render()
+
+
+# Order of rows
+
+
+@pytest.fixture
+def categories(db):
+    return [Category.objects.create(name=name, position=n * 10) for n, name in enumerate(["Home", "Office"])]
+
+
+def test_ordering_field(admin, categories):
+    page = text(admin.get(CATEGORIES))
+    assert 'data-ordering-field="position" data-direction="asc"' in page
+    assert page.count('class="drag-handle"') == 2
+    assert '<td hidden class="field-position"><input type="number"' in page
+    assert re.search(r'<th scope="col" class="sortable column-position[^"]*" hidden', page)
+    data = {
+        "form-TOTAL_FORMS": 2,
+        "form-INITIAL_FORMS": 2,
+        "form-0-id": categories[0].pk,
+        "form-0-position": 10,
+        "form-1-id": categories[1].pk,
+        "form-1-position": 0,
+        "_save": "Save",
+    }
+    admin.post(CATEGORIES, data)
+    assert [category.name for category in Category.objects.all()] == ["Office", "Home"]
+
+
+def test_rows_move_only_when_sorted_by_the_field(admin, categories, option):
+    assert "drag-handle" not in text(admin.get(f"{CATEGORIES}?o=1"))
+    assert 'data-direction="desc"' in text(admin.get(f"{CATEGORIES}?o=-2"))
+    option(Category, hide_ordering_field=False)
+    page = text(admin.get(CATEGORIES))
+    assert '<td class="field-position">' in page
+
+
+def test_rows_do_not_move_without_permission(client, django_user_model, categories):
+    from django.contrib.auth.models import Permission
+
+    user = django_user_model.objects.create_user("clerk", password="x", is_staff=True)
+    user.user_permissions.set(Permission.objects.filter(codename="view_category"))
+    client.force_login(user)
+    assert "drag-handle" not in text(client.get(CATEGORIES))
+
+
+# Pages without a count
+
+
+def test_infinite_paginator(admin, order):
+    for number in range(15):
+        Payment.objects.create(order=order, method=f"Card {number}", amount=1, paid=order.placed)
+    page = text(admin.get("/admin/shop/payment/"))
+    assert "Next page" in page
+    assert "Previous page" not in page
+    assert "9999999999" not in page
+    assert "Select all payments" in page
+    page = text(admin.get("/admin/shop/payment/?p=2"))
+    assert "Next page" not in page
+    assert 'href="?p=1" rel="prev"' in page
+
+
+def test_infinite_paginator_does_not_count(admin, order, django_assert_num_queries):
+    from django.db import connection
+    from django.test.utils import CaptureQueriesContext
+
+    with CaptureQueriesContext(connection) as queries:
+        admin.get("/admin/shop/payment/")
+    assert not [query for query in queries if "COUNT(" in query["sql"] and "shop_payment" in query["sql"]]
+
+
+# Templates and layout
+
+
+def test_templates_around_the_list(admin, order, option):
+    page = text(admin.get("/admin/shop/customer/"))
+    assert page.index("Customers are created by the shop.") < page.index('id="changelist"')
+    option(Customer, list_before_template=None, list_after_template="shop/customers_before.html")
+    page = text(admin.get("/admin/shop/customer/"))
+    assert page.index("Customers are created by the shop.") > page.index('id="changelist"')
+    assert "Customers are created" not in text(admin.get("/admin/shop/customer/?_popup=1"))
+
+
+def test_layout_options(admin, order, option):
+    page = text(admin.get(ORDERS))
+    assert '<dialog class="sheet" id="changelist-filter-sheet"' in page
+    assert "fullwidth" not in page
+    option(Order, list_filter_sheet=False, list_fullwidth=True, show_add_link=False)
+    page = text(admin.get(ORDERS))
+    assert "changelist-filter-sheet" not in page
+    assert 'change-list fullwidth"' in page
+    assert "addlink" not in page
+
+
+# Cells
+
+
+def test_cells(admin, order):
+    page = text(admin.get(ORDERS))
+    assert '<td class="field-display_status"><span class="badge" data-variant="success">Paid</span>' in page
+    page = text(admin.get("/admin/shop/customer/"))
+    assert '<span class="avatar" aria-hidden="true"><span>HS</span></span>' in page
+    assert "<strong>Hana Sato</strong><small>hana@example.com</small>" in page
+    assert f'<li><a href="/admin/shop/order/{order.pk}/change/">2026-1</a></li>' in page
+
+
+@pytest.mark.parametrize(
+    ("options", "value", "expected"),
+    [
+        ({"label": True}, "New", '<span class="badge" data-variant="secondary">New</span>'),
+        ({"label": "danger"}, "<b>", '<span class="badge" data-variant="destructive">&lt;b&gt;</span>'),
+        ({"label": {"a": "warning"}}, ("a", "A"), '<span class="badge" data-variant="warning">A</span>'),
+        ({"image": True}, "/a.png", '<img class="display-image" src="/a.png" alt="" loading="lazy">'),
+        ({"header": True}, ["Ann"], '<span class="display-header"><span><strong>Ann</strong></span></span>'),
+        ({"dropdown": True}, {"title": "None", "items": []}, "None"),
+        ({"wrapper_class": "wide"}, "x", '<div class="wide">x</div>'),
+        ({"label": True}, "", ""),
+        ({"label": True}, None, None),
+    ],
+)
+def test_display(options, value, expected):
+    result = display(**options)(lambda: value)()
+    assert (result if result is None else str(result).strip()) == expected
+
+
+def test_display_header_with_a_picture():
+    picture = {"path": "/ann.png", "squared": True}
+    html = str(display(header=True)(lambda: ["Ann", None, "A", picture])())
+    assert '<span class="avatar squared"><img src="/ann.png" alt="" loading="lazy"></span>' in html
+    assert "small" not in html
+
+
+def test_display_keeps_the_options_of_django():
+    @display(description="Name", ordering="name", empty_value="none", label=True)
+    def name(self, obj):
+        """Docs."""
+
+    assert (name.short_description, name.admin_order_field, name.empty_value_display) == (
+        "Name",
+        "name",
+        "none",
+    )
+    assert name.__doc__ == "Docs."
+    with pytest.raises(ValueError, match="mutually exclusive"):
+        display(boolean=True, empty_value="none")
+    with pytest.raises(ValueError, match="only one of"):
+        display(label=True, image=True)

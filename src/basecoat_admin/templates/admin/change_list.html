@@ -15,7 +15,7 @@
 <script src="{% static 'admin/js/filters.js' %}" defer {% nonce %}></script>
 {% endblock %}
 
-{% block bodyclass %}{{ block.super }} app-{{ opts.app_label }} model-{{ opts.model_name }} change-list{% endblock %}
+{% block bodyclass %}{{ block.super }} app-{{ opts.app_label }} model-{{ opts.model_name }} change-list{% if cl.model_admin.list_fullwidth %} fullwidth{% endif %}{% endblock %}
 
 {% block breadcrumbs %}
 <ol class="breadcrumbs">
@@ -47,6 +47,7 @@
     {% if cl.formset.non_form_errors %}<section>{{ cl.formset.non_form_errors }}</section>{% endif %}
   </div>
   {% endif %}
+  {% if cl.model_admin.list_before_template and not is_popup %}<div class="list-before">{% include cl.model_admin.list_before_template %}</div>{% endif %}
   <div class="module{% if cl.has_filters %} filtered{% endif %}" id="changelist"{% if cl.has_filters and not cl.model_admin.list_filter_sheet %} data-filter-panel{% endif %}>
     <div class="changelist-main">
       <div class="changelist-bar">
@@ -89,5 +90,6 @@
     {% endif %}
     {% endblock %}
   </div>
+  {% if cl.model_admin.list_after_template and not is_popup %}<div class="list-after">{% include cl.model_admin.list_after_template %}</div>{% endif %}
 </div>
 {% endblock %}

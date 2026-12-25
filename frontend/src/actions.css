@@ -21,7 +21,7 @@
     }
   }
   /* The script sets the position. */
-  .table-container .dropdown-menu > [data-popover] {
+  .table-container :is(.dropdown-menu, .popover) > [data-popover] {
     @apply fixed m-0;
     inset: var(--menu-top, 0) auto auto var(--menu-left, 0);
     min-width: 9rem;

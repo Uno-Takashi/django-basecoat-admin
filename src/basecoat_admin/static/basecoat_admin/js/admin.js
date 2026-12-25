@@ -119,7 +119,7 @@
   });
 
   // Menus in a table that scrolls would be cut off, so they are placed in the window instead.
-  const TABLE_MENU = '.table-container .dropdown-menu';
+  const TABLE_MENU = '.table-container :is(.dropdown-menu, .popover)';
   let placed;
   document.addEventListener('basecoat:popover', (event) => {
     const menu = event.detail?.source;
@@ -129,7 +129,8 @@
     const { offsetWidth: width, offsetHeight: height } = panel;
     const above = button.bottom + height + 8 > innerHeight && button.top > height + 8;
     placed = { menu, top: button.top, left: button.left };
-    const start = getComputedStyle(menu).direction === 'rtl' ? button.left : button.right - width;
+    const rightToLeft = getComputedStyle(menu).direction === 'rtl';
+    const start = rightToLeft === (panel.dataset.align === 'end') ? button.left : button.right - width;
     panel.style.setProperty('--menu-top', `${above ? button.top - height - 4 : button.bottom + 4}px`);
     panel.style.setProperty('--menu-left', `${Math.max(8, Math.min(start, innerWidth - width - 8))}px`);
   });
@@ -139,12 +140,85 @@
       // Scrolling that ended just before the menu opened is reported late, so only a button that moved counts.
       if (!placed || !$(':scope > [aria-expanded="true"]', placed.menu)) return;
       const { top, left } = placed.menu.getBoundingClientRect();
-      if (Math.abs(top - placed.top) > 1 || Math.abs(left - placed.left) > 1) placed.menu.close(false);
+      if (Math.abs(top - placed.top) > 1 || Math.abs(left - placed.left) > 1) {
+        placed.menu.close?.(false) ?? $(':scope > [aria-expanded="true"]', placed.menu)?.click();
+      }
     },
     true,
   );
 
+  // Sections below a row
+  document.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-row-sections]');
+    if (!button) return;
+    const sections = document.getElementById(button.dataset.rowSections);
+    sections.hidden = !sections.hidden;
+    button.setAttribute('aria-expanded', String(!sections.hidden));
+  });
+
+  // Order of rows: drag the handle, or use the arrow keys on it. The numbers are saved with the list.
+  const ordered = $('#result_list[data-ordering-field]');
+  if (ordered) {
+    const field = `[name$="-${CSS.escape(ordered.dataset.orderingField)}"]`;
+    // A row and its sections stay together. The row that moves is never taken out of the page, because it would lose
+    // the focus and the pointer: its neighbours change sides instead.
+    const unit = (row) => [row, ...(row.nextElementSibling?.matches('.row-sections') ? [row.nextElementSibling] : [])];
+    const neighbour = (row, step) => {
+      let next = row[step];
+      while (next && !$('.drag-handle', next)) next = next[step];
+      return next;
+    };
+    const up = (row) => {
+      const above = neighbour(row, 'previousElementSibling');
+      if (above) unit(row).at(-1).after(...unit(above));
+      return above;
+    };
+    const down = (row) => {
+      const below = neighbour(row, 'nextElementSibling');
+      if (below) row.before(...unit(below));
+      return below;
+    };
+    const renumber = () => {
+      const inputs = $$(`tbody ${field}`, ordered);
+      const numbers = inputs.map((input) => Number(input.value) || 0).sort((a, b) => a - b);
+      numbers.forEach((number, index) => {
+        if (index && number <= numbers[index - 1]) numbers[index] = numbers[index - 1] + 1;
+      });
+      if (ordered.dataset.direction === 'desc') numbers.reverse();
+      inputs.forEach((input, index) => (input.value = numbers[index]));
+    };
+
+    ordered.addEventListener('keydown', (event) => {
+      if (!event.target.matches('.drag-handle') || !['ArrowUp', 'ArrowDown'].includes(event.key)) return;
+      event.preventDefault();
+      if ((event.key === 'ArrowUp' ? up : down)(event.target.closest('tr'))) renumber();
+    });
+    ordered.addEventListener('pointerdown', (event) => {
+      const handle = event.target.closest('.drag-handle');
+      if (!handle || event.button) return;
+      const row = handle.closest('tr');
+      const middle = (other) => other.getBoundingClientRect().top + other.offsetHeight / 2;
+      const move = ({ clientY }) => {
+        for (let other; (other = neighbour(row, 'previousElementSibling')) && clientY < middle(other); ) up(row);
+        for (let other; (other = neighbour(row, 'nextElementSibling')) && clientY > middle(other); ) down(row);
+      };
+      const stop = () => {
+        document.removeEventListener('pointermove', move);
+        row.classList.remove('dragging');
+        renumber();
+      };
+      row.classList.add('dragging');
+      document.addEventListener('pointermove', move);
+      document.addEventListener('pointerup', stop, { once: true });
+      document.addEventListener('pointercancel', stop, { once: true });
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
+    // Sizes from Python. A `style` attribute would need a weaker policy.
+    for (const element of $$('[data-max-height]')) element.style.maxHeight = `${Number(element.dataset.maxHeight)}px`;
+    for (const element of $$('[data-width]')) element.style.width = `${Number(element.dataset.width)}px`;
+
     // Transitions start with the first change by the user, not while the page is set up.
     requestAnimationFrame(() => requestAnimationFrame(() => root.toggleAttribute('data-ready', true)));
   });

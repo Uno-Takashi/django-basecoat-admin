@@ -86,7 +86,7 @@
     td:first-child {
       @apply ps-4;
     }
-    tbody :is(th, td) {
+    > tbody > tr > :is(th, td) {
       @apply whitespace-normal;
       &:not(.action-checkbox) {
         @apply min-w-24;
@@ -95,7 +95,7 @@
         @apply whitespace-nowrap;
       }
     }
-    tbody th {
+    > tbody > tr > th {
       @apply min-w-40! text-start font-medium;
     }
     td :is(.input:not([type="checkbox"]), .select) {
@@ -122,7 +122,7 @@
     }
   }
   .column-header {
-    @apply flex items-center gap-1;
+    @apply text-muted-foreground flex items-center gap-1;
 
     a {
       @apply hover:text-foreground focus-visible:ring-ring/50 rounded-sm outline-none focus-visible:ring-3;
@@ -216,6 +216,109 @@
     }
     li.selected > a {
       @apply bg-accent text-accent-foreground font-medium;
+    }
+  }
+
+  .list-before {
+    @apply mb-4;
+  }
+  .list-after {
+    @apply mt-4;
+  }
+
+  /* Handle and button at the start of a row, and what the button opens */
+  #result_list .row-tools {
+    @apply w-px min-w-0! ps-2! pe-0! whitespace-nowrap;
+
+    + :is(th, td) {
+      @apply ps-3;
+    }
+    > div {
+      @apply flex items-center;
+    }
+    [aria-expanded="true"] > svg {
+      @apply rotate-90;
+    }
+    svg {
+      @apply size-4 transition-transform motion-reduce:transition-none rtl:rotate-180;
+    }
+  }
+  .drag-handle {
+    @apply text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 cursor-grab touch-none rounded-md p-1.5 outline-none focus-visible:ring-3;
+  }
+  #result_list tr.dragging {
+    @apply bg-muted;
+
+    .drag-handle {
+      @apply cursor-grabbing;
+    }
+  }
+  .row-sections {
+    @apply hover:bg-transparent;
+
+    > td {
+      @apply bg-muted/40 p-4!;
+      > div {
+        @apply grid gap-4;
+      }
+    }
+    .table-container {
+      @apply bg-card rounded-lg border;
+    }
+  }
+  .table-title {
+    @apply mb-2 text-sm font-medium;
+  }
+  .table-container[data-max-height] {
+    @apply overflow-y-auto;
+
+    thead {
+      @apply bg-card sticky top-0;
+    }
+  }
+
+  /* Cells of the display decorator */
+  .display-header {
+    @apply inline-flex items-center gap-3 text-start align-middle;
+
+    > span:last-child {
+      @apply flex min-w-0 flex-col;
+    }
+    small {
+      @apply text-muted-foreground text-xs font-normal;
+    }
+    strong {
+      @apply font-medium;
+    }
+    .squared,
+    .squared::after {
+      @apply rounded-md;
+    }
+    .borderless::after {
+      @apply border-0;
+    }
+  }
+  .display-image {
+    @apply max-h-12 rounded-md;
+  }
+  .display-dropdown {
+    > .btn {
+      @apply -ms-2.5 font-normal;
+      > svg {
+        @apply text-muted-foreground size-3.5;
+      }
+    }
+    > [data-popover] {
+      @apply p-1.5 whitespace-normal;
+    }
+    li > * {
+      @apply block rounded-md px-2 py-1.5;
+    }
+    li > a {
+      @apply hover:bg-muted;
+    }
+    .striped > li:nth-child(even) > * {
+      @apply bg-muted/50;
     }
   }
 }
