@@ -9,10 +9,11 @@ ADDRESS = re.compile(r'\s(?:href|src|action|formaction)="([^"]*)"')
 
 
 def test_pages(preview):
-    for language, title in [("en", "Site administration"), ("ja", "サイト管理")]:
+    for language, title in [("en", "Site administration"), ("ja", "サイト管理"), ("ar", "إدارة الموقع")]:
         html = (preview / language / "admin/index.html").read_text()
         assert f'<html lang="{language}"' in html
         assert f"<h1>{title}</h1>" in html
+    assert 'dir="rtl"' in html
     assert "url=en/admin/index.html" in (preview / "index.html").read_text()
 
     pages = list(preview.rglob("*.html"))

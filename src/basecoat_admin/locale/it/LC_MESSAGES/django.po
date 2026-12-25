@@ -1,0 +1,178 @@
+# Italian texts of django-basecoat-admin.
+# Only what Django does not translate itself. After a change:
+#   msgfmt --check -o django.mo django.po
+msgid ""
+msgstr ""
+"Project-Id-Version: django-basecoat-admin\n"
+"Language: it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "All selected"
+msgstr "Tutto selezionato"
+
+#, python-format
+msgid "Select all %(module_name)s"
+msgstr "Seleziona tutti i %(module_name)s"
+
+msgid "Run"
+msgstr "Esegui"
+
+msgid "From"
+msgstr "Da"
+
+msgid "To"
+msgstr "A"
+
+msgid "Basecoat admin"
+msgstr "Amministrazione Basecoat"
+
+msgid "Account"
+msgstr "Account"
+
+msgid "General"
+msgstr "Generale"
+
+msgid "Actions"
+msgstr "Azioni"
+
+msgid "Details"
+msgstr "Dettagli"
+
+msgid "No results"
+msgstr "Nessun risultato"
+
+msgid "Nothing matches the search and the filters."
+msgstr "Nessun elemento corrisponde alla ricerca e ai filtri."
+
+msgid "Chart"
+msgstr "Grafico"
+
+msgid "No data"
+msgstr "Nessun dato"
+
+msgid "Show as a table"
+msgstr "Mostra come tabella"
+
+msgid "Colour scheme"
+msgstr "Schema di colori"
+
+msgid "Light"
+msgstr "Chiaro"
+
+msgid "Dark"
+msgstr "Scuro"
+
+msgid "System"
+msgstr "Sistema"
+
+msgid "Type to search"
+msgstr "Digita per cercare"
+
+msgid "Results"
+msgstr "Risultati"
+
+msgid "Models and records appear here."
+msgstr "I modelli e i record appaiono qui."
+
+msgid "The search did not work. Reload the page and try again."
+msgstr "La ricerca non ha funzionato. Ricarica la pagina e riprova."
+
+msgid "Recent"
+msgstr "Recenti"
+
+msgid "Clear the list"
+msgstr "Svuota l'elenco"
+
+#, python-format
+msgid "Filter by %(field_name)s"
+msgstr "Filtra per %(field_name)s"
+
+#, python-format
+msgid "Deleting the %(object_name)s “%(escaped_object)s” would result in deleting related objects, but your account doesn't have permission to delete the following types of objects:"
+msgstr "La cancellazione di %(object_name)s '%(escaped_object)s' causerebbe la cancellazione di oggetti collegati, ma questo account non ha i permessi per cancellare i seguenti tipi di oggetti:"
+
+#, python-format
+msgid "Deleting the %(object_name)s “%(escaped_object)s” would require deleting the following protected related objects:"
+msgstr "La cancellazione di %(object_name)s '%(escaped_object)s' richiederebbe l'eliminazione dei seguenti oggetti protetti correlati:"
+
+#, python-format
+msgid "Are you sure you want to delete the %(object_name)s “%(escaped_object)s”? All of the following related items will be deleted:"
+msgstr "Sicuro di voler cancellare %(object_name)s \"%(escaped_object)s\"? Tutti i seguenti oggetti collegati verranno cancellati:"
+
+msgid "Submit"
+msgstr "Invia"
+
+msgid "Cancel"
+msgstr "Annulla"
+
+msgid "Value"
+msgstr "Valore"
+
+msgid "No colour"
+msgstr "Nessun colore"
+
+msgid "Move"
+msgstr "Sposta"
+
+msgid "Drag, or use the arrow keys"
+msgstr "Trascina o usa i tasti freccia"
+
+msgid "Apply filters"
+msgstr "Applica i filtri"
+
+msgid "Language"
+msgstr "Lingua"
+
+msgid "(opens in a new tab)"
+msgstr "(si apre in una nuova scheda)"
+
+msgid "All applications"
+msgstr "Tutte le applicazioni"
+
+#, python-format
+msgid "Pagination %(name)s"
+msgstr "Paginazione di %(name)s"
+
+#, python-format
+msgid "Pagination %(name)s entries"
+msgstr "Paginazione di %(name)s"
+
+msgid "Previous page"
+msgstr "Pagina precedente"
+
+msgid "Next page"
+msgstr "Pagina successiva"
+
+#, python-format
+msgid "Search %(name)s"
+msgstr "Cerca %(name)s"
+
+msgid "Error:"
+msgstr "Errore:"
+
+msgid "Forgotten your login credentials?"
+msgstr "Hai dimenticato le credenziali di accesso?"
+
+msgid "Set password"
+msgstr "Imposta la password"
+
+msgid "This action will <strong>enable</strong> password-based authentication for this user."
+msgstr "Questa azione <strong>abiliterà</strong> l'autenticazione basata su password per questo utente."
+
+msgid "Disable password-based authentication"
+msgstr "Disabilita l'autenticazione basata su password"
+
+msgid "Enable password-based authentication"
+msgstr "Abilita l'autenticazione basata su password"
+
+msgid "After you’ve created a user, you’ll be able to edit more user options."
+msgstr "Dopo aver creato un utente, potrai modificare altre opzioni."
+
+#, python-format
+msgid "…and %(count)d more object."
+msgid_plural "…and %(count)d more objects."
+msgstr[0] "…e un altro oggetto (%(count)d)."
+msgstr[1] "…e altri %(count)d oggetti."

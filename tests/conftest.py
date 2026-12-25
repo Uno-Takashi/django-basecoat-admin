@@ -36,5 +36,7 @@ def preview(tmp_path_factory) -> Path:
     """The example project as static pages."""
     folder = tmp_path_factory.mktemp("preview")
     script = Path(__file__).parents[1] / "scripts/build_preview.py"
-    subprocess.run([sys.executable, script, folder, "--objects", "1"], check=True)
+    subprocess.run(
+        [sys.executable, script, folder, "--objects", "1", "--languages", "en", "ja", "ar"], check=True
+    )
     return folder

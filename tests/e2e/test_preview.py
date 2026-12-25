@@ -43,6 +43,15 @@ def test_dialogs_and_search(page):
     expect(page).to_have_url(re.compile("/en/admin/library/book/index.html$"))
 
 
+@pytest.mark.parametrize(
+    ("languages", "folder"), [(["ja-JP"], "ja"), (["sv-SE", "ar-EG"], "ar"), (["sv-SE"], "en")]
+)
+def test_the_language_of_the_browser(watched, preview, languages, folder):
+    watched.add_init_script(f"Object.defineProperty(navigator, 'languages', {{ value: {languages} }})")
+    watched.goto(f"{preview.as_uri()}/index.html")
+    expect(watched).to_have_url(re.compile(f"/{folder}/admin/index.html$"))
+
+
 def test_what_needs_a_server(page):
     page.locator("#sidebar").get_by_role("link", name="Books").click()
     page.locator("#result_list tbody tr").last.locator("th a").click()

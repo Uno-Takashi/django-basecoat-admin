@@ -1,0 +1,165 @@
+# Simplified Chinese texts of django-basecoat-admin.
+# Only what Django does not translate itself. After a change:
+#   msgfmt --check -o django.mo django.po
+msgid ""
+msgstr ""
+"Project-Id-Version: django-basecoat-admin\n"
+"Language: zh_Hans\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "All selected"
+msgstr "已全部选中"
+
+#, python-format
+msgid "Select all %(module_name)s"
+msgstr "选中所有%(module_name)s"
+
+msgid "Run"
+msgstr "运行"
+
+msgid "From"
+msgstr "从"
+
+msgid "To"
+msgstr "到"
+
+msgid "Basecoat admin"
+msgstr "Basecoat 管理后台"
+
+msgid "Account"
+msgstr "账户"
+
+msgid "General"
+msgstr "常规"
+
+msgid "Actions"
+msgstr "动作"
+
+msgid "Details"
+msgstr "详情"
+
+msgid "No results"
+msgstr "没有结果"
+
+msgid "Nothing matches the search and the filters."
+msgstr "没有符合搜索和过滤条件的内容。"
+
+msgid "Chart"
+msgstr "图表"
+
+msgid "No data"
+msgstr "没有数据"
+
+msgid "Show as a table"
+msgstr "以表格显示"
+
+msgid "Colour scheme"
+msgstr "配色方案"
+
+msgid "Light"
+msgstr "浅色"
+
+msgid "Dark"
+msgstr "深色"
+
+msgid "System"
+msgstr "跟随系统"
+
+msgid "Type to search"
+msgstr "输入以搜索"
+
+msgid "Results"
+msgstr "结果"
+
+msgid "Models and records appear here."
+msgstr "模型和记录会显示在这里。"
+
+msgid "The search did not work. Reload the page and try again."
+msgstr "搜索失败。请重新加载页面后再试。"
+
+msgid "Recent"
+msgstr "最近打开"
+
+msgid "Clear the list"
+msgstr "清空列表"
+
+#, python-format
+msgid "Filter by %(field_name)s"
+msgstr "按%(field_name)s过滤"
+
+#, python-format
+msgid "Deleting the %(object_name)s “%(escaped_object)s” would result in deleting related objects, but your account doesn't have permission to delete the following types of objects:"
+msgstr "删除 %(object_name)s  '%(escaped_object)s' 会导致删除相关的对象，但你的帐号无权删除下列类型的对象："
+
+#, python-format
+msgid "Deleting the %(object_name)s “%(escaped_object)s” would require deleting the following protected related objects:"
+msgstr "要删除 %(object_name)s '%(escaped_object)s', 将要求删除以下受保护的相关对象:"
+
+#, python-format
+msgid "Are you sure you want to delete the %(object_name)s “%(escaped_object)s”? All of the following related items will be deleted:"
+msgstr "你确认想要删除 %(object_name)s \"%(escaped_object)s\"？ 下列所有相关的项目都将被删除："
+
+msgid "Submit"
+msgstr "提交"
+
+msgid "Cancel"
+msgstr "取消"
+
+msgid "Value"
+msgstr "值"
+
+msgid "No colour"
+msgstr "无颜色"
+
+msgid "Move"
+msgstr "移动"
+
+msgid "Drag, or use the arrow keys"
+msgstr "拖动，或使用方向键"
+
+msgid "Apply filters"
+msgstr "应用过滤器"
+
+msgid "Language"
+msgstr "语言"
+
+msgid "(opens in a new tab)"
+msgstr "（在新标签页中打开）"
+
+msgid "All applications"
+msgstr "所有应用程序"
+
+#, python-format
+msgid "Pagination %(name)s"
+msgstr "%(name)s的分页"
+
+#, python-format
+msgid "Pagination %(name)s entries"
+msgstr "%(name)s的分页"
+
+msgid "Previous page"
+msgstr "上一页"
+
+msgid "Next page"
+msgstr "下一页"
+
+#, python-format
+msgid "Search %(name)s"
+msgstr "搜索%(name)s"
+
+msgid "Error:"
+msgstr "错误："
+
+msgid "Forgotten your login credentials?"
+msgstr "忘记了您的登录信息？"
+
+msgid "After you’ve created a user, you’ll be able to edit more user options."
+msgstr "创建用户后，你可以编辑更多用户选项。"
+
+#, python-format
+msgid "…and %(count)d more object."
+msgid_plural "…and %(count)d more objects."
+msgstr[0] "……以及另外 %(count)d 个对象。"

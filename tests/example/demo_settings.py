@@ -1,8 +1,14 @@
 """The example project with the options of the theme turned on. `manage.py` uses it by default."""
 
 from django.urls import reverse_lazy
+from django.utils.translation import get_language_info
 
 from .settings import *  # noqa: F403
+
+LANGUAGES = [
+    (code, get_language_info(code)["name"])
+    for code in ("en", "es", "fr", "de", "pt-br", "it", "ru", "ja", "zh-hans", "zh-hant", "ko", "ar")
+]
 
 BASECOAT_ADMIN = {
     "SITE_HEADER": "Bookshop",

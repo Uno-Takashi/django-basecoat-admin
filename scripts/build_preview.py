@@ -1,15 +1,16 @@
 """The example project as static pages, to look at the theme without a server.
 
-    uv run python scripts/build_preview.py build/preview [--languages en ja] [--objects 5]
+    uv run python scripts/build_preview.py build/preview [--languages en ja] [--objects 3]
 
-Open `index.html` of the folder in a browser. The pages are real answers of the admin. What needs a
-server, such as saving or running an action, says so. `preview/preview.js` answers the command search and
-the dialogs from what was stored here.
+Open `index.html` of the folder in a browser. It leads to the pages in your language. The pages are real
+answers of the admin. What needs a server, such as saving or running an action, says so.
+`preview/preview.js` answers the command search and the dialogs from what was stored here.
 """
 
 import argparse
 import hashlib
 import json
+import multiprocessing
 import os
 import posixpath
 import re
@@ -28,6 +29,24 @@ SEARCH = "/admin/basecoat/search/"
 PAGES = re.compile(r"index|app_list|password_change|.+_(changelist|add|change|history|delete|report)")
 MISSING = "#static-preview"
 ADDRESS = re.compile(r'(\s(?:href|src|action|formaction|data-scripts|data-url|data-href-template)=")([^"]*)"')
+INDEX = """<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Preview</title>
+<script>
+  const languages = LANGUAGES;
+  const chinese = (tag) => (/hant|tw|hk|mo/.test(tag) ? 'zh-hant' : 'zh-hans');
+  const known = (tag) => {
+    const wanted = tag.startsWith('zh') ? chinese(tag) : tag;
+    return languages.find((code) => code === wanted) ??
+      languages.find((code) => code.split('-')[0] === wanted.split('-')[0]);
+  };
+  const found = navigator.languages.map((tag) => known(tag.toLowerCase())).find(Boolean) ?? languages[0];
+  location.replace(`${found}/START`);
+</script>
+<noscript><meta http-equiv="refresh" content="0; url=FIRST/START"></noscript>
+<a href="FIRST/START">Preview</a>
+"""
 DIALOG = re.compile(r'<a href="([^"]+)" data-action-dialog')
 
 
@@ -63,13 +82,12 @@ class Builder:
         self.user = Client()
         self.user.force_login(get_user_model().objects.get(username="admin"))
         self.visitor = Client()
-        count = sum(self.build_language(language) for language in self.languages)
-        first = f"{self.languages[0]}/{file_of(START)}"
-        (self.out / "index.html").write_text(
-            f'<!DOCTYPE html><meta charset="utf-8"><title>Preview</title>'
-            f'<meta http-equiv="refresh" content="0; url={first}"><a href="{first}">Preview</a>\n'
-        )
-        return count
+        index = INDEX.replace("LANGUAGES", json.dumps(self.languages))
+        index = index.replace("FIRST", self.languages[0]).replace("START", file_of(START))
+        (self.out / "index.html").write_text(index)
+        # Every process gets its own copy of the database, which is in the memory.
+        with multiprocessing.get_context("fork").Pool(min(len(self.languages), os.cpu_count() or 1)) as pool:
+            return sum(pool.map(self.build_language, self.languages, chunksize=1))
 
     def build_language(self, language: str) -> int:
         self.language = language
@@ -97,8 +115,8 @@ class Builder:
         return client.get(address, headers={"accept-language": self.language, **headers})
 
     def crawl(self) -> None:
-        """Every page that can be reached, but only some objects of each kind."""
-        seen: Counter[str] = Counter()
+        """Every page that can be reached, but only the first objects of each list."""
+        seen: Counter[tuple[str, str]] = Counter()
         waiting = deque([START])
         known = {START}
         while waiting:
@@ -119,7 +137,7 @@ class Builder:
                     answer = self.get(self.user, target, **{"x-basecoat-dialog": "form"})
                     self.dialogs[target] = answer.content.decode()
 
-    def is_wanted(self, address: str, source: str, seen: Counter[str]) -> bool:
+    def is_wanted(self, address: str, source: str, seen: Counter[tuple[str, str]]) -> bool:
         from django.urls import Resolver404, resolve
 
         path, query = split(address)
@@ -135,8 +153,10 @@ class Builder:
         if query:  # Sorted, filtered and further pages of a list, but no combinations of them
             return source == path and "_popup" not in query
         if "object_id" in match.kwargs:
-            seen[name] += 1
-            return seen[name] <= self.objects
+            if "?" in source:
+                return False
+            seen[source, name] += 1
+            return seen[source, name] <= self.objects
         return True
 
     def search_results(self) -> str:
@@ -216,9 +236,9 @@ def main() -> None:
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     parser.add_argument("out", type=Path)
-    parser.add_argument("--languages", nargs="+", default=["en", "ja"])
+    parser.add_argument("--languages", nargs="+", help="otherwise all of the example project")
     parser.add_argument(
-        "--objects", type=int, default=5, help="how many objects of each kind get their pages"
+        "--objects", type=int, default=3, help="how many objects of each list get their pages"
     )
     options = parser.parse_args()
     out = options.out.resolve()
@@ -235,7 +255,8 @@ def main() -> None:
     settings.DATABASES["default"]["NAME"] = ":memory:"
     settings.STATIC_ROOT = out / "static"
     django.setup()
-    count = Builder(out, options.languages, options.objects).build()
+    languages = options.languages or [code for code, _name in settings.LANGUAGES]
+    count = Builder(out, languages, options.objects).build()
     print(f"{count} pages in {out}")
 
 

@@ -1,0 +1,157 @@
+# French texts of django-basecoat-admin.
+# Only what Django does not translate itself. After a change:
+#   msgfmt --check -o django.mo django.po
+msgid ""
+msgstr ""
+"Project-Id-Version: django-basecoat-admin\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "All selected"
+msgstr "Tout est sélectionné"
+
+#, python-format
+msgid "Select all %(module_name)s"
+msgstr "Sélectionner tous les %(module_name)s"
+
+msgid "Run"
+msgstr "Exécuter"
+
+msgid "From"
+msgstr "De"
+
+msgid "To"
+msgstr "À"
+
+msgid "Basecoat admin"
+msgstr "Administration Basecoat"
+
+msgid "Account"
+msgstr "Compte"
+
+msgid "General"
+msgstr "Général"
+
+msgid "Actions"
+msgstr "Actions"
+
+msgid "Details"
+msgstr "Détails"
+
+msgid "No results"
+msgstr "Aucun résultat"
+
+msgid "Nothing matches the search and the filters."
+msgstr "Rien ne correspond à la recherche et aux filtres."
+
+msgid "Chart"
+msgstr "Graphique"
+
+msgid "No data"
+msgstr "Aucune donnée"
+
+msgid "Show as a table"
+msgstr "Afficher sous forme de tableau"
+
+msgid "Colour scheme"
+msgstr "Thème de couleurs"
+
+msgid "Light"
+msgstr "Clair"
+
+msgid "Dark"
+msgstr "Sombre"
+
+msgid "System"
+msgstr "Système"
+
+msgid "Type to search"
+msgstr "Saisissez votre recherche"
+
+msgid "Results"
+msgstr "Résultats"
+
+msgid "Models and records appear here."
+msgstr "Les modèles et les enregistrements apparaissent ici."
+
+msgid "The search did not work. Reload the page and try again."
+msgstr "La recherche a échoué. Rechargez la page et réessayez."
+
+msgid "Recent"
+msgstr "Récents"
+
+msgid "Clear the list"
+msgstr "Vider la liste"
+
+#, python-format
+msgid "Filter by %(field_name)s"
+msgstr "Filtrer par %(field_name)s"
+
+#, python-format
+msgid "Deleting the %(object_name)s “%(escaped_object)s” would result in deleting related objects, but your account doesn't have permission to delete the following types of objects:"
+msgstr "Supprimer l’objet %(object_name)s « %(escaped_object)s » provoquerait la suppression des objets qui lui sont liés, mais votre compte ne possède pas la permission de supprimer les types d’objets suivants :"
+
+#, python-format
+msgid "Deleting the %(object_name)s “%(escaped_object)s” would require deleting the following protected related objects:"
+msgstr "Supprimer l’objet %(object_name)s « %(escaped_object)s » provoquerait la suppression des objets liés et protégés suivants :"
+
+#, python-format
+msgid "Are you sure you want to delete the %(object_name)s “%(escaped_object)s”? All of the following related items will be deleted:"
+msgstr "Voulez-vous vraiment supprimer l’objet %(object_name)s « %(escaped_object)s » ? Les éléments suivants sont liés à celui-ci et seront aussi supprimés :"
+
+msgid "Submit"
+msgstr "Envoyer"
+
+msgid "Cancel"
+msgstr "Annuler"
+
+msgid "Value"
+msgstr "Valeur"
+
+msgid "No colour"
+msgstr "Sans couleur"
+
+msgid "Move"
+msgstr "Déplacer"
+
+msgid "Drag, or use the arrow keys"
+msgstr "Faites glisser ou utilisez les touches fléchées"
+
+msgid "Apply filters"
+msgstr "Appliquer les filtres"
+
+msgid "Language"
+msgstr "Langue"
+
+msgid "(opens in a new tab)"
+msgstr "(s’ouvre dans un nouvel onglet)"
+
+msgid "All applications"
+msgstr "Toutes les applications"
+
+#, python-format
+msgid "Pagination %(name)s"
+msgstr "Pagination : %(name)s"
+
+#, python-format
+msgid "Pagination %(name)s entries"
+msgstr "Pagination : %(name)s"
+
+msgid "Previous page"
+msgstr "Page précédente"
+
+msgid "Next page"
+msgstr "Page suivante"
+
+#, python-format
+msgid "Search %(name)s"
+msgstr "Rechercher : %(name)s"
+
+#, python-format
+msgid "…and %(count)d more object."
+msgid_plural "…and %(count)d more objects."
+msgstr[0] "…et %(count)d autre objet."
+msgstr[1] "…et %(count)d autres objets."

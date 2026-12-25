@@ -5,10 +5,21 @@
   const MISSING = '#static-preview';
   const STYLES = ['vega', 'nova', 'maia', 'lyra', 'mira', 'luma', 'sera', 'rhea'];
   const language = document.documentElement.lang;
-  const isJapanese = language === 'ja';
-  const TEXT = isJapanese
-    ? { title: '静的プレビュー', style: 'スタイル', missing: 'この操作にはサーバーが必要です。プレビューには含まれていません。' }
-    : { title: 'Static preview', style: 'Style', missing: 'This needs a server. It is not part of the preview.' };
+  const TEXTS = {
+    en: ['Static preview', 'Style', 'This needs a server. It is not part of the preview.'],
+    es: ['Vista previa estática', 'Estilo', 'Esto necesita un servidor. No forma parte de la vista previa.'],
+    fr: ['Aperçu statique', 'Style', 'Ceci nécessite un serveur et ne fait pas partie de l’aperçu.'],
+    de: ['Statische Vorschau', 'Stil', 'Dafür ist ein Server nötig. Es gehört nicht zur Vorschau.'],
+    'pt-br': ['Prévia estática', 'Estilo', 'Isto precisa de um servidor. Não faz parte da prévia.'],
+    it: ['Anteprima statica', 'Stile', 'Serve un server. Non fa parte dell’anteprima.'],
+    ru: ['Статический просмотр', 'Стиль', 'Для этого нужен сервер. В просмотр это не входит.'],
+    ja: ['静的プレビュー', 'スタイル', 'この操作にはサーバーが必要です。プレビューには含まれていません。'],
+    'zh-hans': ['静态预览', '样式', '此操作需要服务器，预览中不包含。'],
+    'zh-hant': ['靜態預覽', '樣式', '此操作需要伺服器，預覽中不包含。'],
+    ko: ['정적 미리보기', '스타일', '이 작업에는 서버가 필요합니다. 미리보기에는 포함되지 않습니다.'],
+    ar: ['معاينة ثابتة', 'النمط', 'يتطلب هذا خادمًا، وهو ليس جزءًا من المعاينة.'],
+  };
+  const [title, styleLabel, missing] = TEXTS[language] ?? TEXTS.en;
   // The folder of this language; the addresses in the answers start there.
   const folder = new URL('.', $src('answers.js'));
 
@@ -40,7 +51,7 @@
     bar.showPopover();
   };
   const explain = () => {
-    status.textContent = TEXT.missing;
+    status.textContent = missing;
     show();
     clearTimeout(timer);
     timer = setTimeout(() => (status.textContent = ''), 4000);
@@ -49,7 +60,7 @@
     bar = document.createElement('aside');
     bar.popover = 'manual';
     bar.className = 'preview-bar';
-    bar.ariaLabel = TEXT.title;
+    bar.ariaLabel = title;
     const label = document.createElement('label');
     const select = document.createElement('select');
     select.className = 'select';
@@ -62,10 +73,10 @@
         // The choice then lasts until the next page.
       }
     });
-    label.append(TEXT.style, select);
+    label.append(styleLabel, select);
     status = document.createElement('span');
     status.role = 'status';
-    bar.append(TEXT.title, label, status);
+    bar.append(title, label, status);
     document.body.append(bar);
     show();
   });
