@@ -110,6 +110,16 @@ A new option needs a test and a line in these documents.
 
 ## A release
 
-1. Set the version in `src/basecoat_admin/__init__.py` and date the entry in `CHANGELOG.md`.
-2. `uv run nox -s package` and `uv build`. For PyPI, give the pictures in `README.md` complete addresses.
-3. Tag the commit. Publishing to PyPI is not automated yet.
+`.github/workflows/release.yml` publishes to PyPI. It uses
+[trusted publishing](https://docs.pypi.org/trusted-publishers/), so there is no token to keep. PyPI has to know the workflow
+once: under *Publishing* in the account, add a pending publisher with the project `django-basecoat-admin`, the repository
+`Uno-Takashi/django-basecoat-admin`, the workflow `release.yml` and the environment `pypi`. For trials, do the same on
+[TestPyPI](https://test.pypi.org/manage/account/publishing/) with the environment `testpypi`.
+
+1. In a pull request, set the version in `src/basecoat_admin/__init__.py`, date its entry in `CHANGELOG.md` as
+   `## 0.1.0 (2026-01-31)`, and correct the status and the installation in `README.md`.
+2. To try it, start the workflow by hand (`gh workflow run release.yml`). It publishes to TestPyPI.
+3. When CI on `main` has passed, publish a release: `gh release create v0.1.0 --target main --title 0.1.0`.
+
+The workflow stops before publishing when the tag, the version and the changelog differ, or when CI has not passed on `main`
+for this commit. A version on PyPI cannot be replaced, only followed by the next one.

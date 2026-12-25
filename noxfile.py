@@ -55,11 +55,17 @@ def e2e(session: nox.Session, django: str) -> None:
 @nox.session(python="3.14")
 @nox.parametrize("django", ["5.2", "6.0", "6.1"])
 def package(session: nox.Session, django: str) -> None:
-    """The wheel with nothing but Django, in a new project with the settings of a production server."""
+    """The wheel with nothing but Django, in a new project with the settings of a production server.
+
+    Argument: a wheel that is already built.
+    """
     folder = Path(session.create_tmp())
-    session.run("uv", "build", "--quiet", "--out-dir", str(folder / "dist"), external=True)
-    [wheel] = (folder / "dist").glob("*.whl")
-    session.install(f"django~={django}.0", str(wheel))
+    if session.posargs:
+        [wheel] = session.posargs
+    else:
+        session.run("uv", "build", "--quiet", "--out-dir", str(folder / "dist"), external=True)
+        [wheel] = map(str, (folder / "dist").glob("*.whl"))
+    session.install(f"django~={django}.0", wheel)
     project = folder / "project"
     project.mkdir()
     session.run("python", "scripts/check_package.py", str(project))

@@ -1,12 +1,11 @@
 [build-system]
-requires = ["hatchling>=1.27"]
+requires = ["hatchling>=1.27", "hatch-fancy-pypi-readme>=25.1"]
 build-backend = "hatchling.build"
 
 [project]
 name = "django-basecoat-admin"
-dynamic = ["version"]
+dynamic = ["version", "readme"]
 description = "A Django admin theme built on Basecoat, with the features of a modern admin"
-readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
 requires-python = ">=3.12"
@@ -26,6 +25,13 @@ classifiers = [
     "Programming Language :: Python :: 3.14",
     "Programming Language :: Python :: 3.15",
 ]
+
+[project.urls]
+Preview = "https://uno-takashi.github.io/django-basecoat-admin/"
+Documentation = "https://github.com/Uno-Takashi/django-basecoat-admin/tree/main/docs"
+Changelog = "https://github.com/Uno-Takashi/django-basecoat-admin/blob/main/CHANGELOG.md"
+Source = "https://github.com/Uno-Takashi/django-basecoat-admin"
+Issues = "https://github.com/Uno-Takashi/django-basecoat-admin/issues"
 
 [dependency-groups]
 test = [
@@ -48,6 +54,15 @@ dev = [
 
 [tool.hatch.version]
 path = "src/basecoat_admin/__init__.py"
+
+[tool.hatch.metadata.hooks.fancy-pypi-readme]
+content-type = "text/markdown"
+fragments = [{ path = "README.md" }]
+# PyPI needs complete addresses.
+substitutions = [
+    { pattern = '\]\((?!http)([^)]+\.png)\)', replacement = '](https://raw.githubusercontent.com/Uno-Takashi/django-basecoat-admin/v$HFPR_VERSION/\1)' },
+    { pattern = '\]\((?!http)([^)]+)\)', replacement = '](https://github.com/Uno-Takashi/django-basecoat-admin/blob/v$HFPR_VERSION/\1)' },
+]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/basecoat_admin"]
