@@ -1,0 +1,8 @@
+{% load i18n basecoat_admin %}
+{% if form.errors %}
+<div class="alert errornote" data-variant="destructive" role="alert">
+  {% icon "circle-alert" %}
+  <strong>{% blocktranslate count counter=form.errors.items|length %}Please correct the error below.{% plural %}Please correct the errors below.{% endblocktranslate %}</strong>
+  {% if form.non_field_errors %}<section>{{ form.non_field_errors }}</section>{% endif %}
+</div>
+{% endif %}

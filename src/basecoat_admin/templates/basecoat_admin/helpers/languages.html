@@ -1,0 +1,21 @@
+{% load i18n basecoat_admin %}
+{% get_current_language as LANGUAGE_CODE %}
+{% get_available_languages as LANGUAGES %}
+{% url 'set_language' as set_language_url %}
+{% firstof languages_action set_language_url as action_url %}
+{% if action_url %}
+<div class="dropdown-menu" id="language-menu">
+  <button type="button" class="btn" data-variant="ghost" data-size="icon-sm" id="language-trigger" aria-haspopup="menu" aria-controls="language-items" aria-expanded="false" aria-label="{% translate 'Language' %}">{% icon "languages" %}</button>
+  <div data-popover data-align="end" aria-hidden="true">
+    <form method="post" action="{{ action_url }}">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <div role="menu" id="language-items" aria-labelledby="language-trigger">
+        {% for code, name, flag in languages_list|language_choices:language_flags %}
+        <button type="submit" role="menuitemradio" name="language" value="{{ code }}" aria-checked="{% if code == LANGUAGE_CODE %}true{% else %}false{% endif %}" lang="{{ code }}">{% if flag %}<span aria-hidden="true">{{ flag }}</span>{% endif %}{{ name }}<span data-indicator>{% icon "check" %}</span></button>
+        {% endfor %}
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}

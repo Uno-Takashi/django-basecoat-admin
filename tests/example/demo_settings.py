@@ -1,0 +1,73 @@
+"""The example project with the options of the theme turned on. `manage.py` uses it by default."""
+
+from django.urls import reverse_lazy
+
+from .settings import *  # noqa: F403
+
+BASECOAT_ADMIN = {
+    "SITE_HEADER": "Bookshop",
+    "SITE_TITLE": "Bookshop",
+    "SITE_SUBHEADER": "Back office",
+    "SITE_SYMBOL": "book-open-text",
+    "SITE_DROPDOWN": [
+        {"title": "Bookshop", "link": "/admin/", "icon": "book-open-text"},
+        {"title": "Django", "link": "https://www.djangoproject.com/", "icon": "globe"},
+    ],
+    "SHOW_LANGUAGES": True,
+    "ENVIRONMENT": "example.callbacks.environment",
+    "THEME_ACCENT": "indigo",
+    "SIDEBAR": {
+        "show_search": True,
+        "show_all_applications": True,
+        "navigation": [
+            {
+                "title": "Library",
+                "items": [
+                    {"title": "Home", "icon": "house", "link": reverse_lazy("admin:index")},
+                    {
+                        "title": "Books",
+                        "icon": "book",
+                        "link": reverse_lazy("admin:library_book_changelist"),
+                        "badge": "example.callbacks.book_count",
+                    },
+                    {
+                        "title": "Authors",
+                        "icon": "users",
+                        "link": reverse_lazy("admin:library_author_changelist"),
+                    },
+                    {
+                        "title": "Stock",
+                        "icon": "library",
+                        "items": [
+                            {"title": "Copies", "link": reverse_lazy("admin:library_copy_changelist")},
+                            {"title": "Loans", "link": reverse_lazy("admin:library_loan_changelist")},
+                        ],
+                    },
+                ],
+            },
+            {
+                "title": "Access",
+                "collapsible": True,
+                "separator": True,
+                "items": [
+                    {"title": "Users", "icon": "user", "link": reverse_lazy("admin:auth_user_changelist")},
+                    {
+                        "title": "Groups",
+                        "icon": "users-round",
+                        "link": reverse_lazy("admin:auth_group_changelist"),
+                        "permission": "auth.view_group",
+                    },
+                ],
+            },
+        ],
+    },
+    "TABS": [
+        {
+            "models": ["library.author", "library.genre"],
+            "items": [
+                {"title": "Authors", "link": reverse_lazy("admin:library_author_changelist")},
+                {"title": "Genres", "link": reverse_lazy("admin:library_genre_changelist")},
+            ],
+        }
+    ],
+}

@@ -1,15 +1,27 @@
 """`{% load basecoat_admin %}`"""
 
+from collections.abc import Iterable, Mapping
 from typing import Any
 
 from django import template
-from django.forms import Media
+from django.conf import settings
+from django.forms import BoundField, Media
+from django.urls import NoReverseMatch, reverse
+from django.utils.html import format_html_join
 from django.utils.safestring import SafeString
 
 from .. import compat
 from ..adapters.icons import render_icon
+from ..adapters.settings import SETTINGS_NAME, get_config
+from ..adapters.styling import kind_of, style_widget
+from ..adapters.theme import request_theme
+from ..adapters.values import RequestValues
+from ..domain.theme import DEFAULT_STYLE, css_version, render_css
 
 register = template.Library()
+
+
+# Public tags
 
 
 @register.simple_tag
@@ -28,3 +40,112 @@ def nonce(context: template.Context) -> str:
 def media_with_nonce(context: template.Context, media: Media | str) -> SafeString:
     """A form's media with the nonce on every tag."""
     return compat.render_media(context, media)
+
+
+@register.inclusion_tag("basecoat_admin/helpers/tabs.html", takes_context=True)
+def tab_list(context: template.Context, page: str) -> dict[str, Any]:
+    """The tabs from `TABS` whose `page` is this name, for own pages."""
+    groups = context.get("tab_groups") or ()
+    return {"tabs": next((group.items for group in groups if group.page == page), ())}
+
+
+# Page frame
+
+
+@register.simple_tag(takes_context=True)
+def basecoat_setup(context: template.Context) -> dict[str, Any]:
+    """Style and colours of the page.
+
+    They are also needed where no admin site prepares the context: password reset pages, error pages and a
+    project's own `AdminSite` that is not a `BasecoatAdminSite`.
+    """
+    request = context.get("request")
+    if "basecoat_style" in context:
+        style, version, theme = (
+            context[name] for name in ("basecoat_style", "basecoat_theme_version", "theme")
+        )
+    else:
+        config = get_config()
+        style, version, theme = config["STYLE"], None, None
+        if request is not None:
+            values = RequestValues(request)
+            theme = values.resolve(config["THEME"])
+            css = render_css(request_theme(SETTINGS_NAME, values))
+            version = css_version(css) if css else None
+    colors_url = None
+    if version:
+        try:
+            address = reverse("admin:basecoat_theme", current_app=getattr(request, "current_app", None))
+            colors_url = f"{address}?v={version}"
+        except NoReverseMatch:
+            pass
+    return {
+        "stylesheet": f"basecoat_admin/css/{style or DEFAULT_STYLE}.css",
+        "colors_url": colors_url,
+        "theme": theme,
+    }
+
+
+@register.simple_tag
+def attributes(attrs: Mapping[str, Any] | None) -> SafeString:
+    """Extra HTML attributes from the settings or an action. `True` gives an attribute without a value."""
+    given = ((name, value) for name, value in (attrs or {}).items() if value not in (None, False))
+    return format_html_join("", ' {}="{}"', ((name, "" if value is True else value) for name, value in given))
+
+
+_MESSAGES = {
+    "success": ("success", "circle-check"),
+    "warning": ("warning", "triangle-alert"),
+    "error": ("destructive", "circle-alert"),
+}
+
+
+@register.filter
+def message_tone(level: str) -> str:
+    return _MESSAGES.get(level, ("info", ""))[0]
+
+
+@register.filter
+def message_icon(level: str) -> str:
+    return _MESSAGES.get(level, ("", "info"))[1]
+
+
+@register.filter
+def language_choices(
+    languages: Iterable[Mapping[str, str]] | None, flags: Mapping[str, str]
+) -> list[tuple[str, str, str]]:
+    """Code, name in its own language and flag. Without a list from the settings, `LANGUAGES` is used."""
+    from django.utils.translation import get_language_info
+
+    result = []
+    for entry in languages or [{"code": code, "name": name} for code, name in settings.LANGUAGES]:
+        code = entry["code"]
+        try:
+            name = entry.get("name_local") or get_language_info(code)["name_local"]
+        except KeyError:
+            name = entry.get("name", code)
+        result.append((code, name, flags.get(code, "")))
+    return result
+
+
+@register.filter
+def object_text(value: Any) -> str:
+    """An object's text, or a placeholder if it is empty."""
+    return compat.object_display(value)
+
+
+# Form fields
+
+
+@register.filter
+def styled(field: BoundField) -> BoundField:
+    """The field with Basecoat's classes on its widget."""
+    style_widget(field.field.widget)
+    if field.errors:
+        field.field.widget.attrs.setdefault("aria-invalid", "true")
+    return field
+
+
+@register.filter
+def field_kind(field: BoundField) -> str:
+    return kind_of(field.field.widget).value

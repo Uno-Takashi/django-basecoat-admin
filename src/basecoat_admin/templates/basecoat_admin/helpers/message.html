@@ -1,0 +1,5 @@
+{% load basecoat_admin %}
+<div class="alert {{ message.tags }}" data-variant="{{ message.level_tag|message_tone }}">
+  {% icon message.level_tag|message_icon %}
+  <strong>{{ message|capfirst }}</strong>
+</div>

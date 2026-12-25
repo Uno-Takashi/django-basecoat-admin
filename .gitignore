@@ -13,3 +13,4 @@ test-results/
 tests/example/db.sqlite3
 tests/example/media/
 .env
+artifacts/

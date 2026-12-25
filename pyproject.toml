@@ -42,10 +42,6 @@ dev = [
     "ruff>=0.12",
 ]
 
-[tool.uv]
-# Rebuild the package when any of its files changes, not only when this file does.
-cache-keys = [{ file = "pyproject.toml" }, { file = "src/**/*" }]
-
 [tool.hatch.version]
 path = "src/basecoat_admin/__init__.py"
 

@@ -1,0 +1,17 @@
+{% extends "admin/index.html" %}
+{% load i18n %}
+
+{% block bodyclass %}{{ block.super }} app-{{ app_label }}{% endblock %}
+
+{% block nav-breadcrumbs %}
+<nav class="breadcrumb" aria-label="{% translate 'Breadcrumbs' %}">
+  {% block breadcrumbs %}
+  <ol class="breadcrumbs">
+    <li><a href="{% url 'admin:index' %}">{% translate 'Home' %}</a></li>
+    <li aria-current="page">{% for app in app_list %}{{ app.name }}{% endfor %}</li>
+  </ol>
+  {% endblock %}
+</nav>
+{% endblock %}
+
+{% block sidebar %}{% endblock %}

@@ -1,0 +1,5 @@
+{% if tabs %}
+<nav class="tabs page-tabs" data-variant="line">
+  {% for tab in tabs %}<a href="{{ tab.link }}"{% if tab.active %} aria-current="page"{% endif %}>{{ tab.title }}</a>{% endfor %}
+</nav>
+{% endif %}
