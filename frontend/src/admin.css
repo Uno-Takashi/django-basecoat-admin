@@ -1,0 +1,49 @@
+/* The theme's own styles, on top of Basecoat. Built into one file per Basecoat style by ../build.mjs. */
+
+@source "../../src/basecoat_admin/templates";
+@source "../../src/basecoat_admin/**/*.py";
+@source "../../src/basecoat_admin/static/basecoat_admin/js/admin.js";
+@source "../../src/basecoat_admin/static/basecoat_admin/js/theme-init.js";
+
+/* Colours that Basecoat does not have. Text on the soft background keeps a contrast of at least 4.5:1. */
+:root {
+  --success: oklch(0.45 0.12 152);
+  --info: oklch(0.46 0.16 255);
+  --warning: oklch(0.47 0.11 62);
+}
+
+.dark {
+  --success: oklch(0.8 0.15 152);
+  --info: oklch(0.78 0.12 250);
+  --warning: oklch(0.83 0.14 80);
+}
+
+@theme {
+  --color-success: var(--success);
+  --color-info: var(--info);
+  --color-warning: var(--warning);
+}
+
+@layer components {
+  .btn[data-variant="success"],
+  .badge[data-variant="success"] {
+    @apply bg-success/10 text-success dark:bg-success/20;
+  }
+  .btn[data-variant="info"],
+  .badge[data-variant="info"] {
+    @apply bg-info/10 text-info dark:bg-info/20;
+  }
+  .btn[data-variant="warning"],
+  .badge[data-variant="warning"] {
+    @apply bg-warning/10 text-warning dark:bg-warning/20;
+  }
+  .btn[data-variant="success"]:hover {
+    @apply bg-success/20 dark:bg-success/30;
+  }
+  .btn[data-variant="info"]:hover {
+    @apply bg-info/20 dark:bg-info/30;
+  }
+  .btn[data-variant="warning"]:hover {
+    @apply bg-warning/20 dark:bg-warning/30;
+  }
+}
