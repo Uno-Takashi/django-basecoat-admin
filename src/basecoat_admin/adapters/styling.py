@@ -3,33 +3,31 @@
 from django import forms
 from django.contrib.admin.widgets import AutocompleteMixin, FilteredSelectMultiple, RelatedFieldWidgetWrapper
 
-from ..domain.widgets import WidgetKind, merge_classes, style_for
-
 # The template of these widgets puts `class` on the surrounding element too, so they get their own template.
 _CHOICE_TEMPLATES = {
     "django/forms/widgets/radio.html",
     "django/forms/widgets/checkbox_select.html",
 }
 _CHOICES = "admin/widgets/radio.html"
-_NOT_TEXT = {"button", "color", "hidden", "image", "radio", "range", "reset", "submit"}
+_NOT_FIELDS = {None, "button", "color", "hidden", "image", "radio", "range", "reset", "submit"}
 
 
-def kind_of(widget: forms.Widget) -> WidgetKind:
-    if widget.is_hidden or isinstance(widget, AutocompleteMixin | FilteredSelectMultiple):
-        return WidgetKind.OTHER  # Select2 and the dual list build their own markup.
-    if isinstance(widget, forms.RadioSelect | forms.CheckboxSelectMultiple):
-        return WidgetKind.OTHER
-    if isinstance(widget, forms.CheckboxInput):
-        return WidgetKind.CHECKBOX
-    if isinstance(widget, forms.FileInput):
-        return WidgetKind.FILE
+def merge_classes(current: str | None, added: str) -> str:
+    """Add classes, keeping the order and dropping repetitions."""
+    return " ".join(dict.fromkeys(f"{current or ''} {added}".split()))
+
+
+def css_class(widget: forms.Widget) -> str:
+    """Basecoat's class for a widget. Select2, the dual list and groups of choices have their own markup."""
+    if widget.is_hidden or isinstance(
+        widget, AutocompleteMixin | FilteredSelectMultiple | forms.RadioSelect | forms.CheckboxSelectMultiple
+    ):
+        return ""
     if isinstance(widget, forms.Textarea):
-        return WidgetKind.TEXTAREA
+        return "textarea"
     if isinstance(widget, forms.Select):
-        return WidgetKind.SELECT
-    if isinstance(widget, forms.widgets.Input) and widget.input_type not in _NOT_TEXT:
-        return WidgetKind.INPUT
-    return WidgetKind.OTHER
+        return "select"
+    return "input" if getattr(widget, "input_type", None) not in _NOT_FIELDS else ""
 
 
 def name_widget(widget: forms.Widget, label: object) -> None:
@@ -50,10 +48,7 @@ def style_widget(widget: forms.Widget) -> None:
         for part in widget.widgets:
             style_widget(part)
         return
-    if widget.template_name in _CHOICE_TEMPLATES:
+    if getattr(widget, "template_name", None) in _CHOICE_TEMPLATES:
         widget.template_name = _CHOICES
-    style = style_for(kind_of(widget))
-    if style.css_class:
-        widget.attrs["class"] = merge_classes(widget.attrs.get("class"), style.css_class)
-    for name, value in style.attrs.items():
-        widget.attrs.setdefault(name, value)
+    if added := css_class(widget):
+        widget.attrs["class"] = merge_classes(widget.attrs.get("class"), added)

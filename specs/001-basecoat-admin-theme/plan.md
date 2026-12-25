@@ -57,9 +57,9 @@ specs/001-basecoat-admin-theme/
 
 ```text
 src/basecoat_admin/
-├── domain/          # rules; plain Python: navigation, theme, colours, actions, labels, widgets, search, icons
-├── application/     # use cases and ports: shell (page frame), actions, search
-├── adapters/        # Django implementations of the ports: settings, values, search
+├── domain/          # rules; plain Python: navigation, theme, actions, conditions, labels, progress, search, icons
+├── application/     # use cases and ports: shell (page frame), search
+├── adapters/        # Django implementations of the ports, and what the template tags need
 ├── admin/           # ModelAdmin, inlines (public)
 ├── contrib/         # filters, forms, inlines (public)
 ├── templatetags/    # basecoat_admin

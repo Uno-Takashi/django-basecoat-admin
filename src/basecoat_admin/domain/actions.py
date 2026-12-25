@@ -5,6 +5,8 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import Any
 
+from .labels import button_variant
+
 
 class ActionVariant(StrEnum):
     DEFAULT = "default"
@@ -17,17 +19,7 @@ class ActionVariant(StrEnum):
     @property
     def button(self) -> str:
         """The value of Basecoat's `data-variant` for a button."""
-        return _BUTTONS[self]
-
-
-_BUTTONS = {
-    ActionVariant.DEFAULT: "outline",
-    ActionVariant.PRIMARY: "primary",
-    ActionVariant.SUCCESS: "success",
-    ActionVariant.INFO: "info",
-    ActionVariant.WARNING: "warning",
-    ActionVariant.DANGER: "destructive",
-}
+        return button_variant(self)
 
 
 @dataclass(frozen=True, slots=True)

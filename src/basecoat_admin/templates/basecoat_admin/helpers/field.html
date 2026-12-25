@@ -1,6 +1,6 @@
 {% load basecoat_admin %}
 <{% if field.use_fieldset %}fieldset{% if field.help_text %} aria-describedby="{{ field.auto_id }}_helptext"{% endif %}{% else %}div{% endif %} class="field form-row field-{{ field.name }}"{% if field.errors %} data-invalid="true"{% endif %}>
-  {% if field|field_kind == "checkbox" %}
+  {% if field|is_checkbox %}
   <label for="{{ field.id_for_label }}" class="checkbox-label">{{ field|styled }} <span{% if field.field.required %} class="required"{% endif %}>{{ field.label }}</span></label>
   {% else %}
   {% if field.use_fieldset %}<legend{% if field.field.required %} class="required"{% endif %}>{{ field.label }}</legend>{% else %}<label for="{{ field.id_for_label }}"{% if field.field.required %} class="required"{% endif %}>{{ field.label }}</label>{% endif %}

@@ -8,13 +8,14 @@ from django import template
 from django.conf import settings
 from django.contrib.admin.templatetags.admin_modify import submit_row
 from django.contrib.admin.views.main import PAGE_VAR
-from django.forms import BoundField, Media
+from django.forms import BoundField, CheckboxInput, Media
 from django.template.loader import select_template
 from django.urls import NoReverseMatch, reverse
 from django.utils.html import conditional_escape, format_html_join
 from django.utils.module_loading import import_string
 from django.utils.safestring import SafeString, mark_safe
 from django.utils.text import capfirst
+from django.utils.translation import get_language_info
 
 from .. import compat
 from ..adapters.charts import Chart, chart
@@ -23,7 +24,7 @@ from ..adapters.inlines import InlineExtras, inline_extras
 from ..adapters.listing import list_extras, query_pairs
 from ..adapters.nodes import do_capture, do_component
 from ..adapters.settings import SETTINGS_NAME, get_config
-from ..adapters.styling import kind_of, name_widget, style_widget
+from ..adapters.styling import name_widget, style_widget
 from ..adapters.theme import request_theme
 from ..adapters.values import RequestValues
 from ..domain.conditions import parse_condition
@@ -161,8 +162,6 @@ def language_choices(
     languages: Iterable[Mapping[str, str]] | None, flags: Mapping[str, str]
 ) -> list[tuple[str, str, str]]:
     """Code, name in its own language and flag. Without a list from the settings, `LANGUAGES` is used."""
-    from django.utils.translation import get_language_info
-
     result = []
     for entry in languages or [{"code": code, "name": name} for code, name in settings.LANGUAGES]:
         code = entry["code"]
@@ -405,5 +404,5 @@ def readonly_contents(field: Any) -> Any:
 
 
 @register.filter
-def field_kind(field: BoundField) -> str:
-    return kind_of(field.field.widget).value
+def is_checkbox(field: BoundField) -> bool:
+    return isinstance(field.field.widget, CheckboxInput)
