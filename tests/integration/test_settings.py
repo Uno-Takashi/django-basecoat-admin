@@ -4,6 +4,7 @@ import re
 
 import pytest
 from django.contrib.auth.models import Permission
+from example.library.models import Author, Book
 
 from basecoat_admin.forms import AuthenticationForm
 
@@ -51,6 +52,29 @@ def test_logo_per_mode(admin, configure):
     html = text(admin.get("/admin/"))
     assert re.search(r'src="/light.svg"[^>]*dark:hidden', html)
     assert re.search(r'src="/dark.svg"[^>]*hidden dark:block', html)
+
+
+def test_one_picture_for_both_modes(admin, configure):
+    configure(SITE_LOGO="/logo.svg", SITE_ICON=lambda request: "/icon.svg")
+    html = text(admin.get("/admin/"))
+    assert re.findall(r'<img src="/logo.svg"[^>]* class="([^"]*)"', html) == ["brand-logo"]
+    configure(SITE_LOGO=None)
+    html = text(admin.get("/admin/"))
+    assert '<span class="brand-icon" data-image><img src="/icon.svg" alt=""></span>' in html
+
+
+def test_environment_without_a_colour(admin, configure):
+    configure(ENVIRONMENT="Production")
+    assert 'data-variant="secondary" id="environment">Production</span>' in text(admin.get("/admin/"))
+
+
+def test_view_on_site_can_be_hidden(admin, configure):
+    author = Author.objects.create(name="Ann")
+    book = Book.objects.create(title="Emma", slug="emma", author=author, price=1, published="1815-12-23")
+    url = f"/admin/library/book/{book.pk}/change/"
+    assert "viewsitelink" in text(admin.get(url))
+    configure(SHOW_VIEW_ON_SITE=False)
+    assert "viewsitelink" not in text(admin.get(url))
 
 
 def test_forced_theme(admin, configure):
@@ -128,11 +152,21 @@ def test_languages(admin, configure):
 
 def test_own_language_list(admin, configure):
     configure(
-        SHOW_LANGUAGES=True, LANGUAGES={"action": "/lang/", "navigation": [{"code": "de", "name": "German"}]}
+        SHOW_LANGUAGES=True,
+        LANGUAGES={
+            "action": "/lang/",
+            "navigation": [
+                {"code": "de", "name": "German"},
+                {"code": "fr", "name_local": "Français (CH)"},
+                {"code": "tlh", "name": "Klingon"},  # Django does not know it.
+                {"code": "x-own"},
+            ],
+        },
     )
     html = text(admin.get("/admin/"))
     assert 'action="/lang/"' in html
-    assert "Deutsch" in html
+    for name in ("Deutsch", "Français (CH)", "Klingon", "x-own"):
+        assert name in html
     assert "日本語" not in html
 
 

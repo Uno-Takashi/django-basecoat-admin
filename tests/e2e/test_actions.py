@@ -100,12 +100,14 @@ def test_menu_of_the_last_row_is_not_cut_off(goto, order):
     last = page.locator("#result_list > tbody > tr:not(.row-sections)").last
     last.scroll_into_view_if_needed()
     last.get_by_role("button", name="Actions").click()
-    for item in last.get_by_role("menuitem").all():
+    items = last.get_by_role("menuitem")
+    expect(items).to_have_count(2)
+    for item in items.all():
         box = item.bounding_box()
         middle = [box["x"] + box["width"] / 2, box["y"] + box["height"] / 2]
         assert item.evaluate("(item, at) => item.contains(document.elementFromPoint(...at))", middle)
     page.mouse.wheel(0, -300)
-    expect(last.get_by_role("menuitem")).to_have_count(0)
+    expect(items).to_have_count(0)
 
 
 def test_dialog_without_permission_opens_the_page(goto, order, superuser):

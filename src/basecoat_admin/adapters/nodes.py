@@ -68,15 +68,14 @@ def do_component(parser: Parser, token: Token) -> ComponentNode:
 class CaptureNode(Node):
     child_nodelists = ("nodelist",)
 
-    def __init__(self, nodelist: NodeList, name: str | None, silent: bool) -> None:
+    def __init__(self, nodelist: NodeList, name: str, silent: bool) -> None:
         self.nodelist = nodelist
         self.name = name
         self.silent = silent
 
     def render(self, context: Context) -> str:
         output = self.nodelist.render(context)
-        if self.name:
-            context[self.name] = output
+        context[self.name] = output
         return "" if self.silent else output
 
 
@@ -87,8 +86,6 @@ def do_capture(parser: Parser, token: Token) -> CaptureNode:
             silent = False
         case ["as", name, "silent"]:
             silent = True
-        case []:
-            name, silent = None, False
         case _:
             raise TemplateSyntaxError("Use {% capture as name %} or {% capture as name silent %}.")
     nodelist = parser.parse(("endcapture",))

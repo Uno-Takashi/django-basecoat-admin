@@ -54,6 +54,18 @@ def test_sidebar_is_a_drawer_on_phones(goto):
     expect(page).to_have_url(re.compile("/library/book/$"))
 
 
+def test_filter_of_the_sidebar(goto, configure):
+    configure(SIDEBAR={"show_search": True, "show_all_applications": True})
+    page = goto()
+    groups = page.locator("#sidebar [role=group]")
+    page.locator("#nav-filter").fill("genr")
+    expect(groups.get_by_role("link", name="Genres")).to_be_visible()
+    expect(groups.get_by_role("link", name="Books")).to_be_hidden()
+    expect(groups.get_by_role("link", name="Users")).to_be_hidden()
+    page.locator("#nav-filter").fill("")
+    expect(groups.get_by_role("link", name="Users")).to_be_visible()
+
+
 def test_the_tests_notice_violations_of_the_policy(goto):
     if VERSION < (6, 0):
         pytest.skip("Django has no policy")

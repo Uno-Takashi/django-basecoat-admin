@@ -32,7 +32,7 @@ def test_select_all_pages_and_take_it_back(goto, monkeypatch):
     expect(page.locator("input.action-select:checked")).to_have_count(0)
 
 
-def test_delete_the_selection(goto):
+def test_deleting_the_selection_can_be_cancelled(goto):
     page = goto("library/book/")
     page.locator("tr", has_text="Emma").locator("input.action-select").check()
     actions = page.locator(".actions").first

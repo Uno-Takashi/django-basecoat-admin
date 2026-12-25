@@ -1,3 +1,5 @@
+import re
+
 import pytest
 from django.core.exceptions import ImproperlyConfigured
 from django.urls import reverse
@@ -17,14 +19,13 @@ def test_the_login_page_can_load_the_colours(client, configure, url):
     assert "--radius:0.25rem;" in css
 
 
-def test_only_the_current_version_is_cached(client, configure, url):
+def test_only_the_version_in_the_page_is_cached(client, configure, url):
     configure(THEME_ACCENT="blue")
     assert "no-cache" in client.get(url)["Cache-Control"]
     assert "no-cache" in client.get(url, {"v": "old"})["Cache-Control"]
-    from basecoat_admin.domain.theme import build_theme, css_version, render_css
-
-    version = css_version(render_css(build_theme(accent="blue")))
-    assert "immutable" in client.get(url, {"v": version})["Cache-Control"]
+    link = re.search(r'href="([^"]*/theme\.css[^"]*)"', client.get("/admin/login/").text)[1]
+    assert link.startswith(f"{url}?v=")
+    assert "immutable" in client.get(link)["Cache-Control"]
 
 
 def by_host(request):

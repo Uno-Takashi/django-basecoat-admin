@@ -130,6 +130,28 @@ def test_new_rows_go_to_the_end(admin, order, order_url):
     assert [line.position for line in order.lines.all()] == [0, 1, 2, 3, 4]
 
 
+def test_a_new_row_keeps_the_position_that_it_was_given(admin, order, order_url):
+    pen = Product.objects.create(name="Pen", sku="pen", price=1)
+    new = {"product": pen.pk, "quantity": 1, "price": 1, "position": 7, "order": order.pk}
+    data = {"lines-TOTAL_FORMS": 4} | {f"lines-3-{name}": value for name, value in new.items()}
+    admin.post(order_url, form_data(admin.get(order_url), **data))
+    assert order.lines.get(product=pen).position == 7
+
+
+def test_save_as_new_keeps_the_positions(admin, order, order_url, monkeypatch):
+    monkeypatch.setattr(django_admin.site._registry[Order], "save_as", True)
+    for line, position in zip(order.lines.all(), (0, 0, 10), strict=True):
+        line.position = position
+        line.save()
+    admin.post(order_url, form_data(admin.get(order_url), number="copy", _saveasnew="1"))
+    copy = Order.objects.get(number="copy")
+    assert [(line.product.name, line.position) for line in copy.lines.all()] == [
+        ("Teapot", 0),
+        ("Lamp", 0),
+        ("Knife", 10),
+    ]
+
+
 def test_an_empty_new_row_is_still_ignored(admin, order, order_url):
     data = form_data(
         admin.get(order_url), **{"lines-TOTAL_FORMS": 4, "lines-3-position": 0, "lines-3-quantity": 1}
@@ -392,14 +414,26 @@ def test_permissions_of_nonrelated_inlines(client, subscriptions, customer_url, 
     response = allow("view_subscription")
     assert group(response, "shop-subscription").count("has_original") == 2
     assert 'name="shop-subscription-0-newsletter"' not in text(response)
-    allow("change_subscription")
-    data = form_data(client.get(customer_url), **new_subscription(2, 3))
-    client.post(customer_url, data)
+    # What the page does not offer is not saved either: new objects, deleting, and then changes.
+    forged = {"shop-subscription-0-DELETE": "on"}
+    data = form_data(allow("change_subscription"), **new_subscription(2, 3))
+    client.post(customer_url, data | forged)
     assert names(subscriptions.all()) == ["Events", "Offers"]
+    allow("view_subscription", "add_subscription")
+    client.post(customer_url, data | {"shop-subscription-0-newsletter": "Forged"})
+    assert names(subscriptions.all()) == ["Events", "New books", "Offers"]
 
 
-def test_check_of_nonrelated_inlines():
-    assert django_admin.site._registry[Customer].check() == []
+def test_a_nonrelated_inline_without_fields(admin, subscriptions, customer_url, option):
+    option(shop.SubscriptionInline, fields=None)
+    response = admin.get(customer_url)
+    for name in ("email", "newsletter", "frequency", "since"):
+        assert f'name="shop-subscription-0-{name}"' in text(response)
+    changes = {"shop-subscription-0-newsletter": "Fairs", "shop-subscription-2-email": "x@example.com"}
+    assert (
+        admin.post(customer_url, form_data(response, **new_subscription(2, 3), **changes)).status_code == 302
+    )
+    assert names(subscriptions.all()) == ["Fairs", "New books", "Offers"]
 
 
 # Other kinds

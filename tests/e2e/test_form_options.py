@@ -2,8 +2,9 @@ import datetime
 import re
 
 import pytest
+from django.contrib import admin as django_admin
 from django.utils.timezone import make_aware
-from example.shop.models import Customer, Order
+from example.shop.models import Customer, Order, Product
 from playwright.sync_api import expect
 
 
@@ -33,6 +34,26 @@ def test_conditional_fields(form):
     form.get_by_label("Status").select_option("sent")
     expect(code).to_be_visible()
     expect(reason).to_be_hidden()
+
+
+def test_conditions_with_numbers(goto, library, monkeypatch):
+    conditions = {"download": "stock >= 10 && price < 5", "description": "weight != null"}
+    monkeypatch.setattr(django_admin.site._registry[Product], "conditional_fields", conditions)
+    page = goto("shop/product/add/")
+    download, description = page.locator("#id_download"), page.locator("#id_description")
+    # Compared as numbers: as texts, "9" would be more than "10". An empty field is neither more nor less.
+    for stock, price, shown in (
+        ("9", "4", False),
+        ("10", "4.5", True),
+        ("10", "5", False),
+        ("10", "", False),
+    ):
+        page.locator("#id_stock").fill(stock)
+        page.locator("#id_price").fill(price)
+        expect(download).to_be_visible(visible=shown)
+    expect(description).to_be_hidden()
+    page.locator("#id_weight").fill("0")
+    expect(description).to_be_visible()
 
 
 def test_fields_without_an_answer_stay(form, order, superuser):
