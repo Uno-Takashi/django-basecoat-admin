@@ -17,6 +17,7 @@ from django.utils.safestring import SafeString, mark_safe
 
 from .. import compat
 from ..adapters.icons import render_icon
+from ..adapters.inlines import InlineExtras, inline_extras
 from ..adapters.listing import list_extras, query_pairs
 from ..adapters.settings import SETTINGS_NAME, get_config
 from ..adapters.styling import kind_of, style_widget
@@ -325,6 +326,35 @@ def fieldset_groups(adminform: Any) -> list[dict[str, Any]]:
     if tabs:
         next((tab for tab in tabs if tab["has_errors"]), tabs[0])["is_open"] = True
     return groups
+
+
+@register.simple_tag
+def inline_options(inline_admin_formset: Any) -> InlineExtras:
+    """The options of the theme's own inlines, with the usual values for Django's."""
+    return inline_extras(inline_admin_formset)
+
+
+@register.simple_tag(takes_context=True)
+def form_tabs(context: template.Context) -> list[dict[str, Any]]:
+    """The tabs of a form that has inlines with `tab = True`: first the form itself, then these inlines.
+
+    `inline_admin_formsets` keeps the other inlines, so a template that extends the block still works.
+    """
+    formsets = [(formset, inline_extras(formset)) for formset in context.get("inline_admin_formsets") or ()]
+    if not any(extras.is_tab for _, extras in formsets):
+        return []
+    context["inline_admin_formsets"] = [formset for formset, extras in formsets if not extras.is_tab]
+    has_errors = bool(context["adminform"].errors) or any(
+        extras.has_errors for _, extras in formsets if not extras.is_tab
+    )
+    tabs = [{"id": "form-tab", "formset": None, "extras": None, "has_errors": has_errors}]
+    tabs += [
+        {"id": extras.anchor, "formset": formset, "extras": extras, "has_errors": extras.has_errors}
+        for formset, extras in formsets
+        if extras.is_tab
+    ]
+    open_tab = next((tab for tab in tabs if tab["has_errors"]), tabs[0])
+    return [{**tab, "is_open": tab is open_tab} for tab in tabs]
 
 
 @register.simple_tag

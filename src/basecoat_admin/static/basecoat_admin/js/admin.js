@@ -283,13 +283,28 @@
     button.setAttribute('aria-expanded', String(!sections.hidden));
   });
 
-  // Order of rows: drag the handle, or use the arrow keys on it. The numbers are saved with the list.
-  const ordered = $('#result_list[data-ordering-field]');
-  if (ordered) {
-    const field = `[name$="-${CSS.escape(ordered.dataset.orderingField)}"]`;
-    // A row and its sections stay together. The row that moves is never taken out of the page, because it would lose
-    // the focus and the pointer: its neighbours change sides instead.
-    const unit = (row) => [row, ...(row.nextElementSibling?.matches('.row-sections') ? [row.nextElementSibling] : [])];
+  // Objects of a stacked inline
+  document.addEventListener('click', (event) => {
+    const button = event.target.closest('.inline-related > h3 > .fold');
+    if (!button) return;
+    const fields = $(':scope > .inline-fields', button.closest('.inline-related'));
+    fields.hidden = !fields.hidden;
+    button.setAttribute('aria-expanded', String(!fields.hidden));
+  });
+
+  // Order of rows, in lists and inlines: drag the handle, or use the arrow keys on it. The numbers are saved with
+  // the form.
+  for (const ordered of $$('[data-ordering-field]')) {
+    const rowOf = (element) => element.closest('tr, .inline-related');
+    const rows = () => $$('.drag-handle', ordered).map(rowOf);
+    const numberOf = (row) => $(`[name$="-${CSS.escape(ordered.dataset.orderingField)}"]`, row);
+    const isDescending = ordered.dataset.direction === 'desc';
+    // A row, its errors and its sections stay together. The row that moves is never taken out of the page, because it
+    // would lose the focus and the pointer: its neighbours change sides instead.
+    const unit = (row) =>
+      [row.previousElementSibling, row, row.nextElementSibling].filter(
+        (part, index) => part && part.matches(['.row-errors, .row-form-errors', '*', '.row-sections'][index]),
+      );
     const neighbour = (row, step) => {
       let next = row[step];
       while (next && !$('.drag-handle', next)) next = next[step];
@@ -302,28 +317,38 @@
     };
     const down = (row) => {
       const below = neighbour(row, 'nextElementSibling');
-      if (below) row.before(...unit(below));
+      if (below) unit(row)[0].before(...unit(below));
       return below;
     };
     const renumber = () => {
-      const inputs = $$(`tbody ${field}`, ordered);
+      const inputs = rows().map(numberOf);
       const numbers = inputs.map((input) => Number(input.value) || 0).sort((a, b) => a - b);
       numbers.forEach((number, index) => {
         if (index && number <= numbers[index - 1]) numbers[index] = numbers[index - 1] + 1;
       });
-      if (ordered.dataset.direction === 'desc') numbers.reverse();
+      if (isDescending) numbers.reverse();
       inputs.forEach((input, index) => (input.value = numbers[index]));
     };
+
+    // After a mistake the rows come back in their old order, but with the new numbers.
+    if ($('.errornote')) {
+      const number = (row) => (Number(numberOf(row).value) || 0) * (isDescending ? -1 : 1);
+      const sorted = rows().sort((a, b) => number(a) - number(b));
+      const start = document.createComment('');
+      if (sorted.length) unit(rows()[0])[0].before(start);
+      start.after(...sorted.flatMap(unit));
+      start.remove();
+    }
 
     ordered.addEventListener('keydown', (event) => {
       if (!event.target.matches('.drag-handle') || !['ArrowUp', 'ArrowDown'].includes(event.key)) return;
       event.preventDefault();
-      if ((event.key === 'ArrowUp' ? up : down)(event.target.closest('tr'))) renumber();
+      if ((event.key === 'ArrowUp' ? up : down)(rowOf(event.target))) renumber();
     });
     ordered.addEventListener('pointerdown', (event) => {
       const handle = event.target.closest('.drag-handle');
       if (!handle || event.button) return;
-      const row = handle.closest('tr');
+      const row = rowOf(handle);
       const middle = (other) => other.getBoundingClientRect().top + other.offsetHeight / 2;
       const move = ({ clientY }) => {
         for (let other; (other = neighbour(row, 'previousElementSibling')) && clientY < middle(other); ) up(row);

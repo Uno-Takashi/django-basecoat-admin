@@ -1,0 +1,4 @@
+{% load basecoat_admin %}
+{% if inline_admin_formset.is_collapsible %}<summary>{% endif %}
+<h2 id="{{ inline_admin_formset.formset.prefix }}-heading" class="inline-heading{% if extras.is_tab and not inline_admin_formset.is_collapsible %} sr-only{% endif %}">{{ extras.title }}{% include "basecoat_admin/helpers/count.html" %}</h2>
+{% if inline_admin_formset.is_collapsible %}{% icon "chevron-down" %}</summary>{% endif %}

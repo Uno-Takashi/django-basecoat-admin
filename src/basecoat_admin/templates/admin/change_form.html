@@ -67,6 +67,15 @@
 
       {% if adminform.model_admin.change_form_before_template %}<div class="contents">{% include adminform.model_admin.change_form_before_template %}</div>{% endif %}
 
+      {% form_tabs as inline_tabs %}
+      {% if inline_tabs %}
+      <div class="tabs form-tabs">
+        <nav role="tablist" aria-orientation="horizontal" data-variant="line">
+          {% for tab in inline_tabs %}<button type="button" role="tab" id="{{ tab.id }}-button" aria-controls="{{ tab.id }}" aria-selected="{{ tab.is_open|yesno:'true,false' }}"{% if not tab.is_open %} tabindex="-1"{% endif %}>{% if tab.has_errors %}{% icon "circle-alert" "text-destructive" %}{% endif %}{% if tab.extras %}{{ tab.extras.title }}{% include "basecoat_admin/helpers/count.html" with extras=tab.extras %}{% else %}{% translate "General" %}{% endif %}</button>{% endfor %}
+        </nav>
+        <div role="tabpanel" id="form-tab" class="form-body" aria-labelledby="form-tab-button"{% if not inline_tabs.0.is_open %} hidden{% endif %}>
+      {% endif %}
+
       {% block field_sets %}
       {% fieldset_groups adminform as groups %}
       {% for group in groups %}
@@ -96,6 +105,16 @@
       {% endblock %}
 
       {% block after_related_objects %}{% endblock %}
+
+      {% if inline_tabs %}
+        </div>
+        {% for tab in inline_tabs %}{% if tab.formset %}
+        <div role="tabpanel" id="{{ tab.id }}" aria-labelledby="{{ tab.id }}-button"{% if not tab.is_open %} hidden{% endif %}>
+          {% include tab.formset.opts.template with inline_admin_formset=tab.formset %}
+        </div>
+        {% endif %}{% endfor %}
+      </div>
+      {% endif %}
 
       {% if adminform.model_admin.change_form_after_template %}<div class="contents">{% include adminform.model_admin.change_form_after_template %}</div>{% endif %}
 

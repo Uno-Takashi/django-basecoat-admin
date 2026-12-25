@@ -18,4 +18,5 @@ class Command(BaseCommand):
             )
         library.fill(user)
         shop.fill()
+        shop.fill_inlines()
         self.stdout.write(self.style.SUCCESS("Ready. Sign in at /admin/ as admin with the password admin."))

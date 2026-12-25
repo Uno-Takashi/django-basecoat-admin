@@ -1,6 +1,8 @@
 """A shop, to show the options of the theme's own admin classes."""
 
 from django.contrib.auth import get_user_model
+from django.contrib.contenttypes.fields import GenericForeignKey
+from django.contrib.contenttypes.models import ContentType
 from django.core.validators import MinValueValidator
 from django.db import models
 from django.db.models import Q
@@ -104,3 +106,48 @@ class Payment(models.Model):
 
     def __str__(self) -> str:
         return f"{self.method}, {self.amount}"
+
+
+class Attachment(models.Model):
+    """Belongs to an object of any model."""
+
+    title = models.CharField(max_length=80)
+    link = models.URLField()
+    content_type = models.ForeignKey(ContentType, models.CASCADE)
+    object_id = models.PositiveIntegerField()
+    target = GenericForeignKey()
+
+    def __str__(self) -> str:
+        return self.title
+
+
+class Subscription(models.Model):
+    """Knows a customer only by the email address."""
+
+    class Frequency(models.TextChoices):
+        WEEKLY = "weekly", "Weekly"
+        MONTHLY = "monthly", "Monthly"
+
+    email = models.EmailField()
+    newsletter = models.CharField(max_length=60)
+    frequency = models.CharField(max_length=10, choices=Frequency, default=Frequency.MONTHLY)
+    since = models.DateField()
+
+    class Meta:
+        ordering = ["newsletter"]
+
+    def __str__(self) -> str:
+        return self.newsletter
+
+
+class Delivery(models.Model):
+    """Protects a subscription from being deleted."""
+
+    subscription = models.ForeignKey(Subscription, models.PROTECT)
+    issue = models.PositiveIntegerField()
+
+    class Meta:
+        verbose_name_plural = "deliveries"
+
+    def __str__(self) -> str:
+        return f"Issue {self.issue}"

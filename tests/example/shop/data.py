@@ -5,7 +5,16 @@ from decimal import Decimal
 
 from django.utils.timezone import make_aware
 
-from .models import Category, Customer, Order, OrderLine, Payment, Product
+from .models import (
+    Attachment,
+    Category,
+    Customer,
+    Order,
+    OrderLine,
+    Payment,
+    Product,
+    Subscription,
+)
 
 CUSTOMERS = [
     ("Amara Okafor", "Nigeria"),
@@ -26,6 +35,18 @@ PRODUCTS = [
     ("Fountain pen", "Office", "45.00", 12),
     ("Typing course", "Office", "19.00", 0),
 ]
+
+
+def fill_inlines() -> None:
+    if Subscription.objects.exists():
+        return
+    for number, customer in enumerate(Customer.objects.all()):
+        for name in ("New books", "Offers", "Events in the shop")[: 1 + number % 3]:
+            Subscription.objects.create(email=customer.email, newsletter=name, since=customer.joined)
+    for product in Product.objects.filter(category__name="Kitchen"):
+        for title in ("Manual", "Safety notes"):
+            link = f"https://example.com/{product.sku.lower()}/{title.split()[0].lower()}.pdf"
+            Attachment.objects.create(target=product, title=title, link=link)
 
 
 def fill() -> None:

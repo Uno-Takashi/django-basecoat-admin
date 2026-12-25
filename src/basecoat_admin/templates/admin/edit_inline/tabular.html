@@ -1,14 +1,14 @@
 {% load i18n admin_urls admin_modify basecoat_admin %}
+{% inline_options inline_admin_formset as extras %}
 <div class="js-inline-admin-formset inline-group" id="{{ inline_admin_formset.formset.prefix }}-group" data-inline-type="tabular" data-inline-formset="{{ inline_admin_formset.inline_formset_data }}">
   <div class="tabular inline-related{% if forloop.last %} last-related{% endif %}">
     {{ inline_admin_formset.formset.management_form }}
     <fieldset class="module card {{ inline_admin_formset.classes }}" aria-labelledby="{{ inline_admin_formset.formset.prefix }}-heading">
-      {% if inline_admin_formset.is_collapsible %}<details><summary>{% endif %}
-      <h2 id="{{ inline_admin_formset.formset.prefix }}-heading" class="inline-heading">{% if inline_admin_formset.formset.max_num == 1 %}{{ inline_admin_formset.opts.verbose_name|capfirst }}{% else %}{{ inline_admin_formset.opts.verbose_name_plural|capfirst }}{% endif %}</h2>
-      {% if inline_admin_formset.is_collapsible %}{% icon "chevron-down" %}</summary>{% endif %}
+      {% if inline_admin_formset.is_collapsible %}<details>{% endif %}
+      {% include "basecoat_admin/helpers/inline_heading.html" %}
       {{ inline_admin_formset.formset.non_form_errors }}
       <div class="wrapper table-container">
-        <table class="table">
+        <table class="table"{% if extras.ordering_field %} data-ordering-field="{{ extras.ordering_field }}" data-direction="{{ extras.direction }}"{% endif %}>
           <thead>
             <tr>
               <th class="original"></th>
@@ -26,8 +26,9 @@
             <tr class="form-row{% if inline_admin_form.original or inline_admin_form.show_url %} has_original{% endif %}{% if forloop.last and inline_admin_formset.has_add_permission %} empty-form{% endif %}" id="{{ inline_admin_formset.formset.prefix }}-{% if forloop.last and inline_admin_formset.has_add_permission %}empty{% else %}{{ forloop.counter0 }}{% endif %}">
               <td class="original">
                 {% if inline_admin_form.original or inline_admin_form.show_url %}
+                {% if extras.ordering_field and inline_admin_form.original %}{% include "basecoat_admin/helpers/drag_handle.html" with object=inline_admin_form.original %}{% endif %}
                 <p>
-                  {% if inline_admin_form.original %}<span>{{ inline_admin_form.original }}</span>
+                  {% if inline_admin_form.original %}<span{% if not extras.show_title %} class="sr-only"{% endif %}>{{ inline_admin_form.original }}</span>
                   {% if inline_admin_form.model_admin.show_change_link and inline_admin_form.model_admin.has_registered_model %}<a href="{% url inline_admin_form.model_admin.opts|admin_urlname:'change' inline_admin_form.original.pk|admin_urlquote %}" class="{{ inline_admin_formset.has_change_permission|yesno:'inlinechangelink,inlineviewlink' }}">{% if inline_admin_formset.has_change_permission %}{% translate "Change" %}{% else %}{% translate "View" %}{% endif %}</a>{% endif %}
                   {% endif %}
                   {% if inline_admin_form.show_url %}<a href="{{ inline_admin_form.absolute_url }}">{% translate "View on site" %}</a>{% endif %}
@@ -38,7 +39,7 @@
               </td>
               {% for fieldset in inline_admin_form %}{% for line in fieldset %}{% for field in line %}
               <td class="{% if field.field.name %}field-{{ field.field.name }}{% endif %}{% if field.field.is_hidden %} hidden{% endif %}">
-                {% if field.is_readonly %}<div class="readonly">{{ field.contents }}</div>
+                {% if field.is_readonly %}<div class="readonly">{% readonly_contents field %}</div>
                 {% else %}<div class="control">{{ field.field|styled }}</div>{{ field.field.errors.as_ul }}{% endif %}
               </td>
               {% endfor %}{% endfor %}{% endfor %}
@@ -48,6 +49,7 @@
           </tbody>
         </table>
       </div>
+      {% include "basecoat_admin/helpers/inline_pagination.html" %}
       {% if inline_admin_formset.is_collapsible %}</details>{% endif %}
     </fieldset>
   </div>
