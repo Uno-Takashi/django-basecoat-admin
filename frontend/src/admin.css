@@ -4,6 +4,7 @@
 @import "./lists.css";
 @import "./forms.css";
 @import "./widgets.css";
+@import "./pages.css";
 @import "./bridge.css";
 
 @source "../../src/basecoat_admin/templates";

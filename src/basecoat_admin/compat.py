@@ -7,7 +7,7 @@ from django.contrib.admin.utils import display_for_value
 from django.forms import Media
 from django.utils.html import conditional_escape, escape, format_html, format_html_join
 from django.utils.safestring import SafeString, mark_safe
-from django.utils.translation import ngettext
+from django.utils.translation import gettext, ngettext
 
 try:  # Django 6.0+
     from django.utils.csp import CONTEXT_KEY as CSP_NONCE_KEY
@@ -43,6 +43,11 @@ def render_media(context: Any, media: Media | str) -> SafeString:
     if nonce is None or not html:
         return mark_safe(html)  # noqa: S308 (Media escapes its own output)
     return mark_safe(_ASSET_TAG.sub(rf'<\1 nonce="{escape(nonce)}"', html))  # noqa: S308
+
+
+def django_text(*messages: str) -> str:
+    """Translation of a text of Django that is worded differently in its versions, newest wording first."""
+    return next((text for message in messages if (text := gettext(message)) != message), messages[0])
 
 
 def object_display(value: Any) -> str:

@@ -1,0 +1,11 @@
+{% extends "admin/change_form.html" %}
+{% load i18n static basecoat_admin %}
+
+{% block form_top %}
+{% if not is_popup %}<p class="form-intro">{% translate "After you’ve created a user, you’ll be able to edit more user options." %}</p>{% endif %}
+{% endblock %}
+
+{% block extrahead %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'admin/css/unusable_password_field.css' %}" {% nonce %}>
+{% endblock %}

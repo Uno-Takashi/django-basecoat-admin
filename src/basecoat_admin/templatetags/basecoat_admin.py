@@ -10,7 +10,7 @@ from django.contrib.admin.views.main import PAGE_VAR
 from django.forms import BoundField, Media
 from django.template.loader import select_template
 from django.urls import NoReverseMatch, reverse
-from django.utils.html import format_html_join
+from django.utils.html import conditional_escape, format_html_join
 from django.utils.safestring import SafeString, mark_safe
 
 from .. import compat
@@ -145,6 +145,21 @@ def language_choices(
 def object_text(value: Any) -> str:
     """An object's text, or a placeholder if it is empty."""
     return compat.object_display(value)
+
+
+@register.simple_tag
+def django_text(*messages: str, **values: Any) -> SafeString:
+    """A text of Django that is worded differently in its versions, with `%(name)s` for the values."""
+    text = compat.django_text(*messages)
+    if values:
+        text %= {name: conditional_escape(value) for name, value in values.items()}
+    return mark_safe(text)  # noqa: S308 (the texts come from templates and catalogues, like `blocktranslate`)
+
+
+@register.simple_tag(takes_context=True)
+def nested_list(context: template.Context, items: Any) -> SafeString:
+    """Objects and what depends on them, shortened by `delete_confirmation_max_display` of Django 6.1."""
+    return compat.nested_list(items, context.get("delete_confirmation_max_display"))
 
 
 # Lists

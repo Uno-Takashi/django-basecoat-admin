@@ -1,0 +1,74 @@
+/* Deletion, history and account pages. */
+
+@layer components {
+  .delete-details > * {
+    @apply px-6;
+  }
+  .delete-confirmation .card {
+    h2 {
+      @apply mb-2 text-sm font-semibold;
+    }
+    ul:not(.delete-summary) {
+      @apply flex flex-col gap-1 text-sm;
+
+      ul {
+        @apply mt-1 ms-1.5 border-s ps-4;
+      }
+      a {
+        @apply font-medium underline-offset-4 hover:underline;
+      }
+    }
+    form {
+      @apply flex flex-wrap gap-2 border-t pt-6;
+    }
+  }
+  .delete-summary {
+    @apply flex flex-wrap gap-2;
+
+    > li {
+      @apply bg-muted rounded-md px-2.5 py-1 text-sm;
+    }
+  }
+
+  #change-history {
+    @apply flex flex-col gap-4;
+
+    .table-container {
+      @apply rounded-xl border;
+    }
+    th[scope="row"] {
+      @apply text-muted-foreground w-px pe-8 font-normal whitespace-nowrap;
+    }
+    td:last-child {
+      @apply whitespace-normal;
+    }
+  }
+
+  .form-intro {
+    @apply text-muted-foreground mb-4 text-sm;
+  }
+
+  /* Choice between a password and none, for users */
+  .messagelist.unusable-password {
+    @apply text-warning text-sm;
+  }
+
+  body.outside #content {
+    p {
+      @apply text-muted-foreground text-sm leading-relaxed;
+    }
+    p + p {
+      @apply mt-3;
+    }
+    form {
+      @apply mt-5;
+    }
+    p > .btn,
+    form > .btn {
+      @apply text-primary-foreground mt-4 w-full no-underline;
+    }
+    form > .btn {
+      @apply mt-0;
+    }
+  }
+}

@@ -5,7 +5,7 @@
     {% for field in action_form %}{% if field.label %}<label><span class="sr-only">{{ field.label }}</span> {{ field|styled }}</label>{% else %}{{ field }}{% endif %}{% endfor %}
     {% endblock %}
     {% block actions-submit %}
-    <button type="submit" class="btn button" data-variant="outline" data-size="sm" name="index" value="{{ action_index|default:0 }}">{% translate "Go" %}</button>
+    <button type="submit" class="btn button" data-variant="outline" data-size="sm" name="index" value="{{ action_index|default:0 }}">{% django_text "Run" "Go" %}</button>
     {% endblock %}
     {% block actions-counter %}
     {% if actions_selection_counter %}
