@@ -225,7 +225,9 @@
         const inputs = [...field];
         return inputs.some((input) => input.type === 'radio')
           ? field.value
-          : inputs.filter((input) => input.checked).map((input) => input.value);
+          : inputs
+              .filter((input) => (input.type === 'checkbox' ? input.checked : input.value))
+              .map((input) => input.value);
       }
       if (field.type === 'checkbox') return field.checked;
       return field.multiple ? [...field.selectedOptions].map((option) => option.value) : field.value;
@@ -272,6 +274,40 @@
     };
     update();
     onChange(conditional, update);
+  }
+
+  // Lists of values: there is always one field, which new ones are copied from.
+  document.addEventListener('click', (event) => {
+    const button = event.target.closest('.array-add, .array-remove');
+    if (!button) return;
+    const array = button.closest('.array');
+    const items = $$('.array-item', array);
+    const fieldOf = (item) => $('input, select, textarea', item);
+    if (button.matches('.array-add')) {
+      const item = items.at(-1).cloneNode(true);
+      fieldOf(item).removeAttribute('id');
+      fieldOf(item).value = '';
+      items.at(-1).after(item);
+      fieldOf(item).focus();
+    } else {
+      const item = button.closest('.array-item');
+      const next = items[items.indexOf(item) + 1] || items[items.indexOf(item) - 1];
+      if (next) item.remove();
+      else fieldOf(item).value = '';
+      fieldOf(next || item).focus();
+    }
+    array.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+
+  // Text areas that grow, in browsers whose CSS cannot do it
+  if (!CSS.supports('field-sizing', 'content')) {
+    const grow = (area) => {
+      if (!area.offsetParent) return;
+      area.style.height = 'auto';
+      area.style.height = `${area.scrollHeight + 2}px`;
+    };
+    document.addEventListener('input', ({ target }) => target.matches('[data-autogrow]') && grow(target));
+    addEventListener('load', () => $$('[data-autogrow]').forEach(grow));
   }
 
   // Sections below a row

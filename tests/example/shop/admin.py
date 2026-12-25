@@ -23,7 +23,7 @@ from basecoat_admin.enums import ActionVariant
 from basecoat_admin.paginator import InfinitePaginator
 from basecoat_admin.sections import TableSection, TemplateSection
 
-from .forms import ImportForm, SendForm
+from .forms import CategoryForm, ImportForm, ProductForm, SendForm
 from .models import Attachment, Category, Customer, Order, OrderLine, Payment, Product, Subscription
 
 
@@ -109,6 +109,7 @@ class CustomerAdmin(ModelAdmin):
 
 @admin.register(Category)
 class CategoryAdmin(ModelAdmin):
+    form = CategoryForm
     hide_ordering_field = True
     list_display = ["name"]
     ordering_field = "position"
@@ -117,6 +118,8 @@ class CategoryAdmin(ModelAdmin):
 
 @admin.register(Product)
 class ProductAdmin(ModelAdmin):
+    conditional_fields = {"download": "is_digital", "weight": "!is_digital"}
+    form = ProductForm
     inlines = [AttachmentInline]
     list_display = ["name", "sku", "category", "price", "stock"]
     list_filter = [

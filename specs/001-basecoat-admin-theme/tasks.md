@@ -49,9 +49,9 @@
 
 ## Phase 8: User Story 6 - Forms (P2)
 
-- [ ] T023 [US6] Tabs, conditional fields, unsaved warning, widgets
-- [ ] T024 [US6] Inline options and inlines without a foreign key
-- [ ] T025 [US6] Tests in tests/integration/test_forms.py and test_inlines.py
+- [x] T023 [US6] Tabs, conditional fields, unsaved warning, widgets
+- [x] T024 [US6] Inline options and inlines without a foreign key
+- [x] T025 [US6] Tests in tests/integration/test_forms.py and test_inlines.py
 
 ## Phase 9: User Story 7 - Command search (P3)
 

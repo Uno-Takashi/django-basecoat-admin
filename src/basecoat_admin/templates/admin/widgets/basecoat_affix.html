@@ -1,0 +1,5 @@
+{% load basecoat_admin %}<div class="input-group">
+  {% if widget.prefix_icon or widget.prefix %}<span data-align="start">{% if widget.prefix_icon %}{% icon widget.prefix_icon %}{% endif %}{{ widget.prefix|default:"" }}</span>{% endif %}
+  {% include "django/forms/widgets/input.html" %}
+  {% if widget.suffix_icon or widget.suffix %}<span data-align="end">{{ widget.suffix|default:"" }}{% if widget.suffix_icon %}{% icon widget.suffix_icon %}{% endif %}</span>{% endif %}
+</div>

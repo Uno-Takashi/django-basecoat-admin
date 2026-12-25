@@ -25,6 +25,7 @@ class Customer(models.Model):
 class Category(models.Model):
     name = models.CharField(max_length=60, unique=True)
     position = models.PositiveIntegerField(default=0, db_index=True)
+    colour = models.CharField(max_length=7, default="#4f46e5")
 
     class Meta:
         ordering = ["position"]
@@ -35,6 +36,11 @@ class Category(models.Model):
 
 
 class Product(models.Model):
+    class Place(models.TextChoices):
+        EVERYWHERE = "all", "Everywhere"
+        SHOP = "shop", "Only in the shop"
+        ONLINE = "online", "Only online"
+
     name = models.CharField(max_length=100)
     sku = models.CharField("SKU", max_length=20, unique=True)
     category = models.ForeignKey(Category, models.PROTECT, null=True, blank=True)
@@ -42,6 +48,7 @@ class Product(models.Model):
     stock = models.PositiveIntegerField(default=0)
     description = models.TextField(blank=True)
     tags = models.JSONField(default=list, blank=True)
+    sold = models.CharField(max_length=10, choices=Place, default=Place.EVERYWHERE)
     is_digital = models.BooleanField(default=False)
     download = models.URLField(blank=True, help_text="Where the customer gets the file.")
     weight = models.PositiveIntegerField(null=True, blank=True, help_text="In grams.")

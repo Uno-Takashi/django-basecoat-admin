@@ -243,6 +243,9 @@
   .absolute {
     position: absolute;
   }
+  .fixed {
+    position: fixed;
+  }
   .static {
     position: static;
   }
@@ -352,6 +355,9 @@
       border: 1px solid transparent;
       background-clip: padding-box;
     }
+  }
+  .grow {
+    flex-grow: 1;
   }
   .shimmer {
     -webkit-text-fill-color: currentColor;
@@ -12052,6 +12058,9 @@
     --tw-content: "*";
     content: var(--tw-content);
   }
+  legend.required::after {
+    margin-inline-start: calc(var(--spacing) * 0.5);
+  }
   .readonly {
     font-size: var(--text-sm);
     line-height: var(--tw-leading, var(--text-sm--line-height));
@@ -12420,6 +12429,108 @@
     > svg {
       width: calc(var(--spacing) * 3.5);
       height: calc(var(--spacing) * 3.5);
+    }
+  }
+  .choices.radio-cards {
+    display: grid;
+    gap: calc(var(--spacing) * 3);
+    @media (width >= 40rem) {
+      grid-template-columns: repeat(auto-fit,minmax(10rem,1fr));
+    }
+    label {
+      width: 100%;
+      cursor: pointer;
+      gap: calc(var(--spacing) * 3);
+      border-radius: var(--radius-lg);
+      border-style: var(--tw-border-style);
+      border-width: 1px;
+      padding: calc(var(--spacing) * 3);
+      --tw-font-weight: var(--font-weight-medium);
+      font-weight: var(--font-weight-medium);
+      &:hover {
+        @media (hover: hover) {
+          background-color: var(--color-muted);
+          @supports (color: color-mix(in lab, red, red)) {
+            background-color: color-mix(in oklab, var(--color-muted) 50%, transparent);
+          }
+        }
+      }
+      &:has(*:checked) {
+        border-color: var(--color-primary);
+      }
+      &:has(*:checked) {
+        background-color: var(--color-primary);
+        @supports (color: color-mix(in lab, red, red)) {
+          background-color: color-mix(in oklab, var(--color-primary) 5%, transparent);
+        }
+      }
+      &:has(*:disabled) {
+        pointer-events: none;
+      }
+      &:has(*:disabled) {
+        opacity: 50%;
+      }
+    }
+  }
+  .array {
+    display: flex;
+    width: 100%;
+    max-width: var(--container-md);
+    flex-direction: column;
+    align-items: flex-start;
+    gap: calc(var(--spacing) * 2);
+    > .array-item {
+      display: flex;
+      width: 100%;
+      align-items: center;
+      gap: var(--spacing);
+      > :first-child {
+        min-width: 0px;
+        flex: 1;
+      }
+    }
+    @media (scripting: none) {
+      > .btn, > .array-item > .btn {
+        display: none;
+      }
+    }
+  }
+  .control > .input-group {
+    width: 100%;
+  }
+  input[type="color"] {
+    height: calc(var(--spacing) * 9);
+    width: calc(var(--spacing) * 14);
+    cursor: pointer;
+    border-radius: var(--radius-md);
+    border-style: var(--tw-border-style);
+    border-width: 1px;
+    background-color: var(--color-background);
+    padding: var(--spacing);
+    --tw-shadow: 0 1px 2px 0 var(--tw-shadow-color, rgb(0 0 0 / 0.05));
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+    --tw-outline-style: none;
+    outline-style: none;
+    &:focus-visible {
+      border-color: var(--color-ring);
+    }
+    &:focus-visible {
+      --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
+      box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+    }
+    &:focus-visible {
+      --tw-ring-color: var(--color-ring);
+      @supports (color: color-mix(in lab, red, red)) {
+        --tw-ring-color: color-mix(in oklab, var(--color-ring) 50%, transparent);
+      }
+    }
+    &::-webkit-color-swatch-wrapper {
+      padding: 0px;
+    }
+    &::-webkit-color-swatch {
+      border-radius: var(--radius-sm);
+      border-style: var(--tw-border-style);
+      border-width: 0px;
     }
   }
   .choices {

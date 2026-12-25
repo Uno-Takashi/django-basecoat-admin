@@ -179,6 +179,9 @@
   .required::after {
     @apply text-destructive content-["*"];
   }
+  legend.required::after {
+    @apply ms-0.5;
+  }
   .readonly {
     @apply text-sm leading-relaxed wrap-anywhere whitespace-pre-line;
 
