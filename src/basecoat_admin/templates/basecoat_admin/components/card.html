@@ -1,0 +1,11 @@
+{% load basecoat_admin %}<{% if href %}a href="{{ href }}"{% else %}div{% endif %} class="card{% if class %} {{ class }}{% endif %}"{% if size == "sm" or size == "md" %} data-size="sm"{% endif %}>
+{% if title or description or action or label or icon %}
+<header>
+  {% if title %}<h2{% if title_class %} class="{{ title_class }}"{% endif %}>{% if title_icon %}{% icon title_icon %}{% endif %}{{ title }}</h2>{% endif %}
+  {% if description %}<p>{{ description }}</p>{% endif %}
+  {% if action or label or icon %}<div class="card-action">{% if label %}<span class="badge" data-variant="secondary">{{ label }}</span>{% endif %}{% if icon %}{% icon icon icon_class|default:"" %}{% endif %}{{ action }}</div>{% endif %}
+</header>
+{% endif %}
+{% if children %}<section>{{ children }}</section>{% endif %}
+{% if footer %}<footer>{{ footer }}</footer>{% endif %}
+</{% if href %}a{% else %}div{% endif %}>

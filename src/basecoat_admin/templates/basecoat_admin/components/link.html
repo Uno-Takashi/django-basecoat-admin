@@ -1,0 +1,1 @@
+{% load i18n basecoat_admin %}<a{% if href %} href="{{ href }}"{% endif %} class="component-link{% if class %} {{ class }}{% endif %}"{% if external %} target="_blank" rel="noopener"{% endif %}>{% if icon %}{% icon icon %}{% endif %}{{ children }}{% if external %}{% icon "external-link" %}<span class="sr-only">{% translate '(opens in a new tab)' %}</span>{% endif %}</a>

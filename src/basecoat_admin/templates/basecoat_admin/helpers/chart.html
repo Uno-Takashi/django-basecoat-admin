@@ -1,0 +1,20 @@
+{% load i18n static basecoat_admin %}
+{% chart_data data options as chart %}
+{% if chart.rows %}
+<div class="component-chart{% if class %} {{ class }}{% endif %}">
+  <div class="chart"{% if height %} data-height="{{ height }}"{% endif %}{% if width %} data-width="{{ width }}"{% endif %}>
+    <canvas role="img" aria-label="{% if label %}{{ label }}{% else %}{% translate 'Chart' %}{% endif %}" data-chart="{{ chart.data }}" data-options="{{ chart.options }}" data-type="{{ type }}"{% if tooltip is not None %} data-tooltip="{{ tooltip|yesno:"true,false" }}"{% endif %} data-scripts="{% static 'basecoat_admin/js/chart.umd.min.js' %} {% static 'basecoat_admin/js/basecoat-chart.min.js' %}"></canvas>
+  </div>
+  <details class="chart-table">
+    <summary>{% translate 'Show as a table' %}</summary>
+    <div class="table-container">
+      <table class="table">
+        <thead><tr><td></td>{% for header in chart.headers %}<th scope="col">{{ header }}</th>{% endfor %}</tr></thead>
+        <tbody>{% for row in chart.rows %}<tr>{% for cell in row %}{% if forloop.first %}<th scope="row">{{ cell }}</th>{% else %}<td>{{ cell|default:"–" }}</td>{% endif %}{% endfor %}</tr>{% endfor %}</tbody>
+      </table>
+    </div>
+  </details>
+</div>
+{% else %}
+<p class="quiet">{% translate 'No data' %}</p>
+{% endif %}

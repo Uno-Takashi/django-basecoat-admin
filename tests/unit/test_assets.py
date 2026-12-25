@@ -24,6 +24,6 @@ def test_icons_are_markup_without_the_svg_element():
     assert not [name for name, body in icons.items() if "<svg" in body or "<script" in body]
 
 
-@pytest.mark.parametrize("name", ["basecoat", "chart.umd"])
+@pytest.mark.parametrize("name", ["basecoat", "basecoat-chart", "chart.umd"])
 def test_scripts_do_not_refer_to_a_missing_source_map(name):
     assert "sourceMappingURL" not in (PACKAGE / "static/basecoat_admin/js" / f"{name}.min.js").read_text()

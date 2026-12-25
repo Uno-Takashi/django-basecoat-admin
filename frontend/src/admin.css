@@ -6,6 +6,7 @@
 @import "./forms.css";
 @import "./widgets.css";
 @import "./pages.css";
+@import "./components.css";
 @import "./bridge.css";
 
 @source "../../src/basecoat_admin/templates";
@@ -14,6 +15,11 @@
 @source "../../src/basecoat_admin/static/basecoat_admin/js/theme-init.js";
 /* For `list_sections_classes`, which projects set in Python. */
 @source inline("lg:grid-cols-{2,3,4}");
+/* For the arrangement of components on own pages. docs/components.md lists them. */
+@source inline("{sm:,md:,lg:,xl:,}{grid,flex-row,flex-col,grid-cols-{1..6},col-span-{1..4},col-span-full}");
+@source inline("{flex,flex-wrap,grow,shrink-0,w-full,items-{start,center,end},justify-{start,center,end,between}}");
+@source inline("{gap,mt,mb,my}-{0,1,2,3,4,6,8}");
+@source inline("{text-{xs,sm,base,lg,xl,2xl,3xl},font-{normal,medium,semibold,bold},text-muted-foreground,ms-auto}");
 /* A class of Django for fieldsets that fold. Tailwind has a utility with this name, which would hide them. */
 @source not inline("collapse");
 

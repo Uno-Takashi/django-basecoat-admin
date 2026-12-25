@@ -17,9 +17,16 @@ TONES = {
 }
 DEFAULT_TONE = "secondary"
 
+# For buttons, where django-unfold's default is a plain button with a border.
+BUTTONS = {**TONES, "default": "outline", "ghost": "ghost", "link": "link"}
+
 
 def tone(name: str | None) -> str:
     return TONES.get(str(name).lower(), DEFAULT_TONE) if name else DEFAULT_TONE
+
+
+def button_variant(name: str | None) -> str:
+    return BUTTONS.get(str(name).lower(), "primary")
 
 
 def label_tone(value: object, label: object) -> str:

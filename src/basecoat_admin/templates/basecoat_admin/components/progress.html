@@ -1,0 +1,15 @@
+{% load l10n basecoat_admin %}<div class="component-progress{% if class %} {{ class }}{% endif %}">
+{% if title or description %}<div class="component-progress-header">{% if title %}<h3>{{ title }}</h3>{% endif %}{% if description %}<strong>{{ description }}</strong>{% endif %}</div>{% endif %}
+{% if items %}
+{% with items|parts as all %}
+<div class="progress" role="img" aria-label="{% if title %}{{ title }}: {% endif %}{% for part in all %}{{ part.title }} {{ part.value|floatformat }}%{% if not forloop.last %}, {% endif %}{% endfor %}">
+  <svg width="100%" height="100%" aria-hidden="true">{% for part in all %}<rect x="{{ part.start|unlocalize }}%" width="{{ part.value|unlocalize }}%" height="100%" {% if part.tone %}data-tone="{{ part.tone }}"{% else %}data-series="{{ forloop.counter }}"{% endif %}{% if part.css_class %} class="{{ part.css_class }}"{% endif %}><title>{% if part.title %}{{ part.title }}: {% endif %}{{ part.value|floatformat }}%</title></rect>{% endfor %}</svg>
+</div>
+{% if all.0.title %}<ul class="chart-legend" aria-hidden="true">{% for part in all %}<li class="chart-legend-item"><span class="chart-legend-indicator" {% if part.tone %}data-tone="{{ part.tone }}"{% else %}data-series="{{ forloop.counter }}"{% endif %}></span>{{ part.title }} <strong>{{ part.value|floatformat }}%</strong></li>{% endfor %}</ul>{% endif %}
+{% endwith %}
+{% else %}
+<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ value|default:0|unlocalize }}"{% if title %} aria-label="{{ title }}"{% endif %}>
+  <svg width="100%" height="100%" aria-hidden="true"><rect width="{{ value|default:0|unlocalize }}%" height="100%" data-tone="{% if color %}{{ color|tone }}{% else %}primary{% endif %}"{% if progress_class %} class="{{ progress_class }}"{% endif %}/></svg>
+</div>
+{% endif %}
+</div>

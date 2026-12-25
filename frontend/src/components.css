@@ -1,0 +1,198 @@
+/* Components for dashboards and other own pages. */
+
+/* Colours of the series in charts. Basecoat has five steps of one blue, which show an order but cannot tell series
+   apart. These were checked for colour blindness between neighbours, and against the light and the dark card. */
+:root {
+  --chart-1: #257de0;
+  --chart-2: #f47230;
+  --chart-3: #00b894;
+  --chart-4: #f2a600;
+  --chart-5: #ee7fac;
+  --chart-6: #008a17;
+  --chart-7: #6a4ce2;
+  --chart-8: #ec4647;
+  /* Of areas that show a state. The tokens for text are too dark for them. */
+  --state-success: #0aac23;
+  --state-warning: #fbb315;
+}
+
+.dark {
+  --chart-1: #338ced;
+  --chart-2: #e76624;
+  --chart-3: #00a888;
+  --chart-4: #d28e05;
+  --chart-5: #e24d8b;
+  --chart-6: #0aac23;
+  --chart-7: #9887ef;
+  --chart-8: #eb6263;
+}
+
+@layer components {
+  [data-series] {
+    --chart-indicator-color: var(--muted-foreground);
+  }
+  [data-series="1"] {
+    --chart-indicator-color: var(--chart-1);
+  }
+  [data-series="2"] {
+    --chart-indicator-color: var(--chart-2);
+  }
+  [data-series="3"] {
+    --chart-indicator-color: var(--chart-3);
+  }
+  [data-series="4"] {
+    --chart-indicator-color: var(--chart-4);
+  }
+  [data-series="5"] {
+    --chart-indicator-color: var(--chart-5);
+  }
+  [data-series="6"] {
+    --chart-indicator-color: var(--chart-6);
+  }
+  [data-series="7"] {
+    --chart-indicator-color: var(--chart-7);
+  }
+  [data-series="8"] {
+    --chart-indicator-color: var(--chart-8);
+  }
+  [data-tone] {
+    --chart-indicator-color: color-mix(in oklab, var(--muted-foreground) 35%, transparent);
+  }
+  [data-tone="primary"] {
+    --chart-indicator-color: var(--primary);
+  }
+  [data-tone="success"] {
+    --chart-indicator-color: var(--state-success);
+  }
+  [data-tone="info"] {
+    --chart-indicator-color: var(--chart-1);
+  }
+  [data-tone="warning"] {
+    --chart-indicator-color: var(--state-warning);
+  }
+  [data-tone="destructive"] {
+    --chart-indicator-color: var(--destructive);
+  }
+
+  .dashboard-section {
+    @apply mb-6 flex flex-col gap-4 xl:mb-0;
+  }
+  .component-title {
+    @apply text-2xl font-semibold tracking-tight;
+  }
+  .component-text {
+    @apply text-muted-foreground text-sm leading-relaxed;
+
+    > svg {
+      @apply me-1 inline-block size-4 align-[-0.2em];
+    }
+    > .component-link {
+      @apply text-foreground;
+    }
+  }
+  .component-link {
+    @apply inline-flex items-center gap-1.5 text-sm font-medium underline-offset-4 hover:underline;
+
+    > svg {
+      @apply text-muted-foreground size-4;
+    }
+  }
+  .component-separator {
+    @apply border-border my-6;
+
+    &[aria-orientation="vertical"] {
+      @apply mx-6 my-0 self-stretch border-s;
+    }
+  }
+  a.card {
+    @apply hover:bg-accent/50 no-underline transition-colors;
+  }
+  .card > header > h2 > svg {
+    @apply text-muted-foreground me-2 inline-block size-4 align-[-0.125em];
+  }
+  .card-action {
+    @apply flex min-h-6 items-center gap-2;
+
+    > svg {
+      @apply text-muted-foreground size-4;
+    }
+  }
+
+  .component-progress {
+    @apply flex w-full flex-col gap-2;
+
+    .progress {
+      @apply h-2;
+
+      rect {
+        fill: var(--chart-indicator-color);
+      }
+      /* A gap between the parts */
+      rect:not(:only-child) {
+        stroke: var(--card);
+        stroke-width: 2px;
+      }
+      &:dir(rtl) > svg {
+        transform: scaleX(-1);
+      }
+    }
+    .chart-legend {
+      @apply justify-start gap-x-4 gap-y-1 pt-0;
+    }
+  }
+  .component-progress-header {
+    @apply flex items-baseline gap-2 text-sm;
+
+    h3 {
+      @apply font-medium;
+    }
+    strong {
+      @apply text-muted-foreground ms-auto font-normal tabular-nums;
+    }
+  }
+
+  .tracker {
+    @apply flex h-8 w-full list-none gap-0.5;
+
+    &[data-size="md"] {
+      @apply h-6;
+    }
+    &[data-size="sm"] {
+      @apply h-4;
+    }
+    > li {
+      @apply min-w-0 flex-1;
+    }
+  }
+  .tracker-item {
+    @apply relative block size-full rounded-sm hover:opacity-60;
+    background-color: var(--chart-indicator-color);
+  }
+
+  .component-chart {
+    @apply w-full min-w-0;
+  }
+  .chart {
+    @apply max-w-full;
+
+    &[data-height] {
+      @apply aspect-auto;
+    }
+    @media (scripting: none) {
+      @apply hidden;
+    }
+  }
+  .chart-table {
+    @apply mt-3;
+
+    > summary {
+      @apply text-muted-foreground hover:text-foreground text-xs underline-offset-4 hover:underline;
+    }
+    > .table-container {
+      @apply mt-2 max-h-80 overflow-y-auto rounded-lg border;
+    }
+    td {
+      @apply tabular-nums;
+    }
+  }
+}

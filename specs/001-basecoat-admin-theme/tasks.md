@@ -59,7 +59,7 @@
 
 ## Phase 10: User Story 8 - Dashboard (P3)
 
-- [ ] T027 [US8] Components, charts and tests
+- [x] T027 [US8] Components, charts and tests
 
 ## Phase 11: Polish
 

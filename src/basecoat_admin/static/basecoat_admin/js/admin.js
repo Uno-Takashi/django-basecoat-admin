@@ -2,6 +2,7 @@
 // DOMContentLoaded. There are no inline handlers, so a strict Content Security Policy works.
 (() => {
   const root = document.documentElement;
+  const { nonce } = document.currentScript;
   const $ = (selector, scope = document) => scope.querySelector(selector);
   const $$ = (selector, scope = document) => [...scope.querySelectorAll(selector)];
   const store = (key, value) => {
@@ -510,10 +511,102 @@
     });
   }
 
+  // Charts. Basecoat draws them with Chart.js; the scripts are large, so only a page with a chart loads them.
+  const load = (src) =>
+    new Promise((resolve, reject) => {
+      const script = Object.assign(document.createElement('script'), { nonce, src, onload: resolve, onerror: reject });
+      document.head.append(script);
+    });
+  // A line through the points that the tooltip describes
+  const crosshair = {
+    id: 'crosshair',
+    beforeDatasetsDraw({ ctx, chartArea: { top, bottom }, options, tooltip }) {
+      const [point] = tooltip?.getActiveElements() ?? [];
+      if (!point) return;
+      ctx.strokeStyle = options.scales.x.border.color;
+      ctx.beginPath();
+      ctx.moveTo(point.element.x, top);
+      ctx.lineTo(point.element.x, bottom);
+      ctx.stroke();
+    },
+  };
+  const LINE = {
+    borderWidth: 2,
+    borderJoinStyle: 'round',
+    pointRadius: 0,
+    pointHoverRadius: 4,
+    // By then Basecoat has turned the variables into colours.
+    pointHoverBackgroundColor: ({ dataset }) => dataset.borderColor,
+    pointHoverBorderColor: ({ dataset }) => dataset.borderColor,
+  };
+  const BAR = { maxBarThickness: 24, borderSkipped: 'start' };
+  const drawChart = (canvas) => {
+    const { type } = canvas.dataset;
+    const { labels, datasets } = JSON.parse(canvas.dataset.chart);
+    const options = JSON.parse(canvas.dataset.options);
+    const setting = (name) => datasets.find((dataset) => name in dataset)?.[name];
+    const suffix = setting('suffixYAxis');
+    const axis = (name, defaults) => {
+      const own = options.scales?.[name];
+      const ticks = { color: 'var(--muted-foreground)', padding: 8, ...defaults.ticks, ...own?.ticks };
+      return { ...defaults, ...own, ticks };
+    };
+    basecoat.chart(canvas, {
+      type,
+      legend: datasets.length > 1,
+      tooltip: canvas.dataset.tooltip !== 'false',
+      plugins: type === 'line' ? [crosshair] : [],
+      chartData: {
+        labels,
+        datasets: datasets.map((dataset, index) => {
+          const { backgroundColor, borderColor, fill } = dataset;
+          const color = borderColor ?? backgroundColor ?? (index < 8 ? `var(--chart-${index + 1})` : 'var(--muted-foreground)');
+          const isLine = (dataset.type ?? type) === 'line';
+          const surface = backgroundColor ?? (isLine && fill ? `color-mix(in oklab, ${color} 10%, transparent)` : color);
+          return {
+            ...(isLine ? LINE : BAR),
+            hoverBackgroundColor: surface,
+            ...dataset,
+            borderColor: color,
+            backgroundColor: surface,
+          };
+        }),
+      },
+      options: {
+        ...options,
+        scales: {
+          ...options.scales,
+          x: axis('x', { display: setting('displayXAxis') ?? true, ticks: { maxTicksLimit: setting('maxTicksXLimit') } }),
+          y: axis('y', {
+            display: setting('displayYAxis') ?? true,
+            ticks: {
+              display: true,
+              maxTicksLimit: 6,
+              callback(value, ...rest) {
+                const text = Chart.Ticks.formatters.numeric.call(this, value, ...rest);
+                return suffix ? `${text} ${suffix}` : text;
+              },
+            },
+          }),
+        },
+      },
+    });
+  };
+  const drawCharts = async () => {
+    const charts = $$('canvas[data-chart]');
+    if (!charts.length) return;
+    for (const src of charts[0].dataset.scripts.split(' ')) await load(src);
+    Object.assign(Chart.defaults, { animation: false, locale: root.lang });
+    Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+    charts.forEach(drawChart);
+  };
+
   document.addEventListener('DOMContentLoaded', () => {
     // Sizes from Python. A `style` attribute would need a weaker policy.
     for (const element of $$('[data-max-height]')) element.style.maxHeight = `${Number(element.dataset.maxHeight)}px`;
     for (const element of $$('[data-width]')) element.style.width = `${Number(element.dataset.width)}px`;
+    for (const element of $$('[data-height]')) element.style.height = `${Number(element.dataset.height)}px`;
+    drawCharts();
 
     // Transitions start with the first change by the user, not while the page is set up.
     requestAnimationFrame(() => requestAnimationFrame(() => root.toggleAttribute('data-ready', true)));
