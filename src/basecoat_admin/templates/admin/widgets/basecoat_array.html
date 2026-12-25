@@ -1,0 +1,6 @@
+{% load i18n basecoat_admin %}<div class="array"{% if widget.attrs.id %} id="{{ widget.attrs.id }}"{% endif %}>
+  {% for part in widget.subwidgets %}
+  <div class="array-item">{% include part.template_name with widget=part %}<button type="button" class="btn array-remove" data-variant="ghost" data-size="icon" aria-label="{% translate 'Remove' %}">{% icon "x" %}</button></div>
+  {% endfor %}
+  <button type="button" class="btn array-add" data-variant="outline" data-size="sm">{% icon "plus" %}{% translate "Add" %}</button>
+</div>

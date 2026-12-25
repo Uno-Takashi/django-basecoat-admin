@@ -35,7 +35,7 @@ An unknown key is reported by `manage.py check`.
 | `basecoat_admin.components` | `BaseComponent`, `register_component` |
 | `basecoat_admin.views` | `ModelAdminViewMixin` |
 | `basecoat_admin.widgets` | `BooleanSwitchWidget`, `AdminColorInputWidget`, `AdminExpandableTextareaWidget`, `AdminRadioCardsWidget`, `AdminTextInputWidget`, `AdminPrefixSuffixInputWidget` |
-| `basecoat_admin.contrib.forms.widgets` | `ArrayWidget` |
+| `basecoat_admin.contrib.forms.widgets` | `ArrayWidget` (with `as_json=True` for a list in a `JSONField`) |
 | `basecoat_admin.contrib.filters.admin` | the filters of django-unfold, same names |
 | `basecoat_admin.contrib.inlines.admin` | `NonrelatedTabularInline`, `NonrelatedStackedInline` |
 
