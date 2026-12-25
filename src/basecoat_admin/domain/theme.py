@@ -186,6 +186,9 @@ def build_theme(
     dark: dict[str, str] = {}
     if base_scale:
         light |= _base(base_scale, _BASE_LIGHT)
+        if {"500", "600"} <= base_scale.keys():
+            # Step 500 alone is a little too light for text on step 100 of the same scale.
+            light["muted-foreground"] = f"color-mix(in oklab, {base_scale['500']} 60%, {base_scale['600']})"
         dark |= _base(base_scale, _BASE_DARK)
     if primary_scale:
         light |= _primary(primary_scale, _PRIMARY_LIGHT_STEP)

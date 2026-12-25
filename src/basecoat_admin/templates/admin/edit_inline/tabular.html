@@ -40,10 +40,10 @@
               {% for fieldset in inline_admin_form %}{% for line in fieldset %}{% for field in line %}
               <td class="{% if field.field.name %}field-{{ field.field.name }}{% endif %}{% if field.field.is_hidden %} hidden{% endif %}">
                 {% if field.is_readonly %}<div class="readonly">{% readonly_contents field %}</div>
-                {% else %}<div class="control">{{ field.field|styled }}</div>{{ field.field.errors.as_ul }}{% endif %}
+                {% else %}<div class="control">{{ field.field|styled_cell }}</div>{{ field.field.errors.as_ul }}{% endif %}
               </td>
               {% endfor %}{% endfor %}{% endfor %}
-              <td class="delete">{% if inline_admin_formset.formset.can_delete and inline_admin_formset.has_delete_permission and inline_admin_form.original %}{{ inline_admin_form.deletion_field.field|styled }}{% endif %}</td>
+              <td class="delete">{% if inline_admin_formset.formset.can_delete and inline_admin_formset.has_delete_permission and inline_admin_form.original %}{{ inline_admin_form.deletion_field.field|styled_cell }}{% endif %}</td>
             </tr>
             {% endfor %}
           </tbody>

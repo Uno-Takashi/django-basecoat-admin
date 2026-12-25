@@ -116,7 +116,7 @@ def test_form_of_a_product(admin, product):
     html = " ".join(admin.get(url).content.decode().split())
     assert '<span data-align="start">€</span> <input type="text" name="price" value="28.50"' in html
     assert html.count('type="text" name="tags"') == 2
-    assert 'name="tags" value="a,b" class="input"' in html
+    assert 'name="tags" value="a,b" aria-label="Value" class="input"' in html
     # A widget with several fields cannot have one label.
     assert "<legend>Tags</legend>" in html
     prefix = "shop-attachment-content_type-object_id"
@@ -125,7 +125,7 @@ def test_form_of_a_product(admin, product):
     # The values survive a mistake.
     html = " ".join(admin.post(url, data).content.decode().split())
     assert html.count('type="text" name="tags"') == 2
-    assert 'name="tags" value="new" class="input"' in html
+    assert 'name="tags" value="new" aria-label="Value" class="input"' in html
     assert admin.post(url, data | {"name": "Teapot"}).status_code == 302
     product.refresh_from_db()
     assert (product.tags, product.sold, product.price) == (["new", "a,b"], "shop", 30)

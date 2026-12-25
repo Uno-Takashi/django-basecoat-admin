@@ -12121,7 +12121,7 @@
     min-width: 9rem;
   }
   [role="menuitem"][data-variant="destructive"] {
-    color: var(--color-destructive);
+    color: var(--destructive-text);
     &:hover {
       @media (hover: hover) {
         background-color: var(--color-destructive);
@@ -12132,7 +12132,7 @@
     }
     &:hover {
       @media (hover: hover) {
-        color: var(--color-destructive);
+        color: var(--destructive-text);
       }
     }
     &.active {
@@ -12140,7 +12140,7 @@
       @supports (color: color-mix(in lab, red, red)) {
         background-color: color-mix(in oklab, var(--color-destructive) 10%, transparent);
       }
-      color: var(--color-destructive);
+      color: var(--destructive-text);
     }
   }
   .action-dialog form {
@@ -14102,7 +14102,7 @@
     line-height: var(--tw-leading, var(--text-sm--line-height));
     --tw-font-weight: var(--font-weight-medium);
     font-weight: var(--font-weight-medium);
-    color: var(--color-destructive);
+    color: var(--destructive-text);
   }
   .errorlist {
     margin: 0px;
@@ -14210,7 +14210,7 @@
     line-height: var(--tw-leading, var(--text-sm--line-height));
     --tw-font-weight: var(--font-weight-medium);
     font-weight: var(--font-weight-medium);
-    color: var(--color-destructive);
+    color: var(--destructive-text);
     &:hover {
       @media (hover: hover) {
         background-color: var(--color-destructive);
@@ -14304,16 +14304,26 @@
   }
 }
 :root {
+  --muted-foreground: oklch(0.53 0 0);
+  --destructive-text: var(--destructive);
+  @supports (color: color-mix(in lab, red, red)) {
+    --destructive-text: color-mix(in oklab, var(--destructive) 85%, black);
+  }
   --success: oklch(0.45 0.12 152);
   --info: oklch(0.46 0.16 255);
   --warning: oklch(0.47 0.11 62);
 }
 .dark {
+  --muted-foreground: oklch(0.708 0 0);
+  --destructive-text: var(--destructive);
   --success: oklch(0.8 0.15 152);
   --info: oklch(0.78 0.12 250);
   --warning: oklch(0.83 0.14 80);
 }
 @layer components {
+  .btn[data-variant="destructive"], .badge[data-variant="destructive"], .alert[data-variant="destructive"] {
+    color: var(--destructive-text);
+  }
   .btn[data-variant="success"], .badge[data-variant="success"] {
     background-color: var(--color-success);
     @supports (color: color-mix(in lab, red, red)) {

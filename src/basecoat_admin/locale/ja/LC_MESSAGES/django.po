@@ -108,6 +108,9 @@ msgstr "送信"
 msgid "Cancel"
 msgstr "キャンセル"
 
+msgid "Value"
+msgstr "値"
+
 msgid "Move"
 msgstr "移動"
 
