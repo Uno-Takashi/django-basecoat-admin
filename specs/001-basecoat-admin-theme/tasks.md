@@ -6,9 +6,9 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Package metadata and tool configuration in pyproject.toml, noxfile.py
-- [ ] T002 Dev Container in .devcontainer/
-- [ ] T003 Asset build (Tailwind, Basecoat, Lucide, Chart.js) in frontend/
+- [x] T001 Package metadata and tool configuration in pyproject.toml, noxfile.py
+- [x] T002 Dev Container in .devcontainer/
+- [x] T003 Asset build (Tailwind, Basecoat, Lucide, Chart.js) in frontend/
 
 ## Phase 2: Foundational
 

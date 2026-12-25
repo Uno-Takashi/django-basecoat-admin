@@ -1,0 +1,18 @@
+{
+  "name": "django-basecoat-admin-frontend",
+  "private": true,
+  "type": "module",
+  "description": "Builds the assets that ship inside the Python package.",
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "node build.mjs --check"
+  },
+  "devDependencies": {
+    "@tailwindcss/node": "4.3.5",
+    "@tailwindcss/oxide": "4.3.5",
+    "basecoat-css": "1.5.2",
+    "chart.js": "4.6.4",
+    "lucide-static": "1.96.0",
+    "tailwindcss": "4.3.5"
+  }
+}
