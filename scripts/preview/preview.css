@@ -1,0 +1,29 @@
+/* The bar of the static preview. The colours are those of the theme. */
+.preview-bar {
+  position: fixed;
+  inset: auto;
+  inset-block-end: 1rem;
+  inset-inline-end: 1rem;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  align-items: center;
+  max-width: calc(100vw - 2rem);
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--popover);
+  color: var(--popover-foreground);
+  font-size: 0.875rem;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 15%);
+}
+.preview-bar label {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+.preview-bar [role="status"]:not(:empty) {
+  flex-basis: 100%;
+  font-weight: 500;
+}

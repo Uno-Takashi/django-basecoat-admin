@@ -13,4 +13,5 @@ The first version.
 - Options for lists, forms and inlines; actions with permissions and dialogs; 23 filters; widgets
 - Components and charts for own pages
 - Japanese translation
+- A preview of the example project as static pages
 - Works with a Content Security Policy that allows only nonces
