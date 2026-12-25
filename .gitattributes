@@ -1,7 +1,7 @@
 * text=auto eol=lf
 
 # Built by frontend/build.mjs.
-src/basecoat_admin/static/basecoat_admin/css/*.css linguist-generated -diff
+src/basecoat_admin/static/basecoat_admin/css/*.css linguist-generated
 src/basecoat_admin/static/basecoat_admin/js/*.min.js linguist-generated -diff
 src/basecoat_admin/data/lucide.json linguist-generated -diff
 src/basecoat_admin/domain/_palettes.py linguist-generated

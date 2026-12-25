@@ -8,7 +8,8 @@
     "check": "node build.mjs --check"
   },
   "devDependencies": {
-    "@tailwindcss/cli": "4.3.5",
+    "@tailwindcss/node": "4.3.5",
+    "@tailwindcss/oxide": "4.3.5",
     "basecoat-css": "1.5.2",
     "chart.js": "4.6.4",
     "lucide-static": "1.96.0",
