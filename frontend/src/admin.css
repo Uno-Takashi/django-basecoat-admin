@@ -2,6 +2,8 @@
 
 @import "./frame.css";
 @import "./lists.css";
+@import "./forms.css";
+@import "./widgets.css";
 @import "./bridge.css";
 
 @source "../../src/basecoat_admin/templates";

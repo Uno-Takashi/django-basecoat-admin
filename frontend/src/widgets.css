@@ -1,0 +1,312 @@
+/* Widgets of Django: what its scripts build is only reachable through CSS. */
+
+@layer components {
+  .choices {
+    @apply flex flex-col gap-2.5;
+
+    /* `inline` is Django's class, and also one of Tailwind's. */
+    &.inline {
+      @apply flex! flex-row flex-wrap gap-x-5;
+    }
+    label {
+      @apply flex w-fit items-center gap-2 text-sm font-normal;
+    }
+    > fieldset {
+      @apply flex flex-col gap-2.5;
+      > legend {
+        @apply text-muted-foreground mb-2 text-xs font-medium;
+      }
+    }
+  }
+
+  /* Links beside a related object. They get their address when something is chosen. */
+  .related-widget-wrapper {
+    @apply flex min-w-0 items-center gap-1;
+
+    > :first-child {
+      @apply min-w-0 flex-1;
+    }
+    &:has(> .selector, > select[multiple], > .choices) {
+      @apply items-start;
+    }
+    > select ~ .select2 {
+      @apply min-w-0 flex-1;
+    }
+  }
+  .related-widget-wrapper-link:not([href]) {
+    @apply pointer-events-none opacity-40;
+  }
+
+  .raw-id {
+    @apply flex flex-wrap items-center gap-2;
+    > .input {
+      @apply w-40;
+    }
+    > strong {
+      @apply text-sm font-medium;
+      a {
+        @apply underline underline-offset-4;
+      }
+    }
+  }
+
+  .file-upload {
+    @apply flex flex-col gap-2 text-sm;
+    a {
+      @apply underline underline-offset-4;
+    }
+    > .input {
+      @apply w-full;
+    }
+  }
+  .clearable-file-input {
+    @apply flex items-center gap-2;
+  }
+  .url {
+    @apply flex flex-col gap-2 text-sm wrap-anywhere;
+    a {
+      @apply underline underline-offset-4;
+    }
+  }
+
+  /* Date and time: the scripts add links after the field. */
+  .datetime {
+    @apply flex flex-wrap gap-4;
+    > div {
+      @apply flex flex-wrap items-center gap-2;
+      > label {
+        @apply text-muted-foreground w-full text-xs font-normal;
+      }
+    }
+  }
+  .control:has(> .vDateField, > .vTimeField),
+  :is(.date, .time) {
+    @apply flex flex-wrap items-center gap-2;
+  }
+  .vDateField.input,
+  .vTimeField.input {
+    @apply w-36!;
+  }
+  .datetimeshortcuts {
+    @apply text-muted-foreground flex items-center gap-1 text-xs;
+
+    a,
+    button {
+      @apply hover:bg-muted hover:text-foreground focus-visible:ring-ring/50 inline-flex h-7 cursor-pointer items-center rounded-md px-1.5 outline-none focus-visible:ring-3;
+    }
+    .clock-icon,
+    .date-icon {
+      @apply size-4 overflow-hidden -indent-96;
+    }
+    .date-icon {
+      background: url("../img/calendar.svg") center / contain no-repeat;
+    }
+    .clock-icon {
+      background: url("../img/clock.svg") center / contain no-repeat;
+    }
+  }
+  .timezonewarning {
+    @apply w-full text-xs;
+  }
+
+  /* `div` before Django 6.1, `dialog` since. The script sets the position. */
+  .calendarbox,
+  .clockbox {
+    @apply bg-popover text-popover-foreground m-0 w-64 rounded-lg border p-3 text-sm shadow-md;
+
+    &:is(dialog) {
+      @apply absolute right-auto bottom-auto;
+    }
+    &::backdrop {
+      @apply bg-transparent;
+    }
+    h2 {
+      @apply px-2 pb-2 text-sm font-medium;
+    }
+    a {
+      @apply hover:bg-accent hover:text-accent-foreground focus-visible:ring-ring/50 rounded-md outline-none focus-visible:ring-3;
+    }
+  }
+  .timelist a {
+    @apply block px-2 py-1.5;
+  }
+  .calendarbox > div:first-child {
+    @apply flex justify-between;
+  }
+  .calendarnav-previous,
+  .calendarnav-next {
+    @apply relative z-10 size-7 overflow-hidden -indent-96;
+  }
+  .calendarnav-previous {
+    background: url("../img/left.svg") center / 1rem no-repeat;
+  }
+  .calendarnav-next {
+    background: url("../img/right.svg") center / 1rem no-repeat;
+  }
+  .calendar {
+    @apply -mt-7;
+    table {
+      @apply w-full table-fixed text-center;
+    }
+    caption {
+      @apply pb-2 text-center leading-7 font-medium;
+    }
+    th {
+      @apply text-muted-foreground h-7 text-xs font-normal;
+    }
+    td > a {
+      @apply flex h-8 items-center justify-center tabular-nums;
+    }
+    td.today > a {
+      @apply bg-accent text-accent-foreground;
+    }
+    td.selected > a {
+      @apply bg-primary text-primary-foreground;
+    }
+  }
+  .calendar-shortcuts {
+    @apply text-muted-foreground mt-2 flex items-center justify-center text-xs;
+    a {
+      @apply px-1 py-1;
+    }
+  }
+  .calendar-cancel {
+    @apply mt-2 border-t pt-2 text-center text-xs;
+    a {
+      @apply inline-block px-3 py-1;
+    }
+  }
+
+  /* Two lists for many-to-many fields */
+  .selector {
+    @apply grid w-full gap-3 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)];
+
+    &.stacked {
+      @apply md:grid-cols-1;
+    }
+    select {
+      @apply h-52 w-full flex-1 overflow-y-auto bg-transparent p-1 text-sm outline-none;
+      > option {
+        @apply rounded-sm px-2 py-1;
+      }
+    }
+  }
+  .selector-available,
+  .selector-chosen {
+    @apply border-input focus-within:border-ring focus-within:ring-ring/50 dark:bg-input/30 flex min-w-0 flex-col overflow-hidden rounded-md border shadow-xs focus-within:ring-3;
+  }
+  .selector-available-title,
+  .selector-chosen-title {
+    @apply px-3 pt-2;
+    label {
+      @apply text-sm font-medium;
+    }
+    .helptext {
+      @apply sr-only;
+    }
+  }
+  .selector-filter {
+    @apply flex items-center gap-2 border-b px-3 py-1;
+
+    label {
+      @apply flex shrink-0;
+    }
+    .search-label-icon {
+      @apply inline-block size-4;
+      background: url("../img/search.svg") center / contain no-repeat;
+    }
+    input {
+      @apply placeholder:text-muted-foreground h-8 w-full min-w-0 bg-transparent text-sm outline-none;
+    }
+  }
+  .selector-chooseall,
+  .selector-clearall {
+    @apply text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer border-t px-3 py-1.5 text-xs disabled:pointer-events-none disabled:opacity-50;
+  }
+  .list-footer-display {
+    @apply text-muted-foreground cursor-pointer border-t px-3 py-1.5 text-xs;
+
+    .selector-chosen:not(.selector-chosen--with-filtered) & {
+      @apply hidden;
+    }
+  }
+  .selector-chooser {
+    @apply flex items-center justify-center gap-2 md:flex-col;
+
+    .stacked & {
+      @apply md:flex-row;
+    }
+    button {
+      @apply bg-background hover:bg-muted dark:bg-input/30 focus-visible:ring-ring/50 block size-8 cursor-pointer overflow-hidden rounded-md border -indent-96 outline-none focus-visible:ring-3 disabled:pointer-events-none disabled:opacity-50 max-md:rotate-90 rtl:rotate-180;
+    }
+    .stacked & button {
+      @apply rotate-90;
+    }
+  }
+  .selector-add {
+    background-image: url("../img/right.svg");
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: 1rem;
+  }
+  .selector-remove {
+    background-image: url("../img/left.svg");
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: 1rem;
+  }
+}
+
+/* Select2 comes with its own stylesheets, which are not in a layer and so win over every layer. */
+.select2-container--admin-autocomplete.select2-container {
+  @apply min-w-0 max-w-full;
+
+  .select2-selection--single,
+  .select2-selection--multiple {
+    @apply border-input dark:bg-input/30 min-h-9 rounded-md border bg-transparent shadow-xs outline-none;
+  }
+  .select2-selection--single {
+    @apply h-9;
+    .select2-selection__rendered {
+      @apply text-foreground px-2.5 text-sm leading-[2.125rem];
+      padding-inline-end: 3rem;
+    }
+    .select2-selection__arrow {
+      @apply top-1 h-7;
+      b {
+        @apply border-t-muted-foreground;
+      }
+    }
+    .select2-selection__clear {
+      @apply text-muted-foreground;
+    }
+  }
+  .select2-selection--multiple .select2-selection__choice {
+    @apply bg-secondary text-secondary-foreground rounded-sm border-0 text-xs;
+  }
+  &.select2-container--focus .select2-selection,
+  &.select2-container--open .select2-selection {
+    @apply border-ring ring-ring/50 ring-3;
+  }
+  .select2-dropdown {
+    @apply bg-popover text-popover-foreground border-border rounded-md border text-sm shadow-md;
+  }
+  .select2-search--dropdown {
+    @apply bg-transparent p-1.5;
+    .select2-search__field {
+      @apply border-input bg-background text-foreground h-8 rounded-sm px-2 text-sm outline-none;
+    }
+  }
+  .select2-results > .select2-results__options {
+    @apply bg-transparent text-foreground p-1;
+  }
+  .select2-results__option {
+    @apply rounded-sm px-2 py-1.5;
+  }
+  .select2-results__option[aria-selected="true"] {
+    @apply bg-transparent text-foreground font-medium;
+  }
+  .select2-results__option--highlighted[aria-selected] {
+    @apply bg-accent text-accent-foreground;
+  }
+}

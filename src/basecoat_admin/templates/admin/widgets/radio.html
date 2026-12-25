@@ -1,0 +1,9 @@
+<div{% if widget.attrs.id %} id="{{ widget.attrs.id }}"{% endif %} class="choices{% if widget.attrs.class %} {{ widget.attrs.class }}{% endif %}">
+  {% for group, options, index in widget.optgroups %}
+  {% if group %}<fieldset><legend>{{ group }}</legend>{% endif %}
+  {% for option in options %}
+  <label{% if option.attrs.id %} for="{{ option.attrs.id }}"{% endif %}><input type="{{ option.type }}" name="{{ option.name }}" class="input"{% if option.value != None %} value="{{ option.value|stringformat:'s' }}"{% endif %}{% for name, value in option.attrs.items %}{% if name != "class" and value is not False %} {{ name }}{% if value is not True %}="{{ value|stringformat:'s' }}"{% endif %}{% endif %}{% endfor %}> {{ option.label }}</label>
+  {% endfor %}
+  {% if group %}</fieldset>{% endif %}
+  {% endfor %}
+</div>

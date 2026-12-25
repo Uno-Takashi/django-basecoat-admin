@@ -1,0 +1,239 @@
+/* Forms: fieldsets, inlines and the row with the save buttons. */
+
+@layer components {
+  .form-body {
+    @apply flex min-w-0 flex-col gap-6;
+
+    > input[type="hidden"] + *,
+    > .sr-only + * {
+      margin-block-start: 0;
+    }
+  }
+  .change-form .object-tools {
+    @apply ms-auto;
+  }
+
+  fieldset.module.card {
+    @apply min-w-0 gap-5;
+
+    > :is(h2, .description, .fieldset-body, .inline-body, .errorlist),
+    > details > :is(summary, .description, .fieldset-body, .inline-body, .errorlist) {
+      @apply px-6;
+    }
+    > details[open] > summary {
+      @apply mb-5;
+    }
+    > details > .description {
+      @apply mb-5;
+    }
+  }
+  .fieldset-heading,
+  .inline-heading {
+    @apply text-base font-semibold;
+  }
+  fieldset.module > details > summary {
+    @apply focus-visible:ring-ring/50 flex cursor-pointer list-none items-center rounded-md outline-none focus-visible:ring-3;
+    &::-webkit-details-marker {
+      @apply hidden;
+    }
+    > svg {
+      @apply text-muted-foreground ms-auto size-4 -rotate-90 transition-transform motion-reduce:transition-none rtl:rotate-90;
+    }
+  }
+  fieldset.module > details[open] > summary > svg {
+    @apply rotate-0;
+  }
+  .description {
+    @apply text-muted-foreground text-sm;
+  }
+
+  .fieldset-body {
+    @apply flex flex-col gap-5;
+
+    > .form-row {
+      @apply max-w-3xl;
+      &:not(.form-multiline) {
+        @apply grid;
+      }
+    }
+    > .form-multiline {
+      @apply grid items-start gap-5 md:auto-cols-fr md:grid-flow-col;
+    }
+    .fieldBox.checkbox-row {
+      @apply md:pt-8;
+    }
+  }
+
+  .field {
+    @apply min-w-0 gap-2;
+
+    > .control {
+      @apply min-w-0;
+    }
+    > :is(label, legend, .field-label),
+    > section > label {
+      @apply text-foreground gap-0.5 text-sm leading-snug font-medium;
+    }
+    > legend {
+      @apply mb-2;
+    }
+    > .help {
+      @apply text-xs;
+    }
+    &.errors .help {
+      @apply text-muted-foreground;
+    }
+    [role="alert"] .errorlist {
+      @apply m-0 list-none;
+    }
+  }
+  .required::after {
+    @apply text-destructive content-["*"];
+  }
+  .readonly {
+    @apply text-sm leading-relaxed wrap-anywhere whitespace-pre-line;
+
+    > p {
+      @apply whitespace-normal;
+    }
+    a {
+      @apply underline underline-offset-4;
+    }
+  }
+  .control > .input:not([type="checkbox"]),
+  .control > .select:not([multiple]),
+  .control > .textarea {
+    @apply w-full;
+  }
+  select.select[multiple] {
+    @apply h-auto min-h-32 bg-none p-1;
+    > option {
+      @apply rounded-sm px-2 py-1;
+    }
+  }
+  .control > .input[type="number"] {
+    @apply max-w-48;
+  }
+
+  /* The buttons stay in sight while the form scrolls. */
+  .submit-row {
+    @apply flex flex-wrap items-center gap-2;
+
+    > .deletelink {
+      @apply sm:ms-auto;
+    }
+  }
+  .form-footer {
+    @apply bg-background/90 z-20 -mx-4 -mb-4 border-t px-4 py-3 backdrop-blur-sm md:sticky md:bottom-0 md:-mx-6 md:-mb-6 md:px-6;
+
+    &:not(:has(.submit-row > *)) {
+      @apply hidden;
+    }
+    .popup & {
+      @apply bg-background;
+    }
+  }
+  .form-body > .actions {
+    @apply bg-card rounded-xl border shadow-xs;
+  }
+
+  /* Inlines */
+  .inline-body {
+    @apply flex flex-col gap-4;
+
+    > .inline-related:not(.empty-form) {
+      @apply flex flex-col gap-4 rounded-lg border p-4;
+    }
+    > .inline-related > h3 {
+      @apply flex flex-wrap items-center gap-x-2 gap-y-1 text-sm;
+      > b {
+        @apply font-medium;
+      }
+      > .inline_label {
+        @apply text-muted-foreground;
+      }
+      > a,
+      > span > a:not(.inline-deletelink) {
+        @apply underline underline-offset-4;
+      }
+      > .delete,
+      > span:has(> .inline-deletelink) {
+        @apply ms-auto flex items-center gap-2;
+      }
+    }
+  }
+  .add-row {
+    a {
+      @apply hover:bg-muted focus-visible:ring-ring/50 inline-flex h-8 items-center gap-1.5 rounded-md border bg-transparent px-2.5 text-sm font-medium outline-none focus-visible:ring-3;
+      &::before {
+        @apply size-4 content-[""];
+        background: url("../img/add.svg") center / contain no-repeat;
+      }
+    }
+  }
+  .inline-deletelink {
+    @apply text-destructive hover:bg-destructive/10 focus-visible:ring-ring/50 inline-flex h-7 items-center rounded-md px-2 text-xs font-medium outline-none focus-visible:ring-3;
+  }
+
+  .tabular {
+    fieldset.module.card {
+      @apply pb-0;
+      .wrapper {
+        @apply px-0;
+      }
+    }
+    .table {
+      @apply border-t;
+      th {
+        @apply text-muted-foreground px-3;
+      }
+      td {
+        @apply px-3 py-2.5 align-top whitespace-normal;
+      }
+      :is(th, td):first-child {
+        @apply ps-6;
+      }
+      :is(th, td):last-child {
+        @apply pe-6;
+      }
+      /* Without saved objects the first column is empty. */
+      &:not(:has(tr.has_original)) .original {
+        @apply w-px p-0;
+      }
+      .column-delete,
+      td.delete {
+        @apply w-px text-center;
+      }
+      .original > p {
+        @apply flex min-w-28 flex-col pt-1.5 text-sm;
+        > a {
+          @apply text-muted-foreground hover:text-foreground text-xs underline underline-offset-4;
+        }
+      }
+      .control {
+        @apply min-w-32;
+        &:has(> [type="checkbox"]) {
+          @apply min-w-0 pt-1.5;
+        }
+      }
+      .readonly {
+        @apply pt-1.5;
+      }
+      td.delete {
+        @apply pt-4;
+      }
+      .row-form-errors > td {
+        @apply border-b-0 pb-0;
+      }
+      .add-row > td {
+        @apply ps-6;
+      }
+    }
+    .help-tooltip {
+      @apply ms-1 inline-block align-middle;
+      > svg {
+        @apply size-3.5;
+      }
+    }
+  }
+}

@@ -1,0 +1,3 @@
+{% load basecoat_admin %}
+{% if related_url %}<div class="raw-id">{% endif %}{% include 'django/forms/widgets/input.html' %}{% if related_url %}<a href="{{ related_url }}" class="btn related-lookup" data-variant="outline" data-size="icon" id="lookup_id_{{ widget.name }}" title="{{ link_title }}">{% icon "search" %}<span class="sr-only">{{ link_title }}</span></a>{% endif %}{% if link_label %}
+<strong>{% if link_url %}<a href="{{ link_url }}">{{ link_label }}</a>{% else %}{{ link_label }}{% endif %}</strong>{% endif %}{% if related_url %}</div>{% endif %}

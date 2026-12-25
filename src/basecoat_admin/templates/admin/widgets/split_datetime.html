@@ -1,0 +1,4 @@
+<div class="datetime">
+  {% with part=widget.subwidgets.0 %}<div><label{% if part.attrs.id %} for="{{ part.attrs.id }}"{% endif %}>{{ date_label }}</label>{% with widget=part %}{% include widget.template_name %}{% endwith %}</div>{% endwith %}
+  {% with part=widget.subwidgets.1 %}<div><label{% if part.attrs.id %} for="{{ part.attrs.id }}"{% endif %}>{{ time_label }}</label>{% with widget=part %}{% include widget.template_name %}{% endwith %}</div>{% endwith %}
+</div>
