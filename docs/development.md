@@ -32,7 +32,8 @@ uv run python scripts/build_preview.py build/preview
 
 Open `build/preview/index.html` in a browser. It has the lists, forms and dialogs of the example project as static pages, in
 English and Japanese, and a menu to compare the styles. Five objects of each kind have pages (`--objects`). Saving, running
-actions, autocomplete and searching in a list need a server. CI keeps the same folder as the artifact `preview`.
+actions, autocomplete and searching in a list need a server. CI keeps the same folder as the artifact `preview`, and
+publishes it to <https://uno-takashi.github.io/django-basecoat-admin/> once all tests on `main` have passed.
 
 ## Tests
 
