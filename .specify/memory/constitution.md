@@ -21,10 +21,10 @@ A Django or Python version is supported only while the test matrix runs against 
 matrix. Version differences are handled in one module (`compat.py`) and by feature detection; version comparisons
 elsewhere are not allowed.
 
-### IV. Familiar to django-unfold Users
+### IV. Familiar and Documented
 
-Names, settings keys and behaviour follow django-unfold unless there is a stated reason. Every deliberate difference
-and every missing feature is listed in `docs/unfold-parity.md`. Nothing is reported as supported without a test.
+Options, settings and hooks have the names that users of Django and its admin themes expect. Every one of them is
+described in `docs/`, and limits are listed in `docs/limits.md`. Nothing is reported as supported without a test.
 
 ### V. Basecoat First
 
@@ -40,7 +40,7 @@ works. User content is always escaped. Search, actions and navigation never reve
 
 - Runtime dependency: Django only. Node.js is a development tool; compiled assets ship inside the wheel.
 - Third-party assets are vendored at pinned versions, with their licences in `THIRD_PARTY_NOTICES.md`.
-- django-unfold is a behavioural reference. Its code and templates are not copied.
+- Code and templates of other admin themes are not copied.
 
 ## Development Workflow
 

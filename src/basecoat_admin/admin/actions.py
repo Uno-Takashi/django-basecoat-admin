@@ -94,7 +94,7 @@ class ActionsMixin:
         }
         return list(arrange(declared, permitted))
 
-    # Hooks, with the names of django-unfold
+    # Hooks
 
     def get_actions_list(self, request: HttpRequest) -> list[ActionSpec | ActionMenu]:
         return self._arranged(request, self.actions_list)

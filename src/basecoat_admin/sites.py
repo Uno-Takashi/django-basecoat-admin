@@ -166,7 +166,7 @@ class BasecoatAdminSite(AdminSite):
 
     @staticmethod
     def _environment(value: Any) -> dict[str, Any] | None:
-        """`"Production"`, or `("Production", "danger")` as in django-unfold."""
+        """`"Production"`, or `("Production", "danger")`."""
         if not value:
             return None
         if isinstance(value, str):

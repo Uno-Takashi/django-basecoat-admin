@@ -73,7 +73,7 @@ class OrderedFormSetMixin:
 
 
 class InlineMixin:
-    """The options of django-unfold for inlines."""
+    """The options that all inlines share."""
 
     collapsible = False
     """Objects of a stacked inline are folded up. (The class `collapse` folds the inline as a whole.)"""

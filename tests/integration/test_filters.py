@@ -1,4 +1,4 @@
-"""The filters with form fields. They have the names and the parameters of django-unfold."""
+"""The filters with form fields."""
 
 import datetime
 import re

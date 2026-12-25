@@ -2,7 +2,7 @@
 
 from collections.abc import Mapping
 
-# django-unfold's names -> the tone used by the badge styles.
+# Names in options and settings -> the tone used by the badge styles.
 TONES = {
     "success": "success",
     "info": "info",
@@ -17,7 +17,7 @@ TONES = {
 }
 DEFAULT_TONE = "secondary"
 
-# For buttons, where django-unfold's default is a plain button with a border.
+# For buttons, where the default is a plain button with a border.
 BUTTONS = {**TONES, "default": "outline", "ghost": "ghost", "link": "link"}
 
 

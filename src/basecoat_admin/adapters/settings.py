@@ -49,7 +49,7 @@ DEFAULTS: dict[str, Any] = {
     "LOGIN": {"image": None, "redirect_after": None, "form": None},
 }
 
-# Accepted without effect, so that a django-unfold dictionary can be moved over as it is.
+# Keys that other themes know. They are accepted without an effect, so that a project can keep its dictionary.
 IGNORED = {"FORMS", "SHOW_UI_WARNINGS"}
 
 

@@ -47,7 +47,7 @@ def test_components_inside_of_others():
         "{% endcomponent %}"
     )
     assert html.count("<h2>") == 1
-    assert "Outer</section>" in html  # Children also see what their component gets, as in django-unfold.
+    assert "Outer</section>" in html  # Children also see what their component gets.
 
 
 def test_the_name_may_be_a_variable():
@@ -189,7 +189,7 @@ def test_chart():
     assert chart_attribute(html, "data-options") == {}
     assert '<tr><th scope="row">Jan. 2, 2026</th><td>1.5 kg</td><td>1 – 9 kg</td></tr>' in html
     assert '<tr><th scope="row">&lt;b&gt;</th><td>–</td><td>–</td></tr>' in html
-    # As text, the way projects pass it to django-unfold
+    # As text
     text = json.dumps({"labels": ["A"], "datasets": [{"label": "x", "data": [3]}]})
     html = component("chart/bar", "with data=data options=options", data=text, options='{"indexAxis": "y"}')
     assert chart_attribute(html, "data-options") == {"indexAxis": "y"}

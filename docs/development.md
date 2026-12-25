@@ -91,8 +91,7 @@ uv run python scripts/screenshot.py artifacts books=/admin/library/book/ --dark
 gh pr-artifact publish PR artifacts/Screenshots.md --attach artifacts/books-dark.png
 ```
 
-A new option needs a test, a line in these documents and, if django-unfold does it differently, one in
-[unfold-parity.md](unfold-parity.md).
+A new option needs a test and a line in these documents.
 
 ## A release
 

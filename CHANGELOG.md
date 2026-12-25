@@ -9,7 +9,7 @@ The first version.
 
 - Theme for all pages of the Django admin, on Basecoat 1.5.2, in eight styles, light and dark
 - Django 5.2, 6.0 and 6.1, Python 3.12 to 3.15
-- Settings, sidebar, tabs and command search with the names of django-unfold
+- Settings for branding, colours, sidebar and tabs; command search
 - Options for lists, forms and inlines; actions with permissions and dialogs; 23 filters; widgets
 - Components and charts for own pages
 - Japanese translation

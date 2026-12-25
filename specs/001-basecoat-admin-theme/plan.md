@@ -5,8 +5,8 @@
 ## Summary
 
 A reusable Django app that overrides the admin templates with Basecoat markup, replaces the default admin site with one
-that reads a settings dictionary, and offers `ModelAdmin`, inline, action, display, filter and widget classes that follow
-django-unfold. Rules live in a Django-free core; the edge is ordinary Django code. See [research.md](./research.md).
+that reads a settings dictionary, and offers `ModelAdmin`, inline, action, display, filter and widget classes.
+Rules live in a Django-free core; the edge is ordinary Django code. See [research.md](./research.md).
 
 ## Technical Context
 
@@ -36,7 +36,7 @@ Tailwind CSS 4.3, uv, nox, ruff
 | I. The Django admin stays | Same blocks, ids and class hooks; plain admin classes are part of the test project |
 | II. Dependencies inward | `tests/unit/test_architecture.py` reads the imports of each layer |
 | III. Compatibility proven | `noxfile.py` runs the suite per version; `compat.py` holds the differences |
-| IV. Familiar to unfold users | Same keys and names; `docs/unfold-parity.md` |
+| IV. Familiar and documented | `tests/unit/test_docs.py` compares the documents with the code; `docs/limits.md` |
 | V. Basecoat first | Components use Basecoat markup; bridge CSS only for Django's generated markup |
 | VI. Secure by default | Browser tests run with a strict policy and fail on violations |
 

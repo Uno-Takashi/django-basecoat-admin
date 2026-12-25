@@ -1,7 +1,7 @@
 """The expressions of `conditional_fields`, such as `status == 'sent' && !express`.
 
-django-unfold lets the browser evaluate them as JavaScript, which a strict Content Security Policy forbids.
-Here they are read in Python: the system checks find mistakes, and the script only walks over the result.
+They look like JavaScript but are never evaluated, because a strict Content Security Policy forbids that.
+Python reads them: the system checks find mistakes, and the script only walks over the result.
 """
 
 import re

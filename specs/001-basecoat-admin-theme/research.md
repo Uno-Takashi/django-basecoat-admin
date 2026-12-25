@@ -1,6 +1,6 @@
 # Research: Basecoat theme for the Django admin
 
-Facts were read from the released packages on 2026-12-25: Django 5.2.9 and 6.1.4, django-unfold 0.113.0,
+Facts were read from the released packages on 2026-12-25: Django 5.2.9 and 6.1.4,
 basecoat-css 1.5.2.
 
 ## R1. Clean Architecture for an admin theme
@@ -13,8 +13,8 @@ rules: which navigation item is current, what a user may see, how a colour scale
 gets, how actions are grouped. Those have no reason to know Django, and are quick to test in isolation.
 
 **Alternatives considered**: full ports and adapters around the ORM, forms and templates (rejected: a large surface that
-only mirrors Django); no layers, as django-unfold does (rejected: `sites.py` there mixes settings, permissions, URL
-matching and search in one class of 650 lines, and each rule needs a request to be tested).
+only mirrors Django); no layers (rejected: settings, permissions, URL matching and search would end up in the admin
+site, and each rule would need a request to be tested).
 
 ## R2. Which versions
 
@@ -38,7 +38,7 @@ matching and search in one class of 650 lines, and each rule needs a request to 
 **Decision**: add Basecoat classes to the widgets of a form while its template renders, not through
 `formfield_overrides`.
 
-**Rationale**: django-unfold replaces widgets in its own `ModelAdmin`, so every other admin class looks broken until it
+**Rationale**: with widgets replaced in an own `ModelAdmin`, every other admin class would look broken until it
 is rewritten. Fields are deep-copied per form, so adding a class at render time is safe, and works for any admin class.
 Composite widgets (related wrapper, split date-time) are walked, because passing a class from outside would remove
 `vDateField`, which the calendar script needs.
@@ -64,12 +64,12 @@ Django 5.2, which has no built-in support).
 
 **Decision**: Basecoat's scripts plus one own file; no Alpine.js, no HTMX.
 
-**Rationale**: Alpine's standard build evaluates strings, which needs `unsafe-eval`. Conditional fields keep django-unfold's
-expression style through a small parser that never evaluates code.
+**Rationale**: Alpine's standard build evaluates strings, which needs `unsafe-eval`. Conditional fields have
+expressions in the same style, read by a small parser that never evaluates code.
 
 ## R8. Icons
 
 **Decision**: Lucide, inlined as SVG from a packaged data file, with aliases for common Material Symbols names.
 
 **Rationale**: Basecoat is designed around Lucide and styles direct `svg` children. An icon font needs a separate
-download and flashes text. The aliases keep django-unfold settings working.
+download and flashes text. The aliases let projects keep the icon names they already use.

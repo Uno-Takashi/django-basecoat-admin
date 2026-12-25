@@ -7,8 +7,7 @@
 **Status**: Draft
 
 **Input**: User description: "A theme for the Django admin, based on Basecoat's CSS. Build it as a library, in a Dev
-Container on WSL. Features follow django-unfold in principle, as the leading library. Design it with Clean
-Architecture. Django 6.1 must be supported; add backward compatibility beyond it and verify it. Run the tests in
+Container on WSL, with the features that users of admin themes expect. Design it with Clean Architecture. Django 6.1 must be supported; add backward compatibility beyond it and verify it. Run the tests in
 parallel with pytest-xdist. Use Spec Kit."
 
 ## User Scenarios & Testing *(mandatory)*
@@ -49,9 +48,9 @@ A team on an older supported Django release and a team on Django 6.1 use the sam
 ### User Story 3 - Branding and navigation from settings (Priority: P2)
 
 A developer sets title, logo, colours, environment label, sidebar groups with icons, badges and permissions, tabs above
-lists, account links, languages and the login image from one settings dictionary with django-unfold's keys.
+lists, account links, languages and the login image from one settings dictionary.
 
-**Why this priority**: the first thing teams adapt, and the main migration path from django-unfold.
+**Why this priority**: the first thing teams adapt.
 
 **Independent Test**: change each key and look for its effect on the page.
 
@@ -68,7 +67,7 @@ lists, account links, languages and the login image from one settings dictionary
 A developer adds buttons above a list, on each row, on the change form and next to Save, optionally grouped in menus,
 with icons, variants and permissions, and with a dialog that asks for input or confirmation first.
 
-**Why this priority**: the most used extension of django-unfold.
+**Why this priority**: the most used extension of an admin.
 
 **Independent Test**: declare one action per place and run each.
 
@@ -155,8 +154,8 @@ A developer replaces the index with cards, tables, progress bars, trackers and c
 - **FR-004**: Django 6.1's change form actions MUST be available.
 - **FR-005**: No page of the theme may need inline script or style permission in a Content Security Policy.
 - **FR-006**: One settings dictionary MUST configure branding, colours, navigation, tabs, account, languages, login,
-  search, extra styles and scripts, dashboard and global context, using django-unfold's key names.
-- **FR-007**: Values MAY be constants, callables or dotted paths, as in django-unfold.
+  search, extra styles and scripts, dashboard and global context.
+- **FR-007**: Values MAY be constants, callables or dotted paths.
 - **FR-008**: Actions MUST be available in list, row, detail and submit-line positions, with menus, icons, variants,
   permissions and dialogs; permission is checked when shown and when run.
 - **FR-009**: Column display MUST support labels, headers, images, menus and booleans, with all content escaped.
@@ -171,7 +170,7 @@ A developer replaces the index with cards, tables, progress bars, trackers and c
 - **FR-015**: Reusable dashboard components MUST be available to templates.
 - **FR-016**: The interface text MUST be translatable, with English and Japanese included.
 - **FR-017**: The package MUST be installable without Node.js.
-- **FR-018**: A feature list MUST state which django-unfold features are supported, different or missing.
+- **FR-018**: The documents MUST describe every option, and state what is not included.
 
 ### Key Entities
 
@@ -190,14 +189,13 @@ A developer replaces the index with cards, tables, progress bars, trackers and c
 - **SC-002**: 100% of the test suite passes on every supported combination of Django and Python.
 - **SC-003**: With a strict policy, browser tests of the main pages record zero policy violations.
 - **SC-004**: Rendering a list issues no more database queries than the default admin does for the same list.
-- **SC-005**: A settings dictionary for branding, navigation and tabs moves over from django-unfold by renaming it, apart
-  from icon names without an equivalent, which are listed.
+- **SC-005**: Every setting, option, filter and widget is described in the documents; a test compares them with the code.
 - **SC-006**: Text and controls meet a contrast ratio of 4.5:1 with the default theme in both modes.
 
 ## Assumptions
 
 - "Backward compatibility" means every Django release that still receives security fixes: 5.2 LTS, 6.0 and 6.1. Django
-  4.2 and 5.1 have reached end of life, and django-unfold itself requires 5.2.
+  4.2 and 5.1 have reached end of life.
 - "pytest-dist" refers to `pytest-xdist`.
 - The working name is `django-basecoat-admin` (free on PyPI on 2026-12-25). Publishing is out of scope.
 - Integrations with third-party packages (import-export, simple-history, guardian, constance, ...), nested inlines,

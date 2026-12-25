@@ -83,23 +83,3 @@ In own templates, use `{% nonce %}` for tags and `{% media_with_nonce form.media
 <script src="{% static 'shop/report.js' %}" {% nonce %}></script>
 {% media_with_nonce form.media %}
 ```
-
-## Moving from django-unfold
-
-1. In `INSTALLED_APPS`, replace `unfold` by `basecoat_admin` and remove the `unfold.contrib` apps. Filters, forms and
-   inlines need no app here.
-2. Rename the setting `UNFOLD` to `BASECOAT_ADMIN`. The keys are the same.
-3. Rename the imports:
-
-   | django-unfold | here |
-   |---|---|
-   | `unfold.admin` | `basecoat_admin.admin` |
-   | `unfold.decorators`, `unfold.enums`, `unfold.sections`, `unfold.paginator`, `unfold.components`, `unfold.dataclasses`, `unfold.views` | the same modules in `basecoat_admin` |
-   | `unfold.contrib.filters.admin` | `basecoat_admin.contrib.filters.admin` |
-   | `unfold.contrib.inlines.admin` | `basecoat_admin.contrib.inlines.admin` |
-   | `unfold.contrib.forms.widgets.ArrayWidget` | `basecoat_admin.contrib.forms.widgets.ArrayWidget` |
-   | `unfold.widgets.UnfoldBooleanSwitchWidget` and others | `basecoat_admin.widgets.BooleanSwitchWidget` and others, without `Unfold`; see [Widgets](forms.md#widgets) |
-
-4. In templates, load `basecoat_admin` instead of `unfold`, and use `basecoat_admin/components/`.
-5. Read the [differences](unfold-parity.md). Names of Material Symbols icons are translated for common icons;
-   `manage.py check` lists those in the settings that are not known.
