@@ -24,6 +24,16 @@ classes, the shop uses the options of this package.
 VS Code forwards the port of the container. Without VS Code, run the two commands outside the container; they need only
 uv.
 
+## A preview without a server
+
+```bash
+uv run python scripts/build_preview.py build/preview
+```
+
+Open `build/preview/index.html` in a browser. It has the lists, forms and dialogs of the example project as static pages, in
+English and Japanese, and a menu to compare the styles. Five objects of each kind have pages (`--objects`). Saving, running
+actions, autocomplete and searching in a list need a server. CI keeps the same folder as the artifact `preview`.
+
 ## Tests
 
 | Command | |

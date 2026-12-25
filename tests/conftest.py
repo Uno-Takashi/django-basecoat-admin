@@ -1,4 +1,7 @@
+import subprocess
+import sys
 from importlib.util import find_spec
+from pathlib import Path
 
 import pytest
 
@@ -26,3 +29,12 @@ def configure(settings):
         settings.BASECOAT_ADMIN = {**getattr(settings, "BASECOAT_ADMIN", {}), **values}
 
     return change
+
+
+@pytest.fixture(scope="session")
+def preview(tmp_path_factory) -> Path:
+    """The example project as static pages."""
+    folder = tmp_path_factory.mktemp("preview")
+    script = Path(__file__).parents[1] / "scripts/build_preview.py"
+    subprocess.run([sys.executable, script, folder, "--objects", "1"], check=True)
+    return folder

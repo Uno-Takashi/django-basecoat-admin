@@ -13,6 +13,8 @@ forms, actions and dashboards.
 
 > **Status:** 0.1.0, not released on PyPI yet.
 
+To look at it without a project or a server, build the [static preview](docs/development.md#a-preview-without-a-server).
+
 ## Installation
 
 ```bash
