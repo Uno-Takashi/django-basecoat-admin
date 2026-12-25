@@ -15,6 +15,7 @@ from django.utils.safestring import SafeString, mark_safe
 
 from .. import compat
 from ..adapters.icons import render_icon
+from ..adapters.listing import list_extras
 from ..adapters.settings import SETTINGS_NAME, get_config
 from ..adapters.styling import kind_of, style_widget
 from ..adapters.theme import request_theme
@@ -171,7 +172,7 @@ def prepare_list(context: template.Context, cl: Any) -> str:
 
     Django's `result_list` renders its template with a context of its own, which holds little more than `cl`.
     """
-    cl.basecoat_row_actions = context.get("actions_row") or ()
+    cl.basecoat = list_extras(cl, context.get("request"), context.get("actions_row") or ())
     if cl.formset:
         for form in cl.formset.forms:
             for field in form:
@@ -183,7 +184,7 @@ def prepare_list(context: template.Context, cl: Any) -> str:
 def row_actions(cl: Any, index: int) -> dict[str, Any]:
     """The actions of the row with this index: some as buttons, the others in a menu."""
     obj = cl.result_list[index]
-    actions = cl.model_admin.row_action_links(cl.basecoat_row_actions, obj)
+    actions = cl.model_admin.row_action_links(cl.basecoat.row_actions, obj)
     return {
         "buttons": [action for action in actions if not action.in_menu],
         "items": [action for action in actions if action.in_menu],
@@ -195,6 +196,36 @@ def row_actions(cl: Any, index: int) -> dict[str, Any]:
 @register.simple_tag
 def page_url(cl: Any, number: int) -> str:
     return cl.get_query_string({PAGE_VAR: number})
+
+
+@register.inclusion_tag("basecoat_admin/helpers/row_tools.html")
+def row_tools(cl: Any, index: int) -> dict[str, Any]:
+    """The handle to move a row and the button that opens its sections."""
+    return {"cl": cl, "row": index, "object": cl.result_list[index]}
+
+
+@register.inclusion_tag("basecoat_admin/helpers/row_sections.html")
+def row_sections(cl: Any, index: int) -> dict[str, Any]:
+    extras, obj = cl.basecoat, cl.result_list[index]
+    return {
+        "row": index,
+        "css_class": getattr(cl.model_admin, "list_sections_classes", ""),
+        "sections": [mark_safe(section(extras.request, obj).render()) for section in extras.sections],  # noqa: S308
+    }
+
+
+@register.filter
+def in_hidden_column(html: Any, cl: Any) -> bool:
+    return cl.basecoat.hides(html)
+
+
+@register.simple_tag
+def list_cell(cl: Any, html: Any) -> SafeString:
+    """A cell of Django's `result_list`, which is finished HTML."""
+    html = styled_checkbox(html)
+    if cl.basecoat.hides(html):
+        return mark_safe(html.replace(" ", " hidden ", 1))  # noqa: S308
+    return html
 
 
 _CHECKBOXES = (

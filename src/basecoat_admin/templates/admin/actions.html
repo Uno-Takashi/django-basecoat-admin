@@ -11,8 +11,8 @@
     {% if actions_selection_counter %}
     <span class="action-counter" data-actions-icnt="{{ cl.result_list|length }}" aria-live="polite" aria-atomic="true">{{ selection_note }}</span>
     {% if cl.result_count != cl.result_list|length %}
-    <span class="all hidden">{{ selection_note_all }}</span>
-    <span class="question hidden"><a role="button" href="#">{% blocktranslate with cl.result_count as total_count %}Select all {{ total_count }} {{ module_name }}{% endblocktranslate %}</a></span>
+    <span class="all hidden">{% if cl.paginator.is_infinite %}{% translate "All selected" %}{% else %}{{ selection_note_all }}{% endif %}</span>
+    <span class="question hidden"><a role="button" href="#">{% if cl.paginator.is_infinite %}{% blocktranslate %}Select all {{ module_name }}{% endblocktranslate %}{% else %}{% blocktranslate with cl.result_count as total_count %}Select all {{ total_count }} {{ module_name }}{% endblocktranslate %}{% endif %}</a></span>
     <span class="clear hidden"><a role="button" href="#">{% translate "Clear selection" %}</a></span>
     {% endif %}
     {% endif %}

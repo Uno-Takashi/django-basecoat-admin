@@ -43,7 +43,7 @@
 
 ## Phase 7: User Story 5 - Finding records (P2)
 
-- [ ] T020 [US5] Display decorator, sections, paginator, ordering
+- [x] T020 [US5] Display decorator, sections, paginator, ordering
 - [ ] T021 [US5] Filters in contrib/filters/
 - [ ] T022 [US5] Tests in tests/integration/test_changelist.py and test_filters.py
 

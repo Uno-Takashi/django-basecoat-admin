@@ -7,6 +7,8 @@ from django.db.models import Model
 from django.http import HttpRequest, HttpResponse
 from django.urls import URLPattern, URLResolver, path
 
+from ..paginator import InfinitePaginator
+from ..sections import BaseSection
 from .actions import ActionsMixin
 from .checks import BasecoatModelAdminChecks
 
@@ -17,6 +19,33 @@ class ModelAdmin(ActionsMixin, admin.ModelAdmin):
     checks_class = BasecoatModelAdminChecks
 
     custom_urls: Iterable[tuple[str, str, Any]] = ()
+
+    # Lists
+    list_filter_sheet = True
+    list_fullwidth = False
+    list_before_template: str | None = None
+    list_after_template: str | None = None
+    list_sections: Iterable[type[BaseSection]] = ()
+    list_sections_classes = ""
+    ordering_field: str | None = None
+    hide_ordering_field = False
+    show_add_link = True
+
+    def __init__(self, model: type[Model], admin_site: admin.AdminSite) -> None:
+        super().__init__(model, admin_site)
+        if self.ordering_field:
+            for option in ("list_display", "list_editable"):
+                names = getattr(self, option)
+                if self.ordering_field not in names:
+                    setattr(self, option, [*names, self.ordering_field])
+        if issubclass(self.paginator, InfinitePaginator):
+            self.show_full_result_count = False
+
+    def get_list_display(self, request: HttpRequest) -> Any:
+        names = super().get_list_display(request)
+        if self.ordering_field and self.ordering_field not in names:
+            return [*names, self.ordering_field]
+        return names
 
     def get_custom_urls(self) -> Iterable[tuple[str, str, Any]]:
         """`(route, name, view)` for every custom view."""

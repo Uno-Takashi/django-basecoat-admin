@@ -1,0 +1,57 @@
+"""What the rows of a list need besides Django's `ChangeList`."""
+
+import re
+from collections.abc import Iterable, Sequence
+from dataclasses import dataclass
+from typing import Any
+
+from django.contrib.admin.views.main import ChangeList
+from django.http import HttpRequest
+
+from ..domain.actions import ActionSpec
+
+
+@dataclass(frozen=True, slots=True)
+class ListExtras:
+    """Attached to the `ChangeList`, because the template of the rows gets little more than that."""
+
+    request: HttpRequest | None = None
+    row_actions: Sequence[ActionSpec] = ()
+    sections: Sequence[type] = ()
+    ordering_field: str | None = None
+    direction: str = ""
+    """`asc` or `desc` when the list is sorted by the ordering field and may be edited, otherwise empty."""
+    hidden_column: re.Pattern[str] | None = None
+
+    @property
+    def draggable(self) -> bool:
+        return bool(self.direction)
+
+    @property
+    def has_tools(self) -> bool:
+        return bool(self.direction or self.sections)
+
+    def hides(self, html: Any) -> bool:
+        """Whether this header or cell, as Django wrote it, belongs to the hidden ordering field."""
+        return bool(self.hidden_column and self.hidden_column.match(str(html)))
+
+
+def list_extras(cl: ChangeList, request: HttpRequest | None, row_actions: Iterable[ActionSpec]) -> ListExtras:
+    model_admin = cl.model_admin
+    field = getattr(model_admin, "ordering_field", None)
+    direction = ""
+    if field and cl.formset and request is not None:
+        first, *_rest = [*cl.get_ordering(request, cl.queryset), ""]
+        if isinstance(first, str) and first.lstrip("-") == field:
+            direction = "desc" if first.startswith("-") else "asc"
+    hidden = None
+    if field and getattr(model_admin, "hide_ordering_field", False):
+        hidden = re.compile(rf'(?:<t[dh])? class="[^"]*\b(?:column|field)-{re.escape(field)}(?=[ "])')
+    return ListExtras(
+        request=request,
+        row_actions=tuple(row_actions),
+        sections=() if cl.is_popup else tuple(getattr(model_admin, "list_sections", ()) or ()),
+        ordering_field=field,
+        direction=direction,
+        hidden_column=hidden,
+    )

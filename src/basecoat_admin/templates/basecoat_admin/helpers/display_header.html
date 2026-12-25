@@ -1,0 +1,7 @@
+{% spaceless %}
+<span class="display-header">
+  {% if image %}<span class="avatar{% if image.squared %} squared{% endif %}{% if image.borderless %} borderless{% endif %}"><img src="{{ image.path }}" alt="" loading="lazy"></span>
+  {% elif initials %}<span class="avatar" aria-hidden="true"><span>{{ initials }}</span></span>{% endif %}
+  <span><strong>{{ title }}</strong>{% if subtitle %}<small>{{ subtitle }}</small>{% endif %}</span>
+</span>
+{% endspaceless %}

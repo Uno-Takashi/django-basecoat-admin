@@ -12,6 +12,8 @@
 @source "../../src/basecoat_admin/**/*.py";
 @source "../../src/basecoat_admin/static/basecoat_admin/js/admin.js";
 @source "../../src/basecoat_admin/static/basecoat_admin/js/theme-init.js";
+/* For `list_sections_classes`, which projects set in Python. */
+@source inline("lg:grid-cols-{2,3,4}");
 
 /* Colours that Basecoat does not have. Text on the soft background keeps a contrast of at least 4.5:1. */
 :root {

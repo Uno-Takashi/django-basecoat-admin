@@ -1,0 +1,2 @@
+<h3 class="table-title">Delivery</h3>
+<p>{% if instance.tracking_code %}On its way with {{ instance.tracking_code }}.{% else %}Not sent yet.{% endif %}{% if instance.express %} <span class="badge">Express</span>{% endif %}</p>

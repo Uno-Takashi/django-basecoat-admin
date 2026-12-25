@@ -81,7 +81,7 @@ def test_download_from_a_menu(goto, order):
 
 def test_menu_of_the_last_row_is_not_cut_off(goto, order):
     page = goto("shop/order/")
-    last = page.locator("#result_list tbody tr").last
+    last = page.locator("#result_list > tbody > tr:not(.row-sections)").last
     last.scroll_into_view_if_needed()
     last.get_by_role("button", name="Actions").click()
     for item in last.get_by_role("menuitem").all():

@@ -2,7 +2,7 @@
 {% block object-tools-items %}
 {% for action in actions_list %}<li>{% include "basecoat_admin/helpers/action.html" with menu_id="actions-list" number=forloop.counter %}</li>
 {% endfor %}
-{% if has_add_permission and not actions_list_hide_default %}
+{% if has_add_permission and not actions_list_hide_default and cl.model_admin.show_add_link is not False %}
 <li>
   {% url cl.opts|admin_urlname:'add' as add_url %}
   <a href="{% add_preserved_filters add_url is_popup to_field %}" class="btn addlink">{% icon "plus" %}{% blocktranslate with cl.opts.verbose_name as name %}Add {{ name }}{% endblocktranslate %}</a>
