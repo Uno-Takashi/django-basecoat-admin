@@ -116,13 +116,11 @@ class ActionsMixin:
     # Addresses and running
 
     def get_action_urls(self) -> list[URLPattern]:
-        urls = []
-        for name in action_names(self.actions_list):
-            urls.append(self._action_path(name, on_object=False))
         on_object = dict.fromkeys([*action_names(self.actions_row), *action_names(self.actions_detail)])
-        for name in on_object:
-            urls.append(self._action_path(name, on_object=True))
-        return urls
+        return [
+            *(self._action_path(name, on_object=False) for name in action_names(self.actions_list)),
+            *(self._action_path(name, on_object=True) for name in on_object),
+        ]
 
     def _action_path(self, name: str, *, on_object: bool) -> URLPattern:
         method = self._action_method(name)

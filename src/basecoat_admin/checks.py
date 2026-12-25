@@ -7,7 +7,7 @@ from django.core import checks
 from .adapters.icons import exists
 from .adapters.settings import DEFAULTS, IGNORED, SETTINGS_NAME
 from .adapters.values import load
-from .domain.theme import STYLES
+from .domain.theme import DEFAULT_STYLE, STYLES
 
 
 def check_installation(app_configs: Any, **kwargs: Any) -> list[checks.CheckMessage]:
@@ -54,7 +54,7 @@ def check_settings(app_configs: Any, **kwargs: Any) -> list[checks.CheckMessage]
         checks.Warning(f"{SETTINGS_NAME} has an unknown key {key!r}.", id="basecoat_admin.W001")
         for key in sorted(set(config) - set(DEFAULTS) - IGNORED)
     ]
-    if (style := config.get("STYLE", STYLES[0])) not in STYLES:
+    if (style := config.get("STYLE") or DEFAULT_STYLE) not in STYLES:
         messages.append(
             checks.Error(
                 f"{SETTINGS_NAME}['STYLE'] is {style!r}; it must be one of {', '.join(STYLES)}.",

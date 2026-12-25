@@ -9,8 +9,8 @@ basecoat-css 1.5.2.
 
 **Rationale**: an admin theme is mostly templates and CSS, and `ModelAdmin` *is* the framework: hiding it behind
 interfaces would add code without a second implementation ever existing. But the parts that go wrong in themes are pure
-rules: which navigation item is current, what a user may see, how a colour scale becomes tokens, which class a widget
-gets, how actions are grouped. Those have no reason to know Django, and are quick to test in isolation.
+rules: which navigation item is current, what a user may see, how a colour scale becomes tokens, how actions are
+grouped. Those have no reason to know Django, and are quick to test in isolation.
 
 **Alternatives considered**: full ports and adapters around the ORM, forms and templates (rejected: a large surface that
 only mirrors Django); no layers (rejected: settings, permissions, URL matching and search would end up in the admin
@@ -26,7 +26,7 @@ site, and each rule would need a request to be tested).
 
 | Change | Consequence |
 |---|---|
-| `{% csp_nonce_attr %}` is built in, `Media.render(attrs=...)` exists | Our own `{% nonce %}` and `{% media_with_nonce %}` tags; they use Django's when present |
+| `{% csp_nonce_attr %}` is built in, `Media.render(attrs=...)` exists | Our own `{% nonce %}` and `{% media_with_nonce %}` tags, the same on every version |
 | `InclusionAdminNode` takes a new first argument | We do not subclass it |
 | Actions on the change form (`{% change_form_admin_actions %}`) | Rendered when the view supplies `action_form` |
 | `admin_filters` (`to_object_display_value`, `truncated_unordered_list`) | Equivalents in our tag library |

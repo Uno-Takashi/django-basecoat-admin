@@ -55,6 +55,12 @@ def _given(values: Any) -> list[Any]:
     ]
 
 
+def _chosen(values: Any, multiple: bool = False) -> Any:
+    """The chosen value or `None`; a list if there can be several."""
+    given = _given(values)
+    return given if multiple else (given[-1] if given else None)
+
+
 class FormFilter:
     """Base of all filters here. The list puts filters with `has_form` into its form."""
 
@@ -99,9 +105,7 @@ class ChoiceFilter(FormFilter):
         raise NotImplementedError
 
     def value(self) -> Any:
-        """The chosen value or `None`; a list if there can be several."""
-        given = _given(self.used_parameters.get(self.parameter))
-        return given if self.multiple else (given[-1] if given else None)
+        return _chosen(self.used_parameters.get(self.parameter), self.multiple)
 
     def get_fields(self, changelist: Any = None) -> dict[str, forms.Field]:
         options = [option for option in self.options() if option[0] not in EMPTY_VALUES]
@@ -220,8 +224,7 @@ class AutocompleteSelectFilter(FormFieldFilter, admin.RelatedFieldListFilter):
         return []
 
     def value(self) -> Any:
-        given = _given(self.used_parameters.get(self.lookup_kwarg))
-        return given if self.multiple else (given[-1] if given else None)
+        return _chosen(self.used_parameters.get(self.lookup_kwarg), self.multiple)
 
     @cached_property
     def widget(self) -> Any:
@@ -254,14 +257,18 @@ class AutocompleteSelectMultipleFilter(AutocompleteSelectFilter):
 # Text
 
 
-class TextFilter(FormFilter, admin.SimpleListFilter):
-    """An own filter with `queryset()`, as a text field."""
+class InputFilter(FormFilter, admin.SimpleListFilter):
+    """Base of own filters without a list of choices."""
 
     def has_output(self) -> bool:
         return True
 
     def lookups(self, request: HttpRequest, model_admin: Any) -> tuple[()]:
         return ()
+
+
+class TextFilter(InputFilter):
+    """An own filter with `queryset()`, as a text field."""
 
     def value(self) -> str | None:
         return super().value() or None
@@ -282,7 +289,7 @@ class FieldTextFilter(FormFieldFilter, admin.FieldListFilter):
         return [self.lookup_kwarg]
 
     def value(self) -> str | None:
-        return (_given(self.used_parameters.get(self.lookup_kwarg)) or [None])[-1]
+        return _chosen(self.used_parameters.get(self.lookup_kwarg))
 
     def get_fields(self, changelist: Any = None) -> dict[str, forms.Field]:
         widget = forms.TextInput({"aria-label": self.title})
@@ -306,7 +313,7 @@ class TypedFilter(FormFieldFilter, admin.FieldListFilter):
         return self.parameter_name or self.field_path
 
     def expected_parameters(self) -> list[str]:
-        return [f"{self.parameter}_from", f"{self.parameter}_to"]
+        return _range_names(self.parameter)
 
     def lookups_from(self, values: Mapping[str, Any]) -> dict[str, Any]:
         return _range_lookups(self.parameter, self.parameter, values)
@@ -320,9 +327,21 @@ def _valid_values(form: forms.Form) -> dict[str, Any]:
     return {name: value for name, value in form.cleaned_data.items() if value not in EMPTY_VALUES}
 
 
+def _range_names(parameter: str) -> list[str]:
+    return [f"{parameter}_from", f"{parameter}_to"]
+
+
+def _range_fields(parameter: str, field: type[forms.Field], **options: Any) -> dict[str, forms.Field]:
+    labels = (_("From"), _("To"))
+    return {
+        name: field(label=label, required=False, **options)
+        for name, label in zip(_range_names(parameter), labels, strict=True)
+    }
+
+
 def _range_lookups(lookup: str, parameter: str, values: Mapping[str, Any]) -> dict[str, Any]:
-    ends = {"gte": f"{parameter}_from", "lte": f"{parameter}_to"}
-    return {f"{lookup}__{end}": values[name] for end, name in ends.items() if name in values}
+    ends = zip(("gte", "lte"), _range_names(parameter), strict=True)
+    return {f"{lookup}__{end}": values[name] for end, name in ends if name in values}
 
 
 def _number_field(field: models.Field | None) -> type[forms.Field]:
@@ -352,14 +371,10 @@ class RangeNumericFilter(TypedFilter):
     model_fields = _NUMBERS
 
     def get_fields(self, changelist: Any = None) -> dict[str, forms.Field]:
-        field_class = _number_field(self.field)
-        return {
-            f"{self.parameter}_from": field_class(label=_("From"), required=False),
-            f"{self.parameter}_to": field_class(label=_("To"), required=False),
-        }
+        return _range_fields(self.parameter, _number_field(self.field))
 
 
-class RangeNumericListFilter(FormFilter, admin.SimpleListFilter):
+class RangeNumericListFilter(InputFilter):
     """A range over an annotation. `parameter_name` is the name of the annotation."""
 
     def __init__(self, request: HttpRequest, params: Any, model: Any, model_admin: Any) -> None:
@@ -368,20 +383,11 @@ class RangeNumericListFilter(FormFilter, admin.SimpleListFilter):
             if name in params:
                 self.used_parameters[name] = params.pop(name)
 
-    def has_output(self) -> bool:
-        return True
-
-    def lookups(self, request: HttpRequest, model_admin: Any) -> tuple[()]:
-        return ()
-
     def expected_parameters(self) -> list[str]:
-        return [f"{self.parameter_name}_from", f"{self.parameter_name}_to"]
+        return _range_names(self.parameter_name)
 
     def get_fields(self, changelist: Any = None) -> dict[str, forms.Field]:
-        return {
-            f"{self.parameter_name}_from": forms.DecimalField(label=_("From"), required=False),
-            f"{self.parameter_name}_to": forms.DecimalField(label=_("To"), required=False),
-        }
+        return _range_fields(self.parameter_name, forms.DecimalField)
 
     def queryset(self, request: HttpRequest, queryset: models.QuerySet) -> models.QuerySet:
         values = _valid_values(self.get_form())
@@ -443,10 +449,7 @@ class RangeDateFilter(TypedFilter):
         )
 
     def get_fields(self, changelist: Any = None) -> dict[str, forms.Field]:
-        return {
-            f"{self.parameter}_from": forms.DateField(label=_("From"), required=False, widget=DateInput),
-            f"{self.parameter}_to": forms.DateField(label=_("To"), required=False, widget=DateInput),
-        }
+        return _range_fields(self.parameter, forms.DateField, widget=DateInput)
 
 
 class RangeDateTimeFilter(TypedFilter):

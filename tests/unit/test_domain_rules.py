@@ -7,7 +7,6 @@ from basecoat_admin.domain.actions import ActionMenu, ActionSpec, ActionVariant,
 from basecoat_admin.domain.icons import ALIASES, lucide_name
 from basecoat_admin.domain.labels import label_tone, tone
 from basecoat_admin.domain.search import match_models
-from basecoat_admin.domain.widgets import merge_classes
 
 DECLARED = [
     "publish",
@@ -72,8 +71,3 @@ def test_matching_models():
         {"name": "Users", "models": [{"name": "Shoppers", "admin_url": None}]},
     ]
     assert [result.link for result in match_models(apps, "SHOP")] == ["/s/", "/o/"]
-
-
-def test_classes_are_merged_in_order():
-    assert merge_classes("vTextField input", "input wide") == "vTextField input wide"
-    assert merge_classes(None, "input") == "input"

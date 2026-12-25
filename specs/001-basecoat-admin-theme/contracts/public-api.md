@@ -14,9 +14,7 @@ Keys: `SITE_TITLE`, `SITE_HEADER`, `SITE_SUBHEADER`, `SITE_VERSION`, `SITE_DROPD
 `SITE_VIEWS`, `SITE_ICON`, `SITE_SYMBOL`, `SITE_LOGO`, `SITE_FAVICONS`, `THEME`, `THEME_ACCENT`, `THEME_BASE`, `COLORS`,
 `BORDER_RADIUS`, `SHOW_HISTORY`, `SHOW_VIEW_ON_SITE`, `SHOW_LANGUAGES`, `SHOW_BACK_BUTTON`, `LANGUAGES`,
 `LANGUAGE_FLAGS`, `ENVIRONMENT`, `ENVIRONMENT_TITLE_PREFIX`, `GLOBAL_CALLBACK`, `DASHBOARD_CALLBACK`, `STYLES`,
-`SCRIPTS`, `ACCOUNT`, `COMMAND`, `SIDEBAR`, `TABS`, `LOGIN`.
-
-Own keys: `STYLE` (Basecoat style pack: `vega`, `nova`, `maia`, `lyra`, `mira`, `luma`, `sera`, `rhea`) and `TOKENS`
+`SCRIPTS`, `ACCOUNT`, `COMMAND`, `SIDEBAR`, `TABS`, `LOGIN`, `STYLE` (Basecoat style pack: `vega`, `nova`, `maia`, `lyra`, `mira`, `luma`, `sera`, `rhea`) and `TOKENS`
 (`{"light": {...}, "dark": {...}}`, Basecoat tokens by name).
 
 An unknown key is reported by `manage.py check`.
@@ -47,11 +45,13 @@ An unknown key is reported by `manage.py check`.
 `change_form_outer_before_template`, `change_form_outer_after_template`, `compressed_fields`, `conditional_fields`,
 `readonly_preprocess_fields`, `warn_unsaved_form`, `show_add_link`.
 
-Inline options: `tab`, `collapsible`, `ordering_field`, `hide_ordering_field`, `per_page`, `show_count`, `show_title`.
+Inline options: `tab`, `collapsible`, `ordering_field`, `hide_ordering_field`, `per_page`, `show_count`, `show_title`,
+`readonly_preprocess_fields`.
 
 ## Templates
 
-`{% load basecoat_admin %}`: `icon`, `component` ... `endcomponent`, `capture` ... `endcapture`, `nonce`, `media_with_nonce`.
+`{% load basecoat_admin %}`: `icon`, `component` ... `endcomponent`, `capture` ... `endcapture`, `nonce`, `media_with_nonce`,
+`tab_list`.
 
 Components in `basecoat_admin/components/`: `button`, `card`, `chart/bar`, `chart/line`, `container`, `flex`, `icon`,
 `link`, `navigation`, `progress`, `separator`, `table`, `text`, `title`, `tracker`.

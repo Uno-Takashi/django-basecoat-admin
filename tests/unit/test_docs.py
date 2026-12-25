@@ -97,7 +97,7 @@ def test_every_filter_and_widget_is_described():
     from basecoat_admin import widgets
     from basecoat_admin.contrib.filters import admin as filters
 
-    helpers = {"ChoiceFilter", "FormFieldFilter", "FormFilter", "TypedFilter"}
+    helpers = {"ChoiceFilter", "FormFieldFilter", "FormFilter", "InputFilter", "TypedFilter"}
     names = {
         name
         for name, value in vars(filters).items()

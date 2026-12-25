@@ -5,6 +5,8 @@ from typing import Any
 
 from django.conf import settings
 
+from ..domain.theme import DEFAULT_STYLE
+
 SETTINGS_NAME = "BASECOAT_ADMIN"
 
 DEFAULTS: dict[str, Any] = {
@@ -19,7 +21,7 @@ DEFAULTS: dict[str, Any] = {
     "SITE_SYMBOL": None,
     "SITE_LOGO": None,
     "SITE_FAVICONS": [],
-    "STYLE": "vega",
+    "STYLE": DEFAULT_STYLE,
     "THEME": None,
     "THEME_ACCENT": None,
     "THEME_BASE": None,

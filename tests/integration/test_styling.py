@@ -4,7 +4,7 @@ import pytest
 from django import forms
 from django.contrib.admin import widgets as admin_widgets
 
-from basecoat_admin.adapters.styling import kind_of, style_widget
+from basecoat_admin.adapters.styling import style_widget
 
 
 @pytest.mark.parametrize(
@@ -45,5 +45,7 @@ def test_parts_of_a_split_widget():
     assert [part.attrs["class"] for part in widget.widgets] == ["vDateField input", "vTimeField input"]
 
 
-def test_other_widgets_are_left_alone():
-    assert kind_of(forms.Widget()) == "other"
+def test_widgets_that_render_themselves_are_left_alone():
+    widget = forms.Widget()  # Without a template
+    style_widget(widget)
+    assert widget.attrs == {}
