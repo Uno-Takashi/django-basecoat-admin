@@ -41,7 +41,7 @@ An unknown key is reported by `manage.py check`.
 
 `ModelAdmin` options as in django-unfold: `actions_list`, `actions_row`, `actions_detail`, `actions_submit_line`,
 `actions_list_hide_default`, `actions_detail_hide_default`, `custom_urls`, `ordering_field`, `hide_ordering_field`,
-`list_filter_submit`, `list_filter_sheet`, `list_fullwidth`, `list_sections`, `list_sections_classes`,
+`list_filter_sheet`, `list_fullwidth`, `list_sections`, `list_sections_classes`,
 `list_before_template`, `list_after_template`, `change_form_before_template`, `change_form_after_template`,
 `change_form_outer_before_template`, `change_form_outer_after_template`, `compressed_fields`, `conditional_fields`,
 `readonly_preprocess_fields`, `warn_unsaved_form`, `show_add_link`.

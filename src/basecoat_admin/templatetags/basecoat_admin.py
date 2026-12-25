@@ -15,7 +15,7 @@ from django.utils.safestring import SafeString, mark_safe
 
 from .. import compat
 from ..adapters.icons import render_icon
-from ..adapters.listing import list_extras
+from ..adapters.listing import list_extras, query_pairs
 from ..adapters.settings import SETTINGS_NAME, get_config
 from ..adapters.styling import kind_of, style_widget
 from ..adapters.theme import request_theme
@@ -178,6 +178,15 @@ def prepare_list(context: template.Context, cl: Any) -> str:
             for field in form:
                 styled(field)
     return ""
+
+
+register.filter(query_pairs)
+
+
+@register.simple_tag
+def list_media(cl: Any, media: Media) -> Media:
+    """The scripts and styles of a list, with those of its filters."""
+    return sum((spec.media for spec in cl.filter_specs if hasattr(spec, "media")), media)
 
 
 @register.inclusion_tag("basecoat_admin/helpers/row_actions.html")

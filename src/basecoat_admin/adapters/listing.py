@@ -22,6 +22,9 @@ class ListExtras:
     direction: str = ""
     """`asc` or `desc` when the list is sorted by the ordering field and may be edited, otherwise empty."""
     hidden_column: re.Pattern[str] | None = None
+    has_filter_form: bool = False
+    other_parameters: Sequence[tuple[str, str]] = ()
+    """What the form of the filters keeps from the address."""
 
     @property
     def draggable(self) -> bool:
@@ -36,6 +39,14 @@ class ListExtras:
         return bool(self.hidden_column and self.hidden_column.match(str(html)))
 
 
+def query_pairs(cl: ChangeList, without: Iterable[str] = ()) -> list[tuple[str, str]]:
+    """The parameters of the address, with every value of each. Django's `cl.params` has only the last one."""
+    without = set(without)
+    return [
+        (name, value) for name, values in cl.filter_params.items() if name not in without for value in values
+    ]
+
+
 def list_extras(cl: ChangeList, request: HttpRequest | None, row_actions: Iterable[ActionSpec]) -> ListExtras:
     model_admin = cl.model_admin
     field = getattr(model_admin, "ordering_field", None)
@@ -47,6 +58,7 @@ def list_extras(cl: ChangeList, request: HttpRequest | None, row_actions: Iterab
     hidden = None
     if field and getattr(model_admin, "hide_ordering_field", False):
         hidden = re.compile(rf'(?:<t[dh])? class="[^"]*\b(?:column|field)-{re.escape(field)}(?=[ "])')
+    form_filters = [spec for spec in cl.filter_specs if getattr(spec, "has_form", False)]
     return ListExtras(
         request=request,
         row_actions=tuple(row_actions),
@@ -54,4 +66,8 @@ def list_extras(cl: ChangeList, request: HttpRequest | None, row_actions: Iterab
         ordering_field=field,
         direction=direction,
         hidden_column=hidden,
+        has_filter_form=bool(form_filters),
+        other_parameters=query_pairs(
+            cl, (name for spec in form_filters for name in spec.expected_parameters())
+        ),
     )

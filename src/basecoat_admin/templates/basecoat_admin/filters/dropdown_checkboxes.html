@@ -1,0 +1,5 @@
+{% load i18n basecoat_admin %}{% translate "All" as all %}
+<details class="dropdown-checkboxes">
+  <summary class="btn" data-variant="outline"><span data-empty="{{ all }}">{% if chosen %}{{ chosen|join:", " }}{% else %}{{ all }}{% endif %}</span>{% icon "chevron-down" %}</summary>
+  {% include "admin/widgets/radio.html" %}
+</details>

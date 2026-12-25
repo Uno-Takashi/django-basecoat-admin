@@ -6,12 +6,12 @@
 {% block extrastyle %}
 {{ block.super }}
 {% if cl.formset or action_form %}<script src="{% url 'admin:jsi18n' %}" {% nonce %}></script>{% endif %}
-{% media_with_nonce media.css %}
+{% list_media cl media as list_media %}{% media_with_nonce list_media.css %}
 {% endblock %}
 
 {% block extrahead %}
 {{ block.super }}
-{% media_with_nonce media.js %}
+{% list_media cl media as list_media %}{% media_with_nonce list_media.js %}
 <script src="{% static 'admin/js/filters.js' %}" defer {% nonce %}></script>
 {% endblock %}
 
@@ -82,6 +82,7 @@
     {% if cl.model_admin.list_filter_sheet %}
     <dialog class="sheet" id="changelist-filter-sheet" aria-labelledby="changelist-filter-header"><div>
       {% include "admin/filter_panel.html" %}
+      <div id="changelist-filter-results" class="absolute inset-x-0 top-0"></div>
       <button type="button" class="btn" data-variant="ghost" data-size="icon-sm" data-close-dialog aria-label="{% translate 'Close' %}">{% icon "x" %}</button>
     </div></dialog>
     {% else %}
