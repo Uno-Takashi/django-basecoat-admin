@@ -5,6 +5,8 @@ import re
 
 import pytest
 from django.contrib import admin as django_admin
+from django.db.models import ImageField
+from django.db.models.fields.files import ImageFieldFile
 from django.utils.timezone import make_aware
 from example.shop.models import Category, Customer, Order, OrderLine, Payment, Product
 
@@ -116,6 +118,13 @@ def test_ordering_field(admin, categories):
     assert [category.name for category in Category.objects.all()] == ["Office", "Home"]
 
 
+def test_ordering_field_with_columns_for_the_request(admin, categories, option):
+    option(Category, get_list_display=lambda request: ["name"])
+    page = text(admin.get(CATEGORIES))
+    assert page.count('class="drag-handle"') == 2
+    assert page.count('<td hidden class="field-position"><input type="number"') == 2
+
+
 def test_rows_move_only_when_sorted_by_the_field(admin, categories, option):
     assert "drag-handle" not in text(admin.get(f"{CATEGORIES}?o=1"))
     assert 'data-direction="desc"' in text(admin.get(f"{CATEGORIES}?o=-2"))
@@ -203,13 +212,21 @@ def test_cells(admin, order):
         ({"header": True}, ["Ann"], '<span class="display-header"><span><strong>Ann</strong></span></span>'),
         ({"dropdown": True}, {"title": "None", "items": []}, "None"),
         ({"wrapper_class": "wide"}, "x", '<div class="wide">x</div>'),
-        ({"label": True}, "", ""),
+        ({"label": True}, "", None),
+        ({"label": True}, 0, '<span class="badge" data-variant="secondary">0</span>'),
         ({"label": True}, None, None),
     ],
 )
 def test_display(options, value, expected):
     result = display(**options)(lambda: value)()
     assert (result if result is None else str(result).strip()) == expected
+
+
+def test_an_image_field_without_a_file():
+    """As it comes from the database: `null=True` gives `None` for the name, `blank=True` an empty text."""
+    for name in (None, ""):
+        file = ImageFieldFile(None, ImageField(), name)
+        assert display(image=True)(lambda file=file: file)() is None
 
 
 def test_display_header_with_a_picture():

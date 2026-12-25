@@ -1,5 +1,6 @@
 """From theme settings to Basecoat tokens and the stylesheet that sets them."""
 
+import colorsys
 import hashlib
 import math
 import re
@@ -21,6 +22,7 @@ _CHANNELS = re.compile(r"\d{1,3}[\s,]+\d{1,3}[\s,]+\d{1,3}\Z")
 _REFERENCE = re.compile(r"var\(--[a-z0-9-]+\)\Z", re.IGNORECASE)
 _NAME = re.compile(r"[a-z]+\Z", re.IGNORECASE)
 _OKLCH = re.compile(r"oklch\(\s*([\d.]+)(%?)\s+([\d.]+)(%?)\s+([\d.]+)(?:deg)?\s*\)\Z")
+_HSL = re.compile(r"hsl\(\s*(\d*\.?\d+)(?:deg)?[\s,]+(\d*\.?\d+)%[\s,]+(\d*\.?\d+)%\s*\)\Z")
 _LENGTH = re.compile(r"(?:0|\d*\.?\d+(?:px|rem|em))\Z")
 
 # Which step of a scale becomes which token. The steps follow shadcn/ui's own themes.
@@ -115,13 +117,17 @@ def _luminance(color: str) -> float | None:
         blue = -0.0041960863 * long - 0.7034186147 * medium + 1.7076147010 * short
         channels = [min(max(c, 0.0), 1.0) for c in (red, green, blue)]
         return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2]
-    if match := re.match(r"#([0-9a-f]{6})\Z", color, re.IGNORECASE):
-        values = [int(match[1][i : i + 2], 16) for i in (0, 2, 4)]
-    elif match := re.match(r"rgb\((\d+)[ ,]+(\d+)[ ,]+(\d+)\)\Z", color):
-        values = [int(v) for v in match.groups()]
+    if match := re.match(r"#([0-9a-f]{3}|[0-9a-f]{6})\Z", color, re.IGNORECASE):
+        size = len(match[1]) // 3
+        values = [int(match[1][i * size : (i + 1) * size] * (3 - size), 16) / 255 for i in range(3)]
+    elif match := re.match(r"rgb\(\s*(\d+)[ ,]+(\d+)[ ,]+(\d+)\s*\)\Z", color):
+        values = [int(v) / 255 for v in match.groups()]
+    elif match := _HSL.match(color):
+        hue, saturation, lightness = (float(v) for v in match.groups())
+        values = list(colorsys.hls_to_rgb(hue / 360, min(lightness, 100) / 100, min(saturation, 100) / 100))
     else:
         return None
-    linear = [v / 255 / 12.92 if v / 255 <= 0.04045 else ((v / 255 + 0.055) / 1.055) ** 2.4 for v in values]
+    linear = [v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in values]
     return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
 
 

@@ -118,9 +118,9 @@ def display(
             @wraps(func)
             def result(*args: Any, **kwargs: Any) -> Any:
                 value = func(*args, **kwargs)
-                # Empty stays empty, so that Django shows the empty value.
-                if value is None or value == "":
-                    return value
+                # Empty stays empty, also an image field without a file: Django shows the empty value.
+                if value is None or value == "" or (image and not value):
+                    return None
                 html = render(value, option)
                 return format_html('<div class="{}">{}</div>', wrapper_class, html) if wrapper_class else html
 

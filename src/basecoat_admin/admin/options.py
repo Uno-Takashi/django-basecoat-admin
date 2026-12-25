@@ -4,6 +4,7 @@ from typing import Any
 
 from django.contrib import admin
 from django.contrib.admin.options import IS_POPUP_VAR
+from django.contrib.admin.views.main import ChangeList
 from django.db.models import Model
 from django.http import HttpRequest, HttpResponse
 from django.urls import URLPattern, URLResolver, path
@@ -60,11 +61,21 @@ class ModelAdmin(ActionsMixin, admin.ModelAdmin):
         allowed = super().lookup_allowed
         return allowed(lookup, value, request) or (field != lookup and allowed(field, value, request))
 
-    def get_list_display(self, request: HttpRequest) -> Any:
-        names = super().get_list_display(request)
-        if self.ordering_field and self.ordering_field not in names:
-            return [*names, self.ordering_field]
-        return names
+    def get_changelist(self, request: HttpRequest, **kwargs: Any) -> type[ChangeList]:
+        """The ordering field is always a column, also when `get_list_display` returns other ones."""
+        changelist, field = super().get_changelist(request, **kwargs), self.ordering_field
+        if not field:
+            return changelist
+
+        class OrderedChangeList(changelist):
+            def __init__(
+                self, request: HttpRequest, model: type[Model], list_display: Any, *args: Any, **kwargs: Any
+            ) -> None:
+                if field not in list_display:
+                    list_display = [*list_display, field]
+                super().__init__(request, model, list_display, *args, **kwargs)
+
+        return OrderedChangeList
 
     def get_custom_urls(self) -> Iterable[tuple[str, str, Any]]:
         """`(route, name, view)` for every custom view."""

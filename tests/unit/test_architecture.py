@@ -10,6 +10,7 @@ import basecoat_admin
 ROOT = Path(basecoat_admin.__file__).parent
 STANDARD_LIBRARY = {
     "collections",
+    "colorsys",
     "dataclasses",
     "enum",
     "hashlib",

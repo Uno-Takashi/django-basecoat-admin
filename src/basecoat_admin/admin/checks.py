@@ -7,7 +7,7 @@ from django.contrib.admin.checks import ModelAdminChecks
 from django.core import checks
 
 from ..domain.actions import action_names
-from ..domain.conditions import parse_condition
+from ..domain.conditions import condition_fields, parse_condition
 from ..domain.errors import ConditionError
 
 _ACTION_OPTIONS = ("actions_list", "actions_row", "actions_detail", "actions_submit_line")
@@ -24,15 +24,26 @@ class BasecoatModelAdminChecks(ModelAdminChecks):
         ]
 
     def _check_conditional_fields(self, admin_obj: Any) -> Iterator[checks.CheckMessage]:
+        meta = admin_obj.opts
+        known = {field.name for field in (*meta.fields, *meta.many_to_many, *meta.private_fields)}
+        known |= {*getattr(admin_obj.form, "base_fields", ()), *admin_obj.readonly_fields}
         for name, expression in admin_obj.conditional_fields.items():
             try:
-                parse_condition(expression)
+                used = {name, *condition_fields(parse_condition(expression))}
             except ConditionError as error:
                 yield checks.Error(
                     f"'conditional_fields[{name!r}]': {error}",
                     hint="Compare fields with values, and combine that with &&, || and !.",
                     obj=type(admin_obj),
                     id="basecoat_admin.E013",
+                )
+                continue
+            # A warning, because `get_form` may add fields that nobody knows here.
+            for unknown in sorted(used - known):
+                yield checks.Warning(
+                    f"'conditional_fields[{name!r}]' refers to {unknown!r}, which is no field of the form.",
+                    obj=type(admin_obj),
+                    id="basecoat_admin.W003",
                 )
 
     def _check_action_options(self, admin_obj: Any) -> Iterator[checks.CheckMessage]:

@@ -6,6 +6,7 @@ import json
 import re
 
 import pytest
+from django import forms
 from django.contrib import admin as django_admin
 from django.utils.safestring import mark_safe
 from django.utils.timezone import make_aware
@@ -102,6 +103,31 @@ def test_check_of_conditions():
     [error] = Broken(Order, django_admin.site).check()
     assert error.id == "basecoat_admin.E013"
     assert "Cannot read the condition 'status = 1': unexpected '='." in error.msg
+
+
+def test_check_of_the_names_in_conditions():
+    class Misspelt(ModelAdmin):
+        conditional_fields = {"note": "statsu == 'new' && !express", "nmae": "express", "placed": "express"}
+
+    messages = Misspelt(Order, django_admin.site).check()
+    assert [message.id for message in messages] == ["basecoat_admin.W003"] * 2
+    assert "refers to 'statsu'" in messages[0].msg
+    assert "refers to 'nmae'" in messages[1].msg
+
+
+def test_conditions_may_name_fields_of_an_own_form():
+    class OrderForm(forms.ModelForm):
+        gift = forms.BooleanField(required=False)
+
+    class Own(ModelAdmin):
+        form = OrderForm
+        readonly_fields = ["summary"]
+        conditional_fields = {"note": "gift", "summary": "gift"}
+
+        def summary(self, order):
+            return "x"
+
+    assert Own(Order, django_admin.site).check() == []
 
 
 # Other options
