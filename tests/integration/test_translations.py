@@ -6,8 +6,8 @@ from gettext import GNUTranslations
 from pathlib import Path
 
 import pytest
-from django.utils.translation import gettext, override
 from django.utils.translation.template import templatize
+from django.utils.translation.trans_real import translation
 
 import basecoat_admin
 
@@ -36,18 +36,21 @@ def texts() -> dict[str, str]:
     return {text: name for text, name in found.items() if text not in SAME}
 
 
+def translated(text: str, language: str) -> str | None:
+    """`None` without a translation. One that looks like the English text is a translation too."""
+    catalog = translation(language)._catalog
+    return next((catalog[key] for key in (text, (text, 0)) if key in catalog), None)
+
+
 @pytest.mark.parametrize("language", LANGUAGES)
 def test_every_text_is_translated(language):
-    with override(language):
-        missing = {text: name for text, name in texts().items() if gettext(text) == text}
-    assert missing == {}
+    assert {text: name for text, name in texts().items() if not translated(text, language)} == {}
 
 
 @pytest.mark.parametrize("language", LANGUAGES)
 def test_placeholders_are_kept(language):
     names = re.compile(r"%\((\w+)\)")
-    with override(language):
-        wrong = [t for t in texts() if set(names.findall(gettext(t))) != set(names.findall(t))]
+    wrong = [t for t in texts() if {*names.findall(translated(t, language) or t)} != {*names.findall(t)}]
     assert wrong == []
 
 
@@ -62,10 +65,9 @@ def test_the_compiled_file_is_up_to_date(language):
     with (folder / "django.mo").open("rb") as file:
         compiled = GNUTranslations(file)
     assert len(source) > 30
-    for text, plural, translation in source[1:]:
-        text, translation = ast.literal_eval(f"({text})"), ast.literal_eval(f"({translation})")
-        found = compiled.ngettext(text, "", 1) if plural else compiled.gettext(text)
-        assert found == translation
+    for text, plural, expected in source[1:]:
+        key = ast.literal_eval(f"({text})")
+        assert compiled._catalog[(key, 0) if plural else key] == ast.literal_eval(f"({expected})")
 
 
 def test_the_texts_are_found():

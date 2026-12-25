@@ -2,19 +2,21 @@
 
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
-from enum import StrEnum
-from typing import Any
+from enum import Enum
+from typing import Any, TypeAlias
 
 from .labels import button_variant
 
 
-class ActionVariant(StrEnum):
+class ActionVariant(str, Enum):
     DEFAULT = "default"
     PRIMARY = "primary"
     SUCCESS = "success"
     INFO = "info"
     WARNING = "warning"
     DANGER = "danger"
+
+    __str__ = str.__str__
 
     @property
     def button(self) -> str:
@@ -47,7 +49,7 @@ class ActionMenu:
     is_menu = True
 
 
-type Declared = str | Mapping[str, Any]
+Declared: TypeAlias = str | Mapping[str, Any]
 
 
 def action_names(declared: Iterable[Declared] | None) -> list[str]:

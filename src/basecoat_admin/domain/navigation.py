@@ -2,7 +2,7 @@
 
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
-from typing import Any, Self
+from typing import Any
 from urllib.parse import parse_qs, urlsplit
 
 
@@ -14,7 +14,7 @@ class Location:
     query: Mapping[str, Sequence[str]] = field(default_factory=dict)
 
     @classmethod
-    def parse(cls, url: str) -> Self:
+    def parse(cls, url: str) -> "Location":
         parts = urlsplit(url)
         return cls(parts.path, parse_qs(parts.query, keep_blank_values=True))
 
