@@ -1,7 +1,7 @@
 # django-basecoat-admin
 
-A theme for the Django admin, built on the CSS of [Basecoat](https://basecoatui.com/). Its features follow
-[django-unfold](https://unfoldadmin.com/), with the same names for settings and options where that is possible.
+A theme for the Django admin, built on the CSS of [Basecoat](https://basecoatui.com/), with options for lists, filters,
+forms, actions and dashboards.
 
 ![A list with labels, row actions and a menu](docs/images/list.png)
 
@@ -80,17 +80,17 @@ BASECOAT_ADMIN = {
 
 ## Documentation
 
-- [Installation](docs/installation.md): own admin sites, security policy, moving from django-unfold
+- [Installation](docs/installation.md): own admin sites, security policy
 - [Settings](docs/settings.md): everything in `BASECOAT_ADMIN`
 - [Lists and filters](docs/lists.md)
 - [Actions](docs/actions.md)
 - [Forms, inlines and widgets](docs/forms.md)
 - [Components and own pages](docs/components.md)
-- [Differences from django-unfold](docs/unfold-parity.md), and what is missing
+- [Limits](docs/limits.md): what is not included
 - [Development](docs/development.md): the Dev Container, tests, architecture
 - [Changelog](CHANGELOG.md)
 
 ## Licence
 
 MIT. Parts of Basecoat, Tailwind CSS, Lucide and Chart.js are included; see
-[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). This project is not connected with Basecoat or django-unfold.
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). This project is not connected with Basecoat.

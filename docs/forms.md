@@ -58,6 +58,10 @@ value means that no longer applies.
 
 `get_count_variant(request, obj)` returns the colour of the badge.
 
+- Rows that are dragged exchange their numbers, so the objects on other pages keep theirs. New rows go to the end; they can be
+  moved once they are saved.
+- With `per_page`, "Save as new" copies only the objects of the open page.
+
 ### Without a foreign key
 
 ```python

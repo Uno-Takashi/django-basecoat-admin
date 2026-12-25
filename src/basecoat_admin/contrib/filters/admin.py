@@ -1,4 +1,4 @@
-"""Filters with form fields, for `list_filter`. Names and parameters are those of django-unfold.
+"""Filters with form fields, for `list_filter`.
 
 They share one form with a button, so several can be set at once, and they mix with Django's own filters.
 """

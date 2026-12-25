@@ -17,7 +17,7 @@ _RANGE_END = re.compile(r"_(?:from|to)(?:_[01])?$")
 
 
 class ModelAdmin(ActionsMixin, admin.ModelAdmin):
-    """`admin.ModelAdmin` with the options of django-unfold. None of them is needed for the look."""
+    """`admin.ModelAdmin` with more options. None of them is needed for the look."""
 
     checks_class = BasecoatModelAdminChecks
 

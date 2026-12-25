@@ -146,3 +146,5 @@ class OrderAdmin(ModelAdmin):
 - `SliderNumericFilter` reads its ends from the data. `STEP` in a subclass sets the steps.
 - What cannot be read as a number or a date filters nothing, and the field says why.
 - A date without a time in `RangeDateTimeFilter` stands for the whole day.
+- The last day of a `RangeDateFilter` is included, also for a field with a time.
+- Filters with form fields offer no choice for "empty". Django's own filters do.

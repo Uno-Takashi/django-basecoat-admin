@@ -178,7 +178,7 @@ Ctrl+K or ⌘K opens it. It always finds the pages of the admin that the user ma
 |---|---|---|
 | `search_models` | `False` | Also search records: `True` for all models with `search_fields`, or a list such as `["shop.order"]` |
 | `search_callback` | `None` | `function(request, term)` that returns own results |
-| `show_history` | `False` | The last searches of the user, kept in the browser |
+| `show_history` | `False` | The last 8 results that the user opened, kept in the browser |
 
 ```python
 from basecoat_admin.dataclasses import SearchResult
@@ -190,7 +190,8 @@ def search(request, term):
     return []
 ```
 
-Records are only found in models that the user may view, through the queryset of their admin.
+Records are only found in models that the user may view, through the queryset of their admin: at most 20 per model and 100
+in all.
 
 ## Login
 
@@ -200,6 +201,7 @@ Records are only found in models that the user may view, through the queryset of
 | `redirect_after` | `None` | Where to go when no page was asked for |
 | `form` | `None` | Dotted path of a subclass of `basecoat_admin.forms.AuthenticationForm` |
 
-## Moved over from django-unfold
+## Unknown keys
 
-`FORMS` and `SHOW_UI_WARNINGS` are accepted without an effect. Any other unknown key is reported by `manage.py check`.
+`manage.py check` reports them. Only `FORMS` and `SHOW_UI_WARNINGS`, which other themes know, are accepted without an
+effect.

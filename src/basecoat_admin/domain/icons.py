@@ -1,4 +1,4 @@
-"""Material Symbols names that django-unfold projects use, and their Lucide equivalents."""
+"""Names of Material Symbols that projects already use, and their Lucide equivalents."""
 
 ALIASES = {
     "account_circle": "circle-user",

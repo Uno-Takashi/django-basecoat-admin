@@ -10,7 +10,7 @@ use it with an own subclass of `basecoat_admin.sites.BasecoatAdminSite`.
 
 ## Settings: `BASECOAT_ADMIN`
 
-Keys as in django-unfold: `SITE_TITLE`, `SITE_HEADER`, `SITE_SUBHEADER`, `SITE_VERSION`, `SITE_DROPDOWN`, `SITE_URL`,
+Keys: `SITE_TITLE`, `SITE_HEADER`, `SITE_SUBHEADER`, `SITE_VERSION`, `SITE_DROPDOWN`, `SITE_URL`,
 `SITE_VIEWS`, `SITE_ICON`, `SITE_SYMBOL`, `SITE_LOGO`, `SITE_FAVICONS`, `THEME`, `THEME_ACCENT`, `THEME_BASE`, `COLORS`,
 `BORDER_RADIUS`, `SHOW_HISTORY`, `SHOW_VIEW_ON_SITE`, `SHOW_LANGUAGES`, `SHOW_BACK_BUTTON`, `LANGUAGES`,
 `LANGUAGE_FLAGS`, `ENVIRONMENT`, `ENVIRONMENT_TITLE_PREFIX`, `GLOBAL_CALLBACK`, `DASHBOARD_CALLBACK`, `STYLES`,
@@ -37,10 +37,10 @@ An unknown key is reported by `manage.py check`.
 | `basecoat_admin.views` | `ModelAdminViewMixin` |
 | `basecoat_admin.widgets` | `BooleanSwitchWidget`, `AdminColorInputWidget`, `AdminExpandableTextareaWidget`, `AdminRadioCardsWidget`, `AdminTextInputWidget`, `AdminPrefixSuffixInputWidget` |
 | `basecoat_admin.contrib.forms.widgets` | `ArrayWidget` (with `as_json=True` for a list in a `JSONField`) |
-| `basecoat_admin.contrib.filters.admin` | the filters of django-unfold, same names |
+| `basecoat_admin.contrib.filters.admin` | the filters with form fields |
 | `basecoat_admin.contrib.inlines.admin` | `NonrelatedTabularInline`, `NonrelatedStackedInline` |
 
-`ModelAdmin` options as in django-unfold: `actions_list`, `actions_row`, `actions_detail`, `actions_submit_line`,
+`ModelAdmin` options: `actions_list`, `actions_row`, `actions_detail`, `actions_submit_line`,
 `actions_list_hide_default`, `actions_detail_hide_default`, `custom_urls`, `ordering_field`, `hide_ordering_field`,
 `list_filter_sheet`, `list_fullwidth`, `list_sections`, `list_sections_classes`,
 `list_before_template`, `list_after_template`, `change_form_before_template`, `change_form_after_template`,

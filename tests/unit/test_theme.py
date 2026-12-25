@@ -58,7 +58,7 @@ def test_text_on_the_accent_is_readable(accent, mode):
     assert contrast(tokens["primary"], tokens["primary-foreground"]) >= 4.5
 
 
-def test_own_scales_work_like_unfold():
+def test_own_scales():
     theme = build_theme(
         colors={"primary": {600: "10 20 30", "500": "#abcdef", 50: "#ffffff", 950: "#000000"}}
     )
