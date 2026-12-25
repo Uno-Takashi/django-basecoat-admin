@@ -141,6 +141,9 @@ class ActionsMixin:
     def _run_action(self, request: HttpRequest, name: str, object_id: str | None) -> HttpResponseBase:
         method = self._action_method(name)
         request.current_app = self.admin_site.name
+        # Actions are shown on the pages of the model, so they are for users who may open these.
+        if not self.has_view_or_change_permission(request):
+            raise PermissionDenied
         obj = None
         kwargs = {}
         if object_id is not None:
@@ -148,6 +151,8 @@ class ActionsMixin:
             obj = self.get_object(request, object_id)
             if obj is None:
                 raise Http404(f"No {self.opts.verbose_name} with this id.")
+            if not self.has_view_or_change_permission(request, obj):
+                raise PermissionDenied
             kwargs["object_id"] = object_id
         if not self._action_allowed(request, name, obj):
             raise PermissionDenied

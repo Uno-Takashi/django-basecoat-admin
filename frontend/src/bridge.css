@@ -54,7 +54,8 @@
   body .admin-autocomplete.hidden {
     display: none;
   }
-  .clear {
+  /* Not `span.clear`, the way back from "Select all". */
+  :is(br, div).clear {
     @apply hidden;
   }
 

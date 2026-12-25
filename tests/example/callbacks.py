@@ -14,6 +14,10 @@ def environment(request):
     return "Development", "warning"
 
 
+def theme(request):
+    return "dark"
+
+
 def book_count(request):
     from .library.models import Book
 

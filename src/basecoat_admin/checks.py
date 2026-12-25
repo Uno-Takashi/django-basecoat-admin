@@ -6,6 +6,7 @@ from django.core import checks
 
 from .adapters.icons import exists
 from .adapters.settings import DEFAULTS, IGNORED, SETTINGS_NAME
+from .adapters.values import load
 from .domain.theme import STYLES
 
 
@@ -60,9 +61,12 @@ def check_settings(app_configs: Any, **kwargs: Any) -> list[checks.CheckMessage]
                 id="basecoat_admin.E003",
             )
         )
-    if config.get("THEME") not in {None, "light", "dark"}:
+    theme = load(config.get("THEME"))
+    if not callable(theme) and theme not in (None, "light", "dark"):
         messages.append(
-            checks.Error(f"{SETTINGS_NAME}['THEME'] must be 'light' or 'dark'.", id="basecoat_admin.E004")
+            checks.Error(
+                f"{SETTINGS_NAME}['THEME'] must be 'light', 'dark' or a function.", id="basecoat_admin.E004"
+            )
         )
     messages.extend(
         checks.Warning(

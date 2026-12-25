@@ -1,9 +1,12 @@
 import datetime
 
 import pytest
+from django.contrib import admin as django_admin
 from django.utils.timezone import make_aware
 from example.shop.models import Category, Customer, Order, Product
 from playwright.sync_api import expect
+
+from basecoat_admin.contrib.filters.admin import SingleNumericFilter, SliderNumericFilter
 
 
 @pytest.fixture
@@ -78,4 +81,14 @@ def test_slider(goto, shop):
     low.fill("1")
     apply(page)
     assert rows(page) == ["Cup", "Pen"]
+    assert page.url.endswith("/shop/product/?price_to=5")
+
+
+def test_a_filter_with_the_name_id(goto, shop, monkeypatch):
+    filters = [("id", SingleNumericFilter), ("price", SliderNumericFilter)]
+    monkeypatch.setattr(django_admin.site._registry[Product], "list_filter", filters)
+    page = goto("shop/product/")
+    page.get_by_role("button", name="Filter").click()
+    page.locator("#filter_price_to").fill("5")
+    apply(page)
     assert page.url.endswith("/shop/product/?price_to=5")

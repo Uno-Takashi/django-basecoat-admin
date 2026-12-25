@@ -1,5 +1,7 @@
 """The widgets that projects choose themselves."""
 
+import json
+
 import pytest
 from django import forms
 from django.http import QueryDict
@@ -25,7 +27,6 @@ def render(widget, value=None, name="x", **attrs) -> str:
 
 def test_simple_widgets():
     assert 'type="checkbox" name="x" role="switch" class="input"' in render(BooleanSwitchWidget(), True)
-    assert render(AdminColorInputWidget(), "#ff0000") == '<input type="color" name="x" value="#ff0000">'
     assert 'class="vTextField input"' in render(AdminTextInputWidget())
     area = render(AdminExpandableTextareaWidget({"rows": 4}), "a")
     assert 'rows="4"' in area
@@ -37,6 +38,32 @@ def test_radio_cards():
     html = render(AdminRadioCardsWidget({"class": "own"}, choices=[("a", "A"), ("b", "B")]), "b", id="id_x")
     assert '<div id="id_x" class="choices radio-cards own">' in html
     assert html.count("checked") == 1
+
+
+def test_colour():
+    widget = AdminColorInputWidget()
+    widget.is_required = True
+    assert render(widget, "#ff0000", id="id_x") == '<input type="color" name="x" value="#ff0000" id="id_x">'
+    # A browser cannot leave this field empty, so an empty value has to be visible.
+    assert 'name="x-none" class="input" checked> No colour' in render(widget, "")
+    widget.is_required = False
+    assert 'name="x-none" class="input"> No colour' in render(widget, "#ff0000")
+    assert 'name="x-none" class="input" checked> No colour' in render(widget)
+
+
+def test_answer_of_a_colour():
+    class Form(forms.Form):
+        colour = forms.CharField(required=False, widget=AdminColorInputWidget)
+
+    def answer(data, initial=""):
+        form = Form(QueryDict(data), initial={"colour": initial})
+        assert form.is_valid()
+        return form.cleaned_data["colour"], form.has_changed()
+
+    assert answer("colour=%23000000&colour-none=on") == ("", False)
+    assert answer("colour=%23000000") == ("#000000", True)
+    assert answer("colour=%23ff0000&colour-none=on", "#ff0000") == ("", True)
+    assert answer("colour=%23ff0000", "#ff0000") == ("#ff0000", False)
 
 
 # Text beside a field
@@ -117,6 +144,21 @@ def test_answer_of_an_array():
     assert ArrayWidget().value_from_datadict({}, {}, "x") == []
     assert ArrayWidget().value_omitted_from_data(QueryDict("y=1"), {}, "x")
     assert not ArrayWidget().value_omitted_from_data(QueryDict("x="), {}, "x")
+
+
+def test_answer_of_an_array_keeps_the_type_of_json():
+    def answer(widget, query):
+        return json.loads(widget.value_from_datadict(QueryDict(query), {}, "x"))
+
+    numbers = ArrayWidget(forms.NumberInput, as_json=True)
+    assert answer(numbers, "x=38&x=-1.5&x=&x=1e2&x=many&x=1e999") == [38, -1.5, 100.0, "many", "1e999"]
+    assert [type(value) for value in answer(numbers, "x=38&x=1.5")] == [int, float]
+    assert answer(ArrayWidget(as_json=True), "x=38") == ["38"]
+    choices = [(1, "One"), ("More", [(2, "Two"), ("3", "Three")])]
+    assert answer(ArrayWidget(choices=choices, as_json=True), "x=1&x=2&x=3&x=4") == [1, 2, "3", "4"]
+    # An untouched field is no change.
+    field = forms.JSONField(widget=numbers)
+    assert not field.has_changed([38, 39], numbers.value_from_datadict(QueryDict("x=38&x=39"), {}, "x"))
 
 
 @pytest.mark.parametrize(("value", "expected"), [('["a", "b"]', ["a", "b"]), ('"a"', ["a"]), ("a,", ["a,"])])

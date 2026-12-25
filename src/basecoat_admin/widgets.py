@@ -19,9 +19,25 @@ class BooleanSwitchWidget(forms.CheckboxInput):
 
 
 class AdminColorInputWidget(forms.TextInput):
-    """The browser's own colour picker. Its value looks like `#4f46e5`."""
+    """The browser's own colour picker. Its value looks like `#4f46e5`.
+
+    A browser cannot leave this field empty and sends black instead. A box beside it stands for "no colour".
+    """
 
     input_type = "color"
+    template_name = "admin/widgets/basecoat_color.html"
+
+    def _none(self, name: str) -> str:
+        return f"{name}-none"
+
+    def get_context(self, name: str, value: Any, attrs: dict[str, Any] | None) -> dict[str, Any]:
+        context = super().get_context(name, value, attrs)
+        if not value or not self.is_required:
+            context["widget"]["none"] = {"name": self._none(name), "checked": not value}
+        return context
+
+    def value_from_datadict(self, data: Any, files: Any, name: str) -> Any:
+        return "" if self._none(name) in data else super().value_from_datadict(data, files, name)
 
 
 class AdminExpandableTextareaWidget(widgets.AdminTextareaWidget):

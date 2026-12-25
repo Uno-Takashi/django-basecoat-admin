@@ -54,11 +54,14 @@
     });
   }
 
-  // Dialogs: a button names the dialog that it opens. A click beside the dialog closes it.
+  // Dialogs: a button names the dialog that it opens. A click beside the dialog closes it, but not the end of a
+  // selection that began inside.
+  let pressed;
+  document.addEventListener('pointerdown', ({ target }) => (pressed = target), true);
   document.addEventListener('click', (event) => {
     const opener = event.target.closest('[data-open-dialog]');
     if (opener) document.getElementById(opener.dataset.openDialog)?.showModal();
-    else if (event.target.closest('[data-close-dialog]') || event.target.matches('dialog[open]')) {
+    else if (event.target.closest('[data-close-dialog]') || (event.target === pressed && pressed.matches('dialog[open]'))) {
       event.target.closest('dialog')?.close();
     }
   });
@@ -202,7 +205,8 @@
 
   document.addEventListener('submit', async (event) => {
     const form = event.target;
-    if (form.id !== 'action-dialog-form') return;
+    // Not `form.id`, because a field may be called "id". The same goes for the filters.
+    if (form !== $('#action-dialog-form')) return;
     event.preventDefault();
     const dialog = form.closest('dialog');
     if (dialog.ariaBusy === 'true') return;
@@ -258,7 +262,7 @@
 
   // Filters: what filters nothing stays out of the address
   document.addEventListener('formdata', ({ target, formData }) => {
-    if (target.id !== 'changelist-filter-form') return;
+    if (target !== $('#changelist-filter-form')) return;
     for (const field of $$('.filter-fields [name]', target)) {
       const { idle } = field.dataset;
       if (idle === undefined ? !field.value : Number(field.value) === Number(idle)) formData.delete(field.name);
@@ -288,7 +292,14 @@
     const tab = event.target.closest('.tabs > [role="tablist"] > [role="tab"]');
     if (tab) history.replaceState(history.state, '', `#${tab.getAttribute('aria-controls')}`);
   });
-  const panel = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  const linked = () => {
+    try {
+      return document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    } catch {
+      return null; // Such as "#100%"
+    }
+  };
+  const panel = linked();
   if (panel && panel.matches('.tabs > [role="tabpanel"]') && !$('.errornote')) {
     // Basecoat's script starts later and shows the panel of the selected tab.
     for (const tab of $$(':scope > [role="tablist"] > [role="tab"]', panel.parentElement)) {
@@ -406,6 +417,11 @@
       fieldOf(next || item).focus();
     }
     array.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+
+  // A colour that is chosen takes the place of "no colour".
+  document.addEventListener('input', ({ target }) => {
+    if (target.matches('.color-field > [type="color"]')) $('[type="checkbox"]', target.parentElement).checked = false;
   });
 
   // Text areas that grow, in browsers whose CSS cannot do it

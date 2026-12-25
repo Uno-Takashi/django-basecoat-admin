@@ -61,6 +61,22 @@ def test_dialog_can_be_closed(row, order):
     assert status(order) == "new"
 
 
+def test_only_a_click_beside_the_dialog_closes_it(row, order):
+    page = row.page
+    row.get_by_role("button", name="Actions").click()
+    row.get_by_role("menuitem", name="Send").click()
+    field = page.get_by_role("dialog").get_by_label("Tracking code")
+    field.fill("TRK-1")
+    box = field.bounding_box()
+    page.mouse.move(box["x"] + 30, box["y"] + 5)
+    page.mouse.down()
+    page.mouse.move(20, box["y"] + 5, steps=4)
+    page.mouse.up()
+    assert page.locator("dialog[open]").count() == 1
+    page.mouse.click(20, box["y"] + 5)
+    expect(page.locator("dialog[open]")).to_have_count(0)
+
+
 def test_upload_in_a_dialog(goto, order):
     page = goto("shop/order/")
     page.get_by_role("link", name="Import").click()

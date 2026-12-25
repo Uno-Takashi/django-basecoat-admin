@@ -1,5 +1,5 @@
 import pytest
-from example.shop.models import Product
+from example.shop.models import Category, Product
 from playwright.sync_api import expect
 
 
@@ -31,6 +31,24 @@ def test_list_of_values(form, product):
     # The last field stays, but empty.
     form.get_by_role("button", name="Remove", exact=True).click()
     expect(tags).to_have_value("")
+
+
+def test_an_empty_colour_stays_empty(goto, library):
+    category = Category.objects.create(name="Tea", colour="")
+    page = goto(f"shop/category/{category.pk}/change/")
+    none = page.get_by_label("No colour")
+    expect(none).to_be_checked()
+    page.get_by_label("Name").fill("Coffee")
+    page.get_by_role("button", name="Save and continue editing").click()
+    expect(page.get_by_text("was changed successfully")).to_be_visible()
+    category.refresh_from_db()
+    assert (category.name, category.colour) == ("Coffee", "")
+    page.get_by_label("Colour", exact=True).fill("#ff0000")
+    expect(none).not_to_be_checked()
+    page.get_by_role("button", name="Save and continue editing").click()
+    expect(page.get_by_text("was changed successfully")).to_be_visible()
+    category.refresh_from_db()
+    assert category.colour == "#ff0000"
 
 
 def test_switch_and_cards(form, product):

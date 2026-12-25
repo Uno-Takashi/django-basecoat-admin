@@ -30,12 +30,17 @@ class TableSection(BaseSection):
     verbose_name: Any = None
     height: int | None = None
 
+    def _method(self, name: str) -> Any:
+        """The section's own method for a column. The options of a section may have the name of a field."""
+        method = None if hasattr(TableSection, name) else getattr(self, name, None)
+        return method if callable(method) else None
+
     def _header(self, name: str, model: type[Model]) -> Any:
-        method = getattr(self, name, None)
+        method = self._method(name)
         return getattr(method, "short_description", name) if method else label_for_field(name, model)
 
     def _cell(self, name: str, instance: Model) -> Any:
-        if method := getattr(self, name, None):
+        if method := self._method(name):
             return method(instance)
         field, _attr, value = lookup_field(name, instance)
         if field is None:
