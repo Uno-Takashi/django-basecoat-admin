@@ -4,7 +4,7 @@ from django.contrib import admin, messages
 from django.db.models import Sum
 from django.http import HttpResponse
 
-from basecoat_admin.admin import ModelAdmin
+from basecoat_admin.admin import GenericTabularInline, ModelAdmin, TabularInline
 from basecoat_admin.contrib.filters.admin import (
     AllValuesCheckboxFilter,
     AutocompleteSelectFilter,
@@ -17,29 +17,70 @@ from basecoat_admin.contrib.filters.admin import (
     RelatedDropdownFilter,
     SliderNumericFilter,
 )
+from basecoat_admin.contrib.inlines.admin import NonrelatedStackedInline
 from basecoat_admin.decorators import action, display
 from basecoat_admin.enums import ActionVariant
 from basecoat_admin.paginator import InfinitePaginator
 from basecoat_admin.sections import TableSection, TemplateSection
 
 from .forms import ImportForm, SendForm
-from .models import Category, Customer, Order, OrderLine, Payment, Product
+from .models import Attachment, Category, Customer, Order, OrderLine, Payment, Product, Subscription
 
 
-class OrderLineInline(admin.TabularInline):
+class OrderLineInline(TabularInline):
     model = OrderLine
     extra = 0
     autocomplete_fields = ["product"]
     fields = ["product", "quantity", "price"]
+    hide_ordering_field = True
+    ordering_field = "position"
+    show_title = False
 
 
 class PaymentInline(admin.TabularInline):
+    """One of Django's own. Both kinds may stand together."""
+
     model = Payment
     extra = 0
 
 
+class OrderInline(TabularInline):
+    model = Order
+    fields = ["status", "total", "due"]
+    max_num = 0
+    can_delete = False
+    per_page = 5
+    show_change_link = True
+    show_count = True
+    tab = True
+
+
+class SubscriptionInline(NonrelatedStackedInline):
+    """Subscriptions have no foreign key. They belong to a customer by the email address."""
+
+    model = Subscription
+    collapsible = True
+    extra = 0
+    fields = [("newsletter", "frequency"), "since"]
+    show_count = True
+
+    def get_form_queryset(self, customer):
+        return Subscription.objects.filter(email=customer.email)
+
+    def save_new_instance(self, customer, subscription):
+        subscription.email = customer.email
+
+
+class AttachmentInline(GenericTabularInline):
+    model = Attachment
+    extra = 0
+    show_title = False
+
+
 @admin.register(Customer)
 class CustomerAdmin(ModelAdmin):
+    compressed_fields = True
+    inlines = [SubscriptionInline, OrderInline]
     list_before_template = "shop/customers_before.html"
     list_display = ["display_name", "country", "latest_orders", "vip", "joined"]
     list_filter = [
@@ -76,6 +117,7 @@ class CategoryAdmin(ModelAdmin):
 
 @admin.register(Product)
 class ProductAdmin(ModelAdmin):
+    inlines = [AttachmentInline]
     list_display = ["name", "sku", "category", "price", "stock"]
     list_filter = [
         ("category", RelatedDropdownFilter),
@@ -122,7 +164,17 @@ class OrderAdmin(ModelAdmin):
     actions_detail = ["mark_paid", "send", {"title": "More", "items": ["receipt", "refund", "cancel"]}]
     actions_submit_line = ["save_and_pay"]
     autocomplete_fields = ["customer"]
+    change_form_outer_before_template = "shop/order_note.html"
+    conditional_fields = {
+        "cancel_reason": "status == 'cancelled'",
+        "tracking_code": "status == 'sent' || express",
+    }
     date_hierarchy = "placed"
+    fieldsets = [
+        (None, {"fields": [("number", "customer"), ("status", "total"), "cancel_reason", "placed"]}),
+        ("Delivery", {"classes": ["tab"], "fields": ["express", "due", "tracking_code"]}),
+        ("Notes", {"classes": ["tab"], "fields": ["note", "handled_by"]}),
+    ]
     inlines = [OrderLineInline, PaymentInline]
     list_display = ["number", "customer", "display_status", "total", "placed"]
     list_filter = [
@@ -135,6 +187,7 @@ class OrderAdmin(ModelAdmin):
     list_sections_classes = "lg:grid-cols-2"
     list_select_related = ["customer"]
     search_fields = ["number", "customer__name"]
+    warn_unsaved_form = True
 
     def get_queryset(self, request):
         return super().get_queryset(request).prefetch_related("lines__product")

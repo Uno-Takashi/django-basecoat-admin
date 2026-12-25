@@ -21,7 +21,7 @@
         </section>
         {% elif field.is_readonly %}
         <span class="field-label">{{ field.field.label|capfirst }}</span>
-        <div class="readonly">{{ field.contents }}</div>
+        <div class="readonly">{% readonly_contents field %}</div>
         {% if field.field.help_text %}<div class="help">{{ field.field.help_text|safe }}</div>{% endif %}
         {% else %}
         {% if field.field.use_fieldset %}<legend{% if field.field.field.required %} class="required"{% endif %}>{{ field.field.label|capfirst }}</legend>

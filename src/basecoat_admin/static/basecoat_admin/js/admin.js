@@ -174,6 +174,106 @@
     summary.textContent = chosen.join(', ') || summary.dataset.empty;
   });
 
+  // Tabs: the open one is part of the address, so a link or the way back leads to it.
+  document.addEventListener('click', (event) => {
+    const tab = event.target.closest('.tabs > [role="tablist"] > [role="tab"]');
+    if (tab) history.replaceState(history.state, '', `#${tab.getAttribute('aria-controls')}`);
+  });
+  const panel = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  if (panel && panel.matches('.tabs > [role="tabpanel"]') && !$('.errornote')) {
+    // Basecoat's script starts later and shows the panel of the selected tab.
+    for (const tab of $$(':scope > [role="tablist"] > [role="tab"]', panel.parentElement)) {
+      tab.setAttribute('aria-selected', String(tab.getAttribute('aria-controls') === panel.id));
+    }
+  }
+
+  // Select2 tells only jQuery about a change.
+  const onChange = (form, callback) => {
+    form.addEventListener('input', callback);
+    if (window.django?.jQuery) window.django.jQuery(form).on('change', callback);
+    else form.addEventListener('change', callback);
+  };
+
+  // Forms: a warning before changes are lost. Django's scripts send change events while the page loads, so the
+  // contents are compared instead. After a mistake they are not saved in any case.
+  const guarded = $('form[data-warn-unsaved]');
+  if (guarded) {
+    const contents = () => {
+      const lists = $$('.selector select', guarded).map((select) => select.name);
+      return JSON.stringify([
+        [...new FormData(guarded)].filter(([name]) => !lists.includes(name)).map(([name, value]) => [name, value.name ?? value]),
+        $$('.selector-chosen option', guarded).map((option) => option.value),
+      ]);
+    };
+    let before = null;
+    let isSaving = false;
+    addEventListener('load', () => {
+      if (!$('.errornote', guarded)) before = contents();
+    });
+    guarded.addEventListener('submit', () => (isSaving = true));
+    addEventListener('beforeunload', (event) => {
+      if (!isSaving && contents() !== before) event.preventDefault();
+    });
+  }
+
+  // Forms: fields that depend on others. The expressions are read by the server.
+  const conditional = $('form[data-conditions]');
+  if (conditional) {
+    const valueOf = (name) => {
+      const field = conditional.elements.namedItem(name);
+      if (field instanceof RadioNodeList) {
+        const inputs = [...field];
+        return inputs.some((input) => input.type === 'radio')
+          ? field.value
+          : inputs.filter((input) => input.checked).map((input) => input.value);
+      }
+      if (field.type === 'checkbox') return field.checked;
+      return field.multiple ? [...field.selectedOptions].map((option) => option.value) : field.value;
+    };
+    const areNumbers = (a, b) => [a, b].every((value) => value !== '' && !Number.isNaN(Number(value)));
+    const isEqual = (a, b) => {
+      if (Array.isArray(a)) return a.includes(String(b));
+      return String(a) === String(b) || (areNumbers(a, b) && Number(a) === Number(b));
+    };
+    const isLess = (a, b) => {
+      if (a === '' || b === '') return false;
+      return areNumbers(a, b) ? Number(a) < Number(b) : String(a) < String(b);
+    };
+    const evaluate = ([kind, ...parts]) => {
+      if (kind === 'value') return parts[0] ?? '';
+      if (kind === 'field') return valueOf(parts[0]);
+      const isTrue = (part) => {
+        const value = evaluate(part);
+        return Array.isArray(value) ? value.length > 0 : Boolean(value);
+      };
+      if (kind === '!') return !isTrue(parts[0]);
+      if (kind === '&&') return isTrue(parts[0]) && isTrue(parts[1]);
+      if (kind === '||') return isTrue(parts[0]) || isTrue(parts[1]);
+      const [a, b] = parts.map(evaluate);
+      if (kind === '==') return isEqual(a, b);
+      if (kind === '!=') return !isEqual(a, b);
+      if (kind === '<') return isLess(a, b);
+      if (kind === '>') return isLess(b, a);
+      return isEqual(a, b) || (kind === '<=' ? isLess(a, b) : isLess(b, a));
+    };
+    const fieldsOf = ([kind, ...parts]) => {
+      if (kind === 'field') return parts;
+      return kind === 'value' ? [] : parts.flatMap(fieldsOf);
+    };
+    const rules = Object.entries(JSON.parse(conditional.dataset.conditions)).flatMap(([name, condition]) => {
+      // A field that is read-only for this user has no value here. Then nothing is hidden.
+      if (!fieldsOf(condition).every((field) => conditional.elements.namedItem(field))) return [];
+      const rows = $$(`.field-${CSS.escape(name)}`, conditional).filter((row) => !row.closest('.inline-group'));
+      const boxes = rows.filter((row) => row.matches('.fieldBox'));
+      return (boxes.length ? boxes : rows).map((row) => ({ row, condition }));
+    });
+    const update = () => {
+      for (const { row, condition } of rules) row.hidden = !evaluate(condition) && !$('[role="alert"]', row);
+    };
+    update();
+    onChange(conditional, update);
+  }
+
   // Sections below a row
   document.addEventListener('click', (event) => {
     const button = event.target.closest('[data-row-sections]');
@@ -183,13 +283,28 @@
     button.setAttribute('aria-expanded', String(!sections.hidden));
   });
 
-  // Order of rows: drag the handle, or use the arrow keys on it. The numbers are saved with the list.
-  const ordered = $('#result_list[data-ordering-field]');
-  if (ordered) {
-    const field = `[name$="-${CSS.escape(ordered.dataset.orderingField)}"]`;
-    // A row and its sections stay together. The row that moves is never taken out of the page, because it would lose
-    // the focus and the pointer: its neighbours change sides instead.
-    const unit = (row) => [row, ...(row.nextElementSibling?.matches('.row-sections') ? [row.nextElementSibling] : [])];
+  // Objects of a stacked inline
+  document.addEventListener('click', (event) => {
+    const button = event.target.closest('.inline-related > h3 > .fold');
+    if (!button) return;
+    const fields = $(':scope > .inline-fields', button.closest('.inline-related'));
+    fields.hidden = !fields.hidden;
+    button.setAttribute('aria-expanded', String(!fields.hidden));
+  });
+
+  // Order of rows, in lists and inlines: drag the handle, or use the arrow keys on it. The numbers are saved with
+  // the form.
+  for (const ordered of $$('[data-ordering-field]')) {
+    const rowOf = (element) => element.closest('tr, .inline-related');
+    const rows = () => $$('.drag-handle', ordered).map(rowOf);
+    const numberOf = (row) => $(`[name$="-${CSS.escape(ordered.dataset.orderingField)}"]`, row);
+    const isDescending = ordered.dataset.direction === 'desc';
+    // A row, its errors and its sections stay together. The row that moves is never taken out of the page, because it
+    // would lose the focus and the pointer: its neighbours change sides instead.
+    const unit = (row) =>
+      [row.previousElementSibling, row, row.nextElementSibling].filter(
+        (part, index) => part && part.matches(['.row-errors, .row-form-errors', '*', '.row-sections'][index]),
+      );
     const neighbour = (row, step) => {
       let next = row[step];
       while (next && !$('.drag-handle', next)) next = next[step];
@@ -202,28 +317,38 @@
     };
     const down = (row) => {
       const below = neighbour(row, 'nextElementSibling');
-      if (below) row.before(...unit(below));
+      if (below) unit(row)[0].before(...unit(below));
       return below;
     };
     const renumber = () => {
-      const inputs = $$(`tbody ${field}`, ordered);
+      const inputs = rows().map(numberOf);
       const numbers = inputs.map((input) => Number(input.value) || 0).sort((a, b) => a - b);
       numbers.forEach((number, index) => {
         if (index && number <= numbers[index - 1]) numbers[index] = numbers[index - 1] + 1;
       });
-      if (ordered.dataset.direction === 'desc') numbers.reverse();
+      if (isDescending) numbers.reverse();
       inputs.forEach((input, index) => (input.value = numbers[index]));
     };
+
+    // After a mistake the rows come back in their old order, but with the new numbers.
+    if ($('.errornote')) {
+      const number = (row) => (Number(numberOf(row).value) || 0) * (isDescending ? -1 : 1);
+      const sorted = rows().sort((a, b) => number(a) - number(b));
+      const start = document.createComment('');
+      if (sorted.length) unit(rows()[0])[0].before(start);
+      start.after(...sorted.flatMap(unit));
+      start.remove();
+    }
 
     ordered.addEventListener('keydown', (event) => {
       if (!event.target.matches('.drag-handle') || !['ArrowUp', 'ArrowDown'].includes(event.key)) return;
       event.preventDefault();
-      if ((event.key === 'ArrowUp' ? up : down)(event.target.closest('tr'))) renumber();
+      if ((event.key === 'ArrowUp' ? up : down)(rowOf(event.target))) renumber();
     });
     ordered.addEventListener('pointerdown', (event) => {
       const handle = event.target.closest('.drag-handle');
       if (!handle || event.button) return;
-      const row = handle.closest('tr');
+      const row = rowOf(handle);
       const middle = (other) => other.getBoundingClientRect().top + other.offsetHeight / 2;
       const move = ({ clientY }) => {
         for (let other; (other = neighbour(row, 'previousElementSibling')) && clientY < middle(other); ) up(row);

@@ -1,5 +1,14 @@
 /* Forms: fieldsets, inlines and the row with the save buttons. */
 
+/* Without scripts nothing opens these. Tailwind hides them in this layer, with `!important`. */
+@layer base {
+  @media (scripting: none) {
+    :is([role="tabpanel"], .inline-fields)[hidden] {
+      @apply block!;
+    }
+  }
+}
+
 @layer components {
   .form-body {
     @apply flex min-w-0 flex-col gap-6;
@@ -30,6 +39,10 @@
   .fieldset-heading,
   .inline-heading {
     @apply text-base font-semibold;
+
+    > .badge {
+      @apply ms-2 align-middle tabular-nums;
+    }
   }
   fieldset.module > details > summary {
     @apply focus-visible:ring-ring/50 flex cursor-pointer list-none items-center rounded-md outline-none focus-visible:ring-3;
@@ -61,6 +74,79 @@
     }
     .fieldBox.checkbox-row {
       @apply md:pt-8;
+    }
+  }
+
+  /* A template of the project may give nothing. */
+  .form-before > :last-child {
+    @apply mb-6;
+  }
+  .form-after > :first-child {
+    @apply mt-6;
+  }
+
+  /* Fieldsets as tabs. The name of a tab is the heading of its fieldset. */
+  .fieldset-tabs {
+    > [role="tablist"] {
+      @apply mx-6 mb-1 max-w-[calc(100%-3rem)] justify-start overflow-x-auto;
+      scrollbar-width: none;
+
+      > [role="tab"] {
+        @apply flex-none;
+      }
+    }
+    > [role="tabpanel"] > fieldset {
+      @apply flex flex-col gap-5;
+
+      > .fieldset-heading {
+        @apply sr-only;
+      }
+      > details[open] > summary {
+        @apply mb-5;
+      }
+    }
+  }
+  .tabs.form-tabs {
+    @apply gap-6;
+
+    > [role="tablist"] {
+      @apply w-full max-w-full justify-start overflow-x-auto border-b;
+      scrollbar-width: none;
+
+      > [role="tab"] {
+        @apply flex-none after:bottom-[-3px];
+      }
+    }
+  }
+
+  /* A line whose fields are all hidden by their conditions */
+  .fieldset-body > .form-row:not(:has(> .field:not([hidden]))) {
+    @apply hidden;
+  }
+
+  /* Labels beside the fields */
+  form[data-compressed] {
+    .fieldset-body {
+      @apply gap-0;
+    }
+    .fieldset-body > .form-row {
+      @apply max-w-none border-b py-3 first:pt-0 last:border-b-0 last:pb-0;
+    }
+    .form-row:not(.form-multiline) > .field:not(.checkbox-row, [hidden]) {
+      @apply md:grid md:grid-cols-[minmax(0,14rem)_minmax(0,42rem)] md:items-start md:gap-x-6;
+
+      > :is(label, legend, .field-label) {
+        @apply md:pt-2;
+      }
+      > .readonly {
+        @apply md:pt-1.5;
+      }
+      > :not(label, legend, .field-label) {
+        @apply md:col-start-2;
+      }
+    }
+    .form-row:not(.form-multiline) > .checkbox-row {
+      @apply md:ps-[15.5rem];
     }
   }
 
@@ -141,19 +227,44 @@
   }
 
   /* Inlines */
+  .inline-group {
+    @apply scroll-mt-20;
+  }
+  .inline-paginator {
+    @apply border-t px-6 py-3;
+  }
   .inline-body {
     @apply flex flex-col gap-4;
 
     > .inline-related:not(.empty-form) {
       @apply flex flex-col gap-4 rounded-lg border p-4;
     }
+    > .inline-related.dragging {
+      @apply bg-muted;
+    }
+    > .inline-related > .inline-fields {
+      @apply flex flex-col gap-4;
+    }
     > .inline-related > h3 {
       @apply flex flex-wrap items-center gap-x-2 gap-y-1 text-sm;
-      > b {
+      b {
         @apply font-medium;
       }
-      > .inline_label {
+      .inline_label {
         @apply text-muted-foreground;
+      }
+      > .drag-handle {
+        @apply -my-1.5 -ms-1.5;
+      }
+      > .fold {
+        @apply focus-visible:ring-ring/50 -my-1 inline-flex cursor-pointer items-center gap-2 rounded-md py-1 text-start outline-none focus-visible:ring-3;
+
+        > svg {
+          @apply text-muted-foreground size-4 transition-transform motion-reduce:transition-none rtl:rotate-180;
+        }
+        &[aria-expanded="true"] > svg {
+          @apply rotate-90;
+        }
       }
       > a,
       > span > a:not(.inline-deletelink) {
@@ -181,6 +292,17 @@
   .tabular {
     fieldset.module.card {
       @apply pb-0;
+      /* As a tab the inline has no visible heading. */
+      &:has(> .inline-heading.sr-only) {
+        @apply pt-0;
+        .table {
+          @apply border-t-0;
+        }
+      }
+      > .inline-paginator,
+      > details > .inline-paginator {
+        @apply mt-[calc(-1.25rem-1px)];
+      }
       .wrapper {
         @apply px-0;
       }
@@ -202,13 +324,30 @@
       /* Without saved objects the first column is empty. */
       &:not(:has(tr.has_original)) .original {
         @apply w-px p-0;
+
+        + :is(th, td) {
+          @apply ps-6;
+        }
       }
       .column-delete,
       td.delete {
         @apply w-px text-center;
       }
+      tr.dragging {
+        @apply bg-muted;
+      }
+      .original:has(> .drag-handle) {
+        @apply relative ps-14;
+
+        > .drag-handle {
+          @apply absolute start-4 top-3;
+        }
+      }
       .original > p {
-        @apply flex min-w-28 flex-col pt-1.5 text-sm;
+        @apply flex flex-col pt-1.5 text-sm;
+        &:has(> :not(.sr-only)) {
+          @apply min-w-28;
+        }
         > a {
           @apply text-muted-foreground hover:text-foreground text-xs underline underline-offset-4;
         }

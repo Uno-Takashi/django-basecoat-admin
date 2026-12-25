@@ -1,6 +1,7 @@
 """What frontend/build.mjs puts into the package."""
 
 import json
+import re
 from importlib.resources import files
 
 import pytest
@@ -13,6 +14,8 @@ def test_every_style_has_a_stylesheet(style):
     css = (PACKAGE / "static/basecoat_admin/css" / f"{style}.css").read_text()
     assert ".sidebar" in css
     assert "--success" in css
+    # Django writes `class="collapse"` for fieldsets that fold. Tailwind has a utility with this name.
+    assert not re.search(r"visibility:\s*collapse", css)
 
 
 def test_icons_are_markup_without_the_svg_element():

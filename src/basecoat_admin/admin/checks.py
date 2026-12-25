@@ -7,6 +7,8 @@ from django.contrib.admin.checks import ModelAdminChecks
 from django.core import checks
 
 from ..domain.actions import action_names
+from ..domain.conditions import parse_condition
+from ..domain.errors import ConditionError
 
 _ACTION_OPTIONS = ("actions_list", "actions_row", "actions_detail", "actions_submit_line")
 # Names that would replace an address of Django's admin.
@@ -15,7 +17,23 @@ _TAKEN = {"add", "autocomplete", "change", "changelist", "delete", "history"}
 
 class BasecoatModelAdminChecks(ModelAdminChecks):
     def check(self, admin_obj: Any, **kwargs: Any) -> list[checks.CheckMessage]:
-        return [*super().check(admin_obj, **kwargs), *self._check_action_options(admin_obj)]
+        return [
+            *super().check(admin_obj, **kwargs),
+            *self._check_action_options(admin_obj),
+            *self._check_conditional_fields(admin_obj),
+        ]
+
+    def _check_conditional_fields(self, admin_obj: Any) -> Iterator[checks.CheckMessage]:
+        for name, expression in admin_obj.conditional_fields.items():
+            try:
+                parse_condition(expression)
+            except ConditionError as error:
+                yield checks.Error(
+                    f"'conditional_fields[{name!r}]': {error}",
+                    hint="Compare fields with values, and combine that with &&, || and !.",
+                    obj=type(admin_obj),
+                    id="basecoat_admin.E013",
+                )
 
     def _check_action_options(self, admin_obj: Any) -> Iterator[checks.CheckMessage]:
         for option in _ACTION_OPTIONS:

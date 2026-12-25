@@ -1,0 +1,14 @@
+{% load i18n basecoat_admin %}
+{% if extras.page %}
+<nav class="paginator inline-paginator" aria-label="{% blocktranslate with name=extras.title %}Pagination {{ name }}{% endblocktranslate %}">
+  <span class="paginator-count">{{ extras.page.paginator.count }} {{ inline_admin_formset.opts.verbose_name_plural }}</span>
+  <ul>
+    {% if extras.previous_url %}<li><a href="{{ extras.previous_url }}" rel="prev" class="btn" data-variant="ghost" data-size="icon-sm" aria-label="{% translate 'Previous page' %}">{% icon "chevron-left" "rtl:rotate-180" %}</a></li>{% endif %}
+    {% for number, url in extras.page_links %}
+    {% if not url %}<li class="paginator-gap" aria-hidden="true">{{ number }}</li>
+    {% else %}<li><a href="{{ url }}" class="btn" data-variant="{% if number == extras.page.number %}outline{% else %}ghost{% endif %}" data-size="sm"{% if number == extras.page.number %} aria-current="page"{% endif %}>{{ number }}</a></li>{% endif %}
+    {% endfor %}
+    {% if extras.next_url %}<li><a href="{{ extras.next_url }}" rel="next" class="btn" data-variant="ghost" data-size="icon-sm" aria-label="{% translate 'Next page' %}">{% icon "chevron-right" "rtl:rotate-180" %}</a></li>{% endif %}
+  </ul>
+</nav>
+{% endif %}

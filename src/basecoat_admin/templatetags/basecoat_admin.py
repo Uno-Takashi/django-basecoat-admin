@@ -1,5 +1,6 @@
 """`{% load basecoat_admin %}`"""
 
+import json
 from collections.abc import Iterable, Mapping
 from typing import Any
 
@@ -11,15 +12,18 @@ from django.forms import BoundField, Media
 from django.template.loader import select_template
 from django.urls import NoReverseMatch, reverse
 from django.utils.html import conditional_escape, format_html_join
+from django.utils.module_loading import import_string
 from django.utils.safestring import SafeString, mark_safe
 
 from .. import compat
 from ..adapters.icons import render_icon
+from ..adapters.inlines import InlineExtras, inline_extras
 from ..adapters.listing import list_extras, query_pairs
 from ..adapters.settings import SETTINGS_NAME, get_config
 from ..adapters.styling import kind_of, style_widget
 from ..adapters.theme import request_theme
 from ..adapters.values import RequestValues
+from ..domain.conditions import parse_condition
 from ..domain.theme import DEFAULT_STYLE, css_version, render_css
 
 register = template.Library()
@@ -289,6 +293,78 @@ def styled(field: BoundField) -> BoundField:
     if field.errors:
         field.field.widget.attrs.setdefault("aria-invalid", "true")
     return field
+
+
+@register.simple_tag
+def form_attributes(adminform: Any) -> SafeString:
+    """The options of the model admin that the styles and the script of the form need."""
+    model_admin = adminform.model_admin
+    attributes = []
+    if getattr(model_admin, "compressed_fields", False):
+        attributes.append(("data-compressed", ""))
+    if getattr(model_admin, "warn_unsaved_form", False):
+        attributes.append(("data-warn-unsaved", ""))
+    if conditions := getattr(model_admin, "conditional_fields", None):
+        parsed = {name: parse_condition(expression) for name, expression in conditions.items()}
+        attributes.append(("data-conditions", json.dumps(parsed)))
+    return format_html_join("", ' {}="{}"', attributes)
+
+
+@register.simple_tag
+def fieldset_groups(adminform: Any) -> list[dict[str, Any]]:
+    """The fieldsets in their order. Those with the class `tab` stand together, where the first one is."""
+    groups: list[dict[str, Any]] = []
+    tabs: list[dict[str, Any]] = []
+    for index, fieldset in enumerate(adminform):
+        if "tab" not in fieldset.classes.split():
+            groups.append({"fieldset": fieldset, "index": index})
+            continue
+        if not tabs:
+            groups.append({"tabs": tabs})
+        has_errors = any(line.errors() for line in fieldset)
+        tabs.append({"fieldset": fieldset, "index": index, "has_errors": has_errors, "is_open": False})
+    if tabs:
+        next((tab for tab in tabs if tab["has_errors"]), tabs[0])["is_open"] = True
+    return groups
+
+
+@register.simple_tag
+def inline_options(inline_admin_formset: Any) -> InlineExtras:
+    """The options of the theme's own inlines, with the usual values for Django's."""
+    return inline_extras(inline_admin_formset)
+
+
+@register.simple_tag(takes_context=True)
+def form_tabs(context: template.Context) -> list[dict[str, Any]]:
+    """The tabs of a form that has inlines with `tab = True`: first the form itself, then these inlines.
+
+    `inline_admin_formsets` keeps the other inlines, so a template that extends the block still works.
+    """
+    formsets = [(formset, inline_extras(formset)) for formset in context.get("inline_admin_formsets") or ()]
+    if not any(extras.is_tab for _, extras in formsets):
+        return []
+    context["inline_admin_formsets"] = [formset for formset, extras in formsets if not extras.is_tab]
+    has_errors = bool(context["adminform"].errors) or any(
+        extras.has_errors for _, extras in formsets if not extras.is_tab
+    )
+    tabs = [{"id": "form-tab", "formset": None, "extras": None, "has_errors": has_errors}]
+    tabs += [
+        {"id": extras.anchor, "formset": formset, "extras": extras, "has_errors": extras.has_errors}
+        for formset, extras in formsets
+        if extras.is_tab
+    ]
+    open_tab = next((tab for tab in tabs if tab["has_errors"]), tabs[0])
+    return [{**tab, "is_open": tab is open_tab} for tab in tabs]
+
+
+@register.simple_tag
+def readonly_contents(field: Any) -> Any:
+    """The text of a read-only field, after the function from `readonly_preprocess_fields`."""
+    contents = field.contents()
+    functions = getattr(field.model_admin, "readonly_preprocess_fields", None) or {}
+    if function := functions.get(field.field["name"]):
+        contents = (import_string(function) if isinstance(function, str) else function)(contents)
+    return contents
 
 
 @register.filter

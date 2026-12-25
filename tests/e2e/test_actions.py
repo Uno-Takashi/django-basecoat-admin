@@ -101,6 +101,7 @@ def test_dialog_without_permission_opens_the_page(goto, order, superuser):
 
 def test_button_beside_save(goto, order):
     page = goto(f"shop/order/{order.pk}/change/")
+    page.get_by_role("tab", name="Notes").click()
     page.locator("#id_note").fill("Gift")
     page.get_by_role("button", name="Save and mark as paid").click()
     expect(page.get_by_text("is saved and paid")).to_be_visible()

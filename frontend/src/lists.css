@@ -275,10 +275,10 @@
     }
   }
 
-  .list-before {
+  .list-before > :last-child {
     @apply mb-4;
   }
-  .list-after {
+  .list-after > :first-child {
     @apply mt-4;
   }
 
@@ -302,12 +302,11 @@
   .drag-handle {
     @apply text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 cursor-grab touch-none rounded-md p-1.5 outline-none focus-visible:ring-3;
   }
+  .dragging .drag-handle {
+    @apply cursor-grabbing;
+  }
   #result_list tr.dragging {
     @apply bg-muted;
-
-    .drag-handle {
-      @apply cursor-grabbing;
-    }
   }
   .row-sections {
     @apply hover:bg-transparent;
