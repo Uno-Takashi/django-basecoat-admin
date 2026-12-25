@@ -3,6 +3,7 @@
 import pytest
 from django import forms
 from django.http import QueryDict
+from django.template import engines
 from example.shop.models import Category, Product
 
 from basecoat_admin.adapters.styling import style_widget
@@ -83,6 +84,29 @@ def test_array_with_choices():
     assert '<option value="b" selected>B</option>' in html
     assert '<option value="">' in html
     assert 'type="number"' in render(ArrayWidget(forms.NumberInput), [1])
+
+
+class ArrayFormField(forms.CharField):
+    """Joins the values like the form field of PostgreSQL's `ArrayField`, which needs psycopg."""
+
+    def prepare_value(self, value):
+        return ",".join(map(str, value)) if isinstance(value, list) else value
+
+    def to_python(self, value):
+        return value
+
+
+@pytest.mark.parametrize("submitted", [False, True])
+def test_array_keeps_values_with_a_comma(submitted):
+    class Form(forms.Form):
+        tags = ArrayFormField(widget=ArrayWidget)
+
+    stored, sent = ["new", "a,b"], ["c,d", ""]
+    form = Form({"tags": sent} if submitted else None, initial={"tags": stored})
+    template = engines["django"].from_string("{% load basecoat_admin %}{{ form.tags|styled }}")
+    assert values(template.render({"form": form})) == (["c,d"] if submitted else stored)
+    # Without values
+    assert values(template.render({"form": Form()})) == []
 
 
 def test_answer_of_an_array():

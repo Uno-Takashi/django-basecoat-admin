@@ -316,6 +316,8 @@ def default_submit_name(context: template.Context) -> str:
 def styled(field: BoundField) -> BoundField:
     """The field with Basecoat's classes on its widget."""
     style_widget(field.field.widget)
+    if bind := getattr(field.field.widget, "bind", None):
+        bind(field)
     if field.errors:
         field.field.widget.attrs.setdefault("aria-invalid", "true")
     return field

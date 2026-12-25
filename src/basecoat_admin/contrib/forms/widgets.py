@@ -2,6 +2,7 @@ import json
 from typing import Any
 
 from django import forms
+from django.forms import BoundField
 from django.utils.translation import gettext
 
 
@@ -20,7 +21,15 @@ class ArrayWidget(forms.MultiWidget):
         self.as_json = as_json
         self.choices = kwargs.pop("choices", None)
         self.widget_class = widget_class
+        self.values: list[Any] | None = None
         super().__init__([self._part()], attrs=kwargs.pop("attrs", None))
+
+    def bind(self, field: BoundField) -> None:
+        """Take the values from the form: `ArrayField` joins them with commas, even if one has a comma."""
+        value = field.initial
+        if field.form.is_bound:
+            value = field.field.bound_data(field.data, value)
+        self.values = value if isinstance(value, list) and not self.as_json else None
 
     def _part(self) -> forms.Widget:
         if self.widget_class is not None:
@@ -41,7 +50,7 @@ class ArrayWidget(forms.MultiWidget):
         return list(value or ())
 
     def get_context(self, name: str, value: Any, attrs: dict[str, Any] | None) -> dict[str, Any]:
-        values = self.decompress(value)
+        values = self.decompress(value) if self.values is None else self.values
         styled = self.widgets[0].attrs
         self.widgets = [self._part() for _ in range(max(len(values), 1))]
         for widget in self.widgets:
