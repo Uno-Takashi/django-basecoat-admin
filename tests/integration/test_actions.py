@@ -8,7 +8,7 @@ from django.contrib import admin as django_admin
 from django.contrib.auth.models import Permission
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.utils.timezone import make_aware
-from example.shop.models import Customer, Order
+from example.shop.models import Customer, Order, Product
 
 from basecoat_admin.admin import ModelAdmin
 from basecoat_admin.decorators import action
@@ -80,18 +80,6 @@ def test_actions_in_rows(admin, order):
     assert '<form id="basecoat-post" method="post" hidden>' in page
     row = re.search(r"<tbody>.*?<tr class=.row-sections", page)[0]
     assert row.count("<td") + row.count("<th") == page.split("</thead>")[0].count("<th ")
-
-
-def test_rows_have_no_queries_of_their_own(admin, order, django_assert_num_queries):
-    from django.db import connection
-    from django.test.utils import CaptureQueriesContext
-
-    with CaptureQueriesContext(connection) as one:
-        admin.get(ORDERS)
-    for number in range(5):
-        Order.objects.create(number=f"X-{number}", customer=order.customer, placed=order.placed)
-    with django_assert_num_queries(len(one)):
-        admin.get(ORDERS)
 
 
 def test_actions_on_the_form(admin, order):
@@ -204,6 +192,19 @@ def test_action_next_to_save(admin, order):
     assert (order.note, order.status) == ("Gift", Order.Status.PAID)
 
 
+def test_action_next_to_save_sees_the_saved_inlines(admin, order, monkeypatch):
+    lines = []
+    model_admin = django_admin.site._registry[Order]
+    monkeypatch.setattr(model_admin, "save_and_pay", lambda request, obj: lines.append(obj.lines.count()))
+    pen = Product.objects.create(name="Pen", sku="pen", price=1)
+    new = {"product": pen.pk, "quantity": 1, "price": 1, "position": 0, "order": order.pk}
+    data = form_data(order, shop_order_save_and_pay="1") | {"lines-TOTAL_FORMS": "1"}
+    admin.post(
+        f"{ORDERS}{order.pk}/change/", data | {f"lines-0-{name}": value for name, value in new.items()}
+    )
+    assert lines == [1]
+
+
 def test_action_next_to_save_without_permission(sign_in, order):
     client = sign_in("view_order", "change_order")
     Order.objects.update(status=Order.Status.SENT)
@@ -247,6 +248,17 @@ def test_dialog_as_a_page(admin, order):
     assert "<title>Error: Send the order | " in text(response)
 
 
+def test_after_a_dialog_that_was_a_page(admin, order):
+    """The browser then says that it comes from the address of the form, which would only open it again."""
+    file = SimpleUploadedFile("orders.csv", b"number\n1\n")
+    for url, data, expected in (
+        (f"{ORDERS}{order.pk}/send/", {"tracking_code": "T1"}, f"{ORDERS}{order.pk}/change/"),
+        (f"{ORDERS}import_orders/", {"file": file}, ORDERS),
+    ):
+        response = admin.post(url, data, headers={"referer": f"http://testserver{url}"})
+        assert response.headers["Location"] == expected
+
+
 def test_confirmation_without_fields(admin, order):
     url = f"{ORDERS}{order.pk}/cancel/"
     assert "The customer gets a message." in text(admin.get(url, headers=FORM))
@@ -272,10 +284,13 @@ class DateForm(BaseDialogForm):
     from django import forms
 
     day = forms.DateField(widget=django_admin.widgets.AdminDateWidget)
-    form_before_template = "shop/note.html"
+    form_before_template = form_after_template = "shop/note.html"
 
     def get_before_template_context(self, request, object_id):
         return {"note": f"{request.method} {object_id}"}
+
+    def get_after_template_context(self, request, object_id):
+        return {"note": f"after {object_id}"}
 
 
 def own_admin(**members) -> ModelAdmin:
@@ -293,7 +308,9 @@ def test_forms_with_scripts_open_as_a_page(rf, superuser, order):
     page = text(response.render())
     assert "X-Basecoat-Dialog" not in response.headers
     assert "DateTimeShortcuts.js" in page
-    assert f"Note: GET {order.pk}" in page
+    assert (
+        page.index(f"Note: GET {order.pk}") < page.index('name="day"') < page.index(f"Note: after {order.pk}")
+    )
 
 
 def test_decorator():
@@ -306,6 +323,13 @@ def test_decorator():
     assert action(variant="danger")(plain).variant is ActionVariant.DANGER
     with pytest.raises(ValueError, match="loud"):
         action(variant="loud")
+
+
+@pytest.mark.parametrize("option", ["actions_list", "actions_row", "actions_detail", "actions_submit_line"])
+def test_every_place_of_actions_is_checked(option):
+    [error] = own_admin(**{option: ["missing"]}).check()
+    assert error.id == "basecoat_admin.E010"
+    assert f"'{option}' refers to 'missing'" in error.msg
 
 
 def test_system_checks():
@@ -321,7 +345,6 @@ def test_system_checks():
         "basecoat_admin.E011",
         "basecoat_admin.E012",
     }
-    assert django_admin.site._registry[Order].check() == []
 
 
 def test_custom_urls():

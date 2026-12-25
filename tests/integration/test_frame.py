@@ -6,7 +6,6 @@ import pytest
 from django import VERSION
 from django.contrib.admin.models import CHANGE, LogEntry
 from django.contrib.auth.models import Permission
-from django.urls import reverse
 
 INLINE_HANDLER = re.compile(r"<[^>]+\son[a-z]+\s*=", re.IGNORECASE)
 INLINE_STYLE = re.compile(r"<[^>]+\sstyle\s*=", re.IGNORECASE)
@@ -55,7 +54,6 @@ def test_login(client, superuser):
 
 
 def test_password_change(admin):
-    assert "Your new password" not in text(admin.get("/admin/password_change/done/"))
     html = text(admin.post("/admin/password_change/", {"old_password": "nope"}))
     assert html.count('data-invalid="true"') == 3
     done = admin.post(
@@ -63,6 +61,7 @@ def test_password_change(admin):
         {"old_password": "secret", "new_password1": "Xk29-fjQ1", "new_password2": "Xk29-fjQ1"},
     )
     assert done.headers["Location"] == "/admin/password_change/done/"
+    assert "Your password was changed." in text(admin.get(done.headers["Location"]))
 
 
 def test_messages_have_a_tone(admin):
@@ -84,7 +83,8 @@ def test_view_only_models(client, django_user_model, db):
     clerk.user_permissions.add(Permission.objects.get(codename="view_book"))
     client.force_login(clerk)
     html = text(client.get("/admin/"))
-    assert "View" in html
+    assert "</svg>View</a>" in html
+    assert "</svg>Change</a>" not in html
     assert "/admin/library/book/add/" not in html
 
 
@@ -121,8 +121,12 @@ def test_right_to_left(admin):
 
 
 @pytest.mark.parametrize("url", ["/admin/", "/admin/library/", "/admin/login/", "/admin/password_change/"])
-def test_nothing_is_inline(admin, client, url):
-    html = text(admin.get(url))
+def test_nothing_is_inline(admin, url):
+    if "login" in url:
+        admin.logout()
+    response = admin.get(url)
+    assert response.status_code == 200
+    html = text(response)
     assert not INLINE_HANDLER.search(html)
     assert not INLINE_STYLE.search(html)
     assert "<style" not in html
@@ -136,9 +140,3 @@ def test_every_asset_has_the_nonce(admin):
     tags = re.findall(r"<(?:script|link)[^>]*>", text(response))
     assert tags
     assert all(f'nonce="{nonce}"' in tag for tag in tags)
-
-
-def test_logout_page(admin):
-    response = admin.post(reverse("admin:logout"))
-    assert "Log in again" in text(response)
-    assert 'id="sidebar"' not in text(response)

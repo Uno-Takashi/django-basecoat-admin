@@ -51,7 +51,7 @@ Inline options: `tab`, `collapsible`, `ordering_field`, `hide_ordering_field`, `
 ## Templates
 
 `{% load basecoat_admin %}`: `icon`, `component` ... `endcomponent`, `capture` ... `endcapture`, `nonce`, `media_with_nonce`,
-`tab_list`.
+`tab_list`, and the filter `styled` for form fields.
 
 Components in `basecoat_admin/components/`: `button`, `card`, `chart/bar`, `chart/line`, `container`, `flex`, `icon`,
 `link`, `navigation`, `progress`, `separator`, `table`, `text`, `title`, `tracker`.

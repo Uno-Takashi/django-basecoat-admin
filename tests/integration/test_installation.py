@@ -1,7 +1,6 @@
 import pytest
 from django.apps import apps
 from django.contrib import admin
-from django.contrib.admin import AdminSite
 from django.core import checks
 
 from basecoat_admin.checks import check_installation, check_settings
@@ -62,10 +61,6 @@ def test_settings_are_checked(configure):
 
 def test_no_settings_are_fine():
     assert check_settings(None) == []
-
-
-def test_a_plain_site_can_live_beside_the_theme():
-    assert AdminSite("other").name == "other"
 
 
 @pytest.mark.parametrize(

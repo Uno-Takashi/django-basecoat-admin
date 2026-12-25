@@ -5,6 +5,7 @@ import re
 import pytest
 from django import VERSION
 from django.contrib import admin as django_admin
+from django.template import Context, Template
 from example.library.models import Author, Book, Genre
 
 LIST = "/admin/library/book/"
@@ -170,6 +171,25 @@ def test_tabs(admin, configure, db):
     assert re.search(r'<a href="/admin/library/author/" aria-current="page">All authors</a>', html)
     assert "All authors" not in text(admin.get("/admin/library/genre/"))
     assert "All authors" not in text(admin.get("/admin/library/author/?_popup=1"))
+
+
+def test_tabs_on_forms_and_own_pages(admin, superuser, rf, configure):
+    link = {"title": "All genres", "link": "/admin/library/genre/"}
+    configure(
+        TABS=[
+            {"models": [{"name": "library.genre", "detail": True}], "items": [link]},
+            {"page": "report", "items": [{"title": "By week", "link": "/week/"}]},
+        ]
+    )
+    assert "All genres" in text(admin.get("/admin/library/genre/add/"))
+    assert "All genres" not in text(admin.get("/admin/library/author/add/"))
+    request = rf.get("/week/")
+    request.user = superuser
+    context = Context(django_admin.site.each_context(request))
+    page = Template('{% load basecoat_admin %}{% tab_list "report" %}').render(context)
+    assert '<a href="/week/" aria-current="page">By week</a>' in page
+    assert "All genres" not in page
+    assert "By week" not in Template('{% load basecoat_admin %}{% tab_list "x" %}').render(context)
 
 
 def test_the_list_without_permission_to_add(client, django_user_model, books):

@@ -223,9 +223,6 @@ class AutocompleteSelectFilter(FormFieldFilter, admin.RelatedFieldListFilter):
     def field_choices(self, field: Any, request: HttpRequest, model_admin: Any) -> list[tuple[Any, Any]]:
         return []
 
-    def value(self) -> Any:
-        return _chosen(self.used_parameters.get(self.lookup_kwarg), self.multiple)
-
     @cached_property
     def widget(self) -> Any:
         attrs = {"aria-label": self.title}
@@ -287,9 +284,6 @@ class FieldTextFilter(FormFieldFilter, admin.FieldListFilter):
 
     def expected_parameters(self) -> list[str]:
         return [self.lookup_kwarg]
-
-    def value(self) -> str | None:
-        return _chosen(self.used_parameters.get(self.lookup_kwarg))
 
     def get_fields(self, changelist: Any = None) -> dict[str, forms.Field]:
         widget = forms.TextInput({"aria-label": self.title})

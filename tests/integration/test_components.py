@@ -7,7 +7,6 @@ from decimal import Decimal
 import pytest
 from django.contrib.auth.models import Permission
 from django.template import Context, Template, TemplateSyntaxError
-from django.template.loader import get_template
 from django.views import View
 
 from basecoat_admin.components import BaseComponent, register_component
@@ -62,6 +61,7 @@ def test_the_name_may_be_a_variable():
         '{% component "a.html" with %}{% endcomponent %}',
         '{% component "a.html" title="x" %}{% endcomponent %}',
         "{% capture name %}{% endcapture %}",
+        "{% capture %}{% endcapture %}",
     ],
 )
 def test_wrong_tags(source):
@@ -252,10 +252,3 @@ def test_own_page_needs_a_place(rf):
 
     with pytest.raises(TypeError, match="admin_site"):
         Lost.as_view()(rf.get("/"))
-
-
-def test_every_component_of_the_contract_exists():
-    names = """button card chart/bar chart/line container flex icon link navigation progress separator table
-        text title tracker"""
-    for name in names.split():
-        assert get_template(f"basecoat_admin/components/{name}.html")

@@ -225,6 +225,8 @@ class ActionsMixin:
         super().save_related(request, form, formsets, change)
         if not change:
             return
+        # What `get_queryset` has prefetched is from before the inlines were saved.
+        form.instance._prefetched_objects_cache = {}
         for name, spec in self.get_actions_submit_line(request, form.instance).items():
             if spec.name in request.POST:
                 self._action_method(name)(request, form.instance)

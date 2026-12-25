@@ -30,7 +30,7 @@ def test_colours_are_accepted(value, expected):
         "</style>",
         "",
         "expression(1)",
-        "red\n"[:-1] + ";",
+        "red;",
     ],
 )
 def test_anything_else_is_refused(value):
@@ -58,6 +58,24 @@ def test_text_on_the_accent_is_readable(accent, mode):
     assert contrast(tokens["primary"], tokens["primary-foreground"]) >= 4.5
 
 
+def test_base_sets_everything_but_primary():
+    slate = PALETTES["slate"]
+    theme = build_theme(base="slate", accent="blue")
+    assert theme.light["primary"] == PALETTES["blue"]["600"]
+    assert (theme.light["background"], theme.light["foreground"]) == ("#ffffff", slate["950"])
+    assert (theme.dark["background"], theme.dark["foreground"]) == (slate["950"], slate["50"])
+    assert theme.light["muted-foreground"] == f"color-mix(in oklab, {slate['500']} 60%, {slate['600']})"
+    own = build_theme(colors={"base": {"950": "#111111", "200": "#cccccc"}})
+    assert (own.light["foreground"], own.light["border"], own.dark["background"]) == (
+        "#111111",
+        "#cccccc",
+        "#111111",
+    )
+    # Steps that are missing stay as the style has them.
+    assert "muted-foreground" not in own.light
+    assert "primary" not in own.light
+
+
 def test_own_scales():
     theme = build_theme(
         colors={"primary": {600: "10 20 30", "500": "#abcdef", 50: "#ffffff", 950: "#000000"}}
@@ -80,7 +98,8 @@ def test_stylesheet():
         build_theme(tokens={"light": {"primary": "#111111"}, "dark": {"primary": "#eeeeee"}}, radius="0")
     )
     assert css == ":root{--primary:#111111;--radius:0;}.dark{--primary:#eeeeee;}"
-    assert css_version(css) == css_version(css)
+    # The same in every process, because one may answer for the page and another one for the stylesheet.
+    assert css_version(css) == "9cc2a3f4f1be"
     assert css_version(css) != css_version("")
 
 
@@ -92,6 +111,7 @@ def test_stylesheet():
         {"radius": "1rem;}"},
         {"tokens": {"light": {"bad name": "red"}}},
         {"tokens": {"light": {"x{}": "red"}}},
+        {"tokens": {"light": {"x\n": "red"}}},
     ],
 )
 def test_mistakes_are_reported(settings):

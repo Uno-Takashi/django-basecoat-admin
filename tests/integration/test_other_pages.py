@@ -187,6 +187,7 @@ def test_password_reset(client, superuser):
 def test_logout(admin):
     page = text(admin.post("/admin/logout/"))
     assert "Thanks for spending some quality time" in page
+    assert "Log in again" in page
     assert 'id="sidebar"' not in page
 
 

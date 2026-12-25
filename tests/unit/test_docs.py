@@ -116,9 +116,41 @@ def test_every_component_is_described():
         assert f"`{template.relative_to(folder).as_posix()}`" in text("components.md"), template
 
 
-def test_every_public_module_is_in_the_contract():
-    contract = (ROOT / "specs/001-basecoat-admin-theme/contracts/public-api.md").read_text()
-    for module, names in re.findall(r"^\| `(basecoat_admin[\w.]*)` \| (.+) \|$", contract, re.MULTILINE):
+CONTRACT = (ROOT / "specs/001-basecoat-admin-theme/contracts/public-api.md").read_text()
+
+
+def test_what_the_contract_names_exists():
+    rows = re.findall(r"^\| `(basecoat_admin[\w.]*)` \| (.+) \|$", CONTRACT, re.MULTILINE)
+    assert len(rows) > 10
+    for module, names in rows:
         loaded = importlib.import_module(module)
         for name in re.findall(r"`([A-Za-z_]+)`", re.sub(r"\(.*?\)", "", names)):
             assert hasattr(loaded, name), f"{module}.{name}"
+
+
+def test_the_contract_is_complete():
+    from basecoat_admin import widgets
+    from basecoat_admin.admin import ModelAdmin, StackedInline
+    from basecoat_admin.contrib.filters import admin as filters
+    from basecoat_admin.contrib.forms import widgets as more_widgets
+
+    names = set(re.findall(r"`([\w/]+)`", CONTRACT))
+    model_admin, inlines = (
+        set(re.findall(r"`(\w+)`", re.search(rf"^{title} options:(.*?)\n\n", CONTRACT, re.M | re.S)[1]))
+        for title in ("`ModelAdmin`", "Inline")
+    )
+    assert own_options(ModelAdmin) == model_admin
+    assert own_options(StackedInline) == inlines
+    assert DEFAULTS.keys() <= names
+    components = PACKAGE / "templates" / "basecoat_admin" / "components"
+    assert {
+        path.relative_to(components).with_suffix("").as_posix() for path in components.rglob("*.html")
+    } <= names
+    for module in (widgets, more_widgets):
+        public = {
+            name
+            for name, value in vars(module).items()
+            if inspect.isclass(value) and value.__module__ == module.__name__
+        }
+        assert {name for name in public if not name.startswith("_")} <= names, module.__name__
+    assert filters.__name__ in CONTRACT

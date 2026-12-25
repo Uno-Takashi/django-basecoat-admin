@@ -2,6 +2,7 @@ import datetime
 
 import pytest
 from django.utils.timezone import make_aware
+from example.shop.admin import OrderLineInline
 from example.shop.models import Customer, Order, OrderLine, Product, Subscription
 from playwright.sync_api import expect
 
@@ -43,6 +44,21 @@ def test_order_of_rows(goto, order):
     page.get_by_role("button", name="Save and continue editing").click()
     expect(page.get_by_text("was changed successfully")).to_be_visible()
     assert products(order) == ["Knife", "Lamp", "Teapot"]
+
+
+def test_rows_of_a_page_exchange_their_numbers(goto, order, monkeypatch):
+    monkeypatch.setattr(OrderLineInline, "per_page", 2)
+    pen = Product.objects.create(name="Pen", sku="pen", price=1)
+    OrderLine.objects.create(order=order, product=pen, price=1, position=3)
+    for line in order.lines.all():
+        line.position = 10 + line.position * 10
+        line.save()
+    page = goto(f"shop/order/{order.pk}/change/?lines-page=2")
+    page.get_by_role("button", name="Move: 1 × Pen").press("ArrowUp")
+    page.get_by_role("button", name="Save and continue editing").click()
+    expect(page.get_by_text("was changed successfully")).to_be_visible()
+    lines = [(line.product.name, line.position) for line in order.lines.all()]
+    assert lines == [("Teapot", 10), ("Lamp", 20), ("Pen", 30), ("Knife", 40)]
 
 
 def test_order_after_a_mistake(goto, order):

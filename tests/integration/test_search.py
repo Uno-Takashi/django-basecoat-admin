@@ -3,8 +3,9 @@
 import re
 
 import pytest
+from django.contrib import admin as django_admin
 from django.contrib.auth.models import Permission
-from example.shop.models import Customer, Product
+from example.shop.models import Customer, Order, OrderLine, Product
 
 from basecoat_admin.dataclasses import SearchResult
 
@@ -67,6 +68,27 @@ def test_only_what_the_user_may_see(clerk, records, configure):
     assert [title for title, *_ in results(client, "tea")] == ["Teapot"]
     assert [title for title, *_ in results(client, "shop")] == ["Products"]
     assert results(client, "customer") == []
+
+
+def test_records_come_from_the_queryset_of_the_admin(admin, db, configure, monkeypatch):
+    configure(COMMAND={"search_models": ["shop.product"]})
+    Product.objects.bulk_create(Product(name=f"Tea {n:02}", sku=f"T{n:02}", price=1) for n in range(25))
+    model_admin = django_admin.site._registry[Product]
+    monkeypatch.setattr(model_admin, "get_queryset", lambda request: Product.objects.exclude(sku="T00"))
+    found = [title for title, *_ in results(admin, "tea")]
+    assert len(found) == 20
+    assert "Tea 00" not in found
+    assert results(admin, "tea 00") == []
+
+
+def test_a_record_is_found_once(admin, records, configure, monkeypatch):
+    customer, teapot = records
+    order = Order.objects.create(number="N1", customer=customer, placed="2026-01-01T00:00Z")
+    for product in (teapot, Product.objects.create(name="Tea cup", sku="T2", price=1)):
+        OrderLine.objects.create(order=order, product=product, price=1)
+    monkeypatch.setattr(django_admin.site._registry[Order], "search_fields", ["lines__product__name"])
+    configure(COMMAND={"search_models": ["shop.order"]})
+    assert [title for title, *_ in results(admin, "tea")] == ["N1"]
 
 
 def test_own_results(admin, configure):

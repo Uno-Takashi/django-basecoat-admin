@@ -94,6 +94,8 @@ def test_choices(admin, shop, option, filter_class, query, expected):
     ],
 )
 def test_related_objects(admin, shop, option, filter_class, query, expected):
+    garden = Category.objects.create(name="Garden", position=9)
+    Product.objects.create(name="Hose", sku="Hose", category=garden, price=1)
     option(Product, list_filter=[("category", filter_class)])
     ids = "&".join(f"category__id__exact={Category.objects.get(name=name).pk}" for name in query)
     response = admin.get(f"{PRODUCTS}?{ids}")
@@ -175,14 +177,15 @@ def own(base, **attributes):
     ("base", "query", "expected"),
     [
         (filters.RadioFilter, "size=l", ["Lamp"]),
-        (filters.RadioFilter, "size=", ["Cup", "Lamp", "Pen"]),
+        (filters.RadioFilter, "size=", ["Cup", "Hose", "Lamp", "Pen"]),
         (filters.DropdownFilter, "size=s", ["Cup", "Pen"]),
         (filters.CheckboxFilter, "size=s&size=l", ["Cup", "Lamp", "Pen"]),
-        (filters.CheckboxFilter, "", ["Cup", "Lamp", "Pen"]),
+        (filters.CheckboxFilter, "", ["Cup", "Hose", "Lamp", "Pen"]),
         (filters.MultipleDropdownFilter, "size=l", ["Lamp"]),
     ],
 )
 def test_own_filters(admin, shop, option, base, query, expected):
+    Product.objects.create(name="Hose", sku="Hose", price=1)  # Has no size.
     option(Product, list_filter=[own(base)])
     assert found(admin.get(f"{PRODUCTS}?{query}")) == expected
     page = text(admin.get(f"{PRODUCTS}?{query}&_facets=True"))

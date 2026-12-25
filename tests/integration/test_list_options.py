@@ -7,6 +7,7 @@ import pytest
 from django.contrib import admin as django_admin
 from django.db.models import ImageField
 from django.db.models.fields.files import ImageFieldFile
+from django.utils.safestring import mark_safe
 from django.utils.timezone import make_aware
 from example.shop.models import Category, Customer, Order, OrderLine, Payment, Product
 
@@ -56,14 +57,19 @@ def test_sections(admin, order):
     assert "row-sections" not in text(admin.get(f"{ORDERS}?_popup=1"))
 
 
-def test_sections_cost_no_queries_per_row(admin, order, django_assert_num_queries):
+def test_rows_have_no_queries_of_their_own(admin, order, django_assert_num_queries):
     from django.db import connection
     from django.test.utils import CaptureQueriesContext
 
     with CaptureQueriesContext(connection) as one:
         admin.get(ORDERS)
     for number in range(4):
-        Order.objects.create(number=f"X-{number}", customer=order.customer, placed=order.placed)
+        customer = Customer.objects.create(
+            name=f"C{number}", email=f"{number}@example.com", joined="2026-01-01"
+        )
+        other = Order.objects.create(number=f"X-{number}", customer=customer, placed=order.placed)
+        product = Product.objects.create(name=f"P{number}", sku=f"P{number}", price=1)
+        OrderLine.objects.create(order=other, product=product, price=1)
     with django_assert_num_queries(len(one)):
         admin.get(ORDERS)
 
@@ -212,6 +218,7 @@ def test_cells(admin, order):
         ({"header": True}, ["Ann"], '<span class="display-header"><span><strong>Ann</strong></span></span>'),
         ({"dropdown": True}, {"title": "None", "items": []}, "None"),
         ({"wrapper_class": "wide"}, "x", '<div class="wide">x</div>'),
+        ({"boolean": True}, False, "False"),  # Django draws the icon.
         ({"label": True}, "", None),
         ({"label": True}, 0, '<span class="badge" data-variant="secondary">0</span>'),
         ({"label": True}, None, None),
@@ -236,6 +243,13 @@ def test_display_header_with_a_picture():
     assert "small" not in html
 
 
+def test_display_dropdown_with_finished_html():
+    value = {"title": "More", "content": mark_safe("<p>Own</p>"), "items": [{"title": "unused"}]}
+    html = str(display(dropdown=True)(lambda: value)())
+    assert "<p>Own</p>" in html
+    assert "unused" not in html
+
+
 def test_display_keeps_the_options_of_django():
     @display(description="Name", ordering="name", empty_value="none", label=True)
     def name(self, obj):
@@ -247,6 +261,7 @@ def test_display_keeps_the_options_of_django():
         "none",
     )
     assert name.__doc__ == "Docs."
+    assert display(boolean=True)(lambda: True).boolean is True
     with pytest.raises(ValueError, match="mutually exclusive"):
         display(boolean=True, empty_value="none")
     with pytest.raises(ValueError, match="only one of"):
