@@ -8,6 +8,7 @@ dynamic = ["version", "readme"]
 description = "A Django admin theme built on Basecoat, with the features of a modern admin"
 license = "MIT"
 license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
+authors = [{ name = "Uno-Takashi" }]
 requires-python = ">=3.12"
 dependencies = ["django>=5.2"]
 keywords = ["django", "admin", "theme", "basecoat", "shadcn", "tailwind"]
@@ -68,7 +69,22 @@ substitutions = [
 packages = ["src/basecoat_admin"]
 
 [tool.hatch.build.targets.sdist]
-include = ["src", "tests", "frontend/src", "frontend/*.mjs", "frontend/package*.json", "docs", "specs", ".specify/memory", "scripts", "noxfile.py", "README.md", "LICENSE", "THIRD_PARTY_NOTICES.md", "CHANGELOG.md"]
+include = [
+    "/src",
+    "/tests",
+    "/frontend/src",
+    "/frontend/*.mjs",
+    "/frontend/package*.json",
+    "/docs",
+    "/specs",
+    "/.specify/memory/constitution.md",
+    "/scripts",
+    "/noxfile.py",
+    "/README.md",
+    "/LICENSE",
+    "/THIRD_PARTY_NOTICES.md",
+    "/CHANGELOG.md",
+]
 
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "example.settings"

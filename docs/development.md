@@ -117,8 +117,9 @@ once: under *Publishing* in the account, add a pending publisher with the projec
 [TestPyPI](https://test.pypi.org/manage/account/publishing/) with the environment `testpypi`.
 
 1. In a pull request, set the version in `src/basecoat_admin/__init__.py`, date its entry in `CHANGELOG.md` as
-   `## 0.1.0 (2026-01-31)`, and correct the status and the installation in `README.md`.
-2. To try it, start the workflow by hand (`gh workflow run release.yml`). It publishes to TestPyPI.
+   `## 0.1.0 (2026-01-31)`, and correct what `README.md` says about the status and the installation.
+2. To rehearse, start the workflow by hand: `gh workflow run release.yml` builds and checks the files, and with
+   `-f testpypi=true` it also publishes them to TestPyPI.
 3. When CI on `main` has passed, publish a release: `gh release create v0.1.0 --target main --title 0.1.0`.
 
 The workflow stops before publishing when the tag, the version and the changelog differ, or when CI has not passed on `main`
