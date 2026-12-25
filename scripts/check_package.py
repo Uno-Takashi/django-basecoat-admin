@@ -9,6 +9,7 @@ import os
 import re
 import subprocess
 import sys
+from importlib.metadata import metadata
 from pathlib import Path
 
 PRODUCTION = """
@@ -75,6 +76,9 @@ def main() -> None:
     assert "site-packages" in basecoat_admin.__file__, (
         f"This is not the installed package: {basecoat_admin.__file__}"
     )
+    description = metadata("django-basecoat-admin").get_payload()
+    assert "](https://" in description
+    assert not re.search(r"\]\((?!http)", description), "The page on PyPI has a link into the repository"
     client = Client()
     login = client.get("/admin/login/")
     assert login.status_code == 200
