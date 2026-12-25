@@ -44,9 +44,13 @@ publishes it to <https://uno-takashi.github.io/django-basecoat-admin/> once all 
 | `uv run pytest -m "not e2e"` | Without the browser |
 | `uv run nox` | All ten combinations of Django and Python, against the built package |
 | `uv run nox -t django-6.1` | One Django with all its Python versions |
+| `uv run nox -s coverage` | One coverage report from all versions that `nox` has run, in `build/coverage` |
 | `uv run nox -s e2e` | The browser tests on Django 5.2 and 6.1 |
 | `uv run nox -s package` | The wheel in a new, empty project, with `collectstatic` and hashed file names |
 | `uv run ruff check . && uv run ruff format --check .` | Style |
+
+CI fails when the tests reach less than 95 % of the lines and branches. The browser tests do not count. The
+[report of `main`](https://uno-takashi.github.io/django-basecoat-admin/coverage/) is published with the preview.
 
 The browser tests include an accessibility check with axe. Every test fails when a page reports an error in the console.
 
