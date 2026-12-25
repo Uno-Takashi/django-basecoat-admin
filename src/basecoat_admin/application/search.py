@@ -2,12 +2,14 @@
 
 from collections.abc import Iterable
 from dataclasses import dataclass
+from itertools import islice
 from typing import Any
 
 from ..domain.search import SearchResult, match_models
 from .ports import ModelCatalogue, Values
 
 LIMIT_PER_SOURCE = 20
+LIMIT_OF_RECORDS = 100
 
 
 @dataclass(frozen=True, slots=True)
@@ -29,5 +31,8 @@ class SearchAdmin:
         enabled = self.values.resolve(search_models)
         if enabled:
             only: Iterable[str] | None = None if enabled is True else [str(name).lower() for name in enabled]
-            results.extend(self.catalogue.search_records(term, only, LIMIT_PER_SOURCE))
+            # The catalogue asks one model after the other, so enough results spare the other queries.
+            results.extend(
+                islice(self.catalogue.search_records(term, only, LIMIT_PER_SOURCE), LIMIT_OF_RECORDS)
+            )
         return results

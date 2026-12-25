@@ -10339,6 +10339,16 @@
     > .breadcrumb {
       min-width: 0px;
       flex: 1;
+      li + li[aria-current] {
+        @media (width < 40rem) {
+          display: none;
+        }
+      }
+      li:has(+ li[aria-current])::after {
+        @media (width < 40rem) {
+          display: none;
+        }
+      }
     }
   }
   .header-tools {
@@ -10349,6 +10359,82 @@
     gap: var(--spacing);
     .badge {
       margin-inline-end: var(--spacing);
+    }
+  }
+  .command-button {
+    margin-inline-end: var(--spacing);
+    color: var(--color-muted-foreground);
+    @media (width < 48rem) {
+      width: calc(var(--spacing) * 8);
+      height: calc(var(--spacing) * 8);
+    }
+    @media (width < 48rem) {
+      border-color: transparent !important;
+    }
+    @media (width < 48rem) {
+      background-color: transparent !important;
+    }
+    @media (width < 48rem) {
+      padding-inline: 0px;
+    }
+    @media (width < 48rem) {
+      --tw-shadow: 0 0 #0000 !important;
+      box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow) !important;
+    }
+    @media (width >= 48rem) {
+      min-width: calc(var(--spacing) * 44);
+    }
+    @media (width >= 48rem) {
+      justify-content: flex-start;
+    }
+    > span {
+      @media (width < 48rem) {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+        border-width: 0;
+      }
+    }
+    > .kbd {
+      margin-inline-start: auto;
+      @media (width < 48rem) {
+        display: none;
+      }
+    }
+    @media (scripting: none) {
+      display: none;
+    }
+  }
+  @media (width >= 40rem) {
+    .command-dialog > .command {
+      max-width: var(--container-xl);
+    }
+  }
+  .command-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .command-description {
+    margin-inline-start: auto;
+    flex-shrink: 0;
+    padding-inline-start: calc(var(--spacing) * 3);
+    font-size: var(--text-xs);
+    line-height: var(--tw-leading, var(--text-xs--line-height));
+    color: var(--color-muted-foreground);
+  }
+  .command [role="option"] {
+    width: 100%;
+  }
+  .command-dialog[aria-busy="true"] .command > header svg {
+    animation: var(--animate-pulse);
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
     }
   }
   .user-name {

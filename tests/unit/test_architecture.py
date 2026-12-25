@@ -13,6 +13,7 @@ STANDARD_LIBRARY = {
     "dataclasses",
     "enum",
     "hashlib",
+    "itertools",
     "math",
     "re",
     "typing",

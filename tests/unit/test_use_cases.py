@@ -1,6 +1,6 @@
 """The use cases with plain Python stand-ins for the ports."""
 
-from basecoat_admin.application.search import LIMIT_PER_SOURCE, SearchAdmin
+from basecoat_admin.application.search import LIMIT_OF_RECORDS, LIMIT_PER_SOURCE, SearchAdmin
 from basecoat_admin.application.shell import Shell
 from basecoat_admin.domain.navigation import Location
 from basecoat_admin.domain.search import SearchResult
@@ -107,6 +107,20 @@ def test_search_adds_own_results_and_records():
     assert catalogue.asked == [("x", ["shop.order"], LIMIT_PER_SOURCE)]
     search("x", search_models=True)
     assert catalogue.asked[-1] == ("x", None, LIMIT_PER_SOURCE)
+
+
+def test_search_stops_when_there_are_enough_records():
+    asked = []
+
+    class Endless(Catalogue):
+        def search_records(self, term, only, limit):
+            for number in range(1000):
+                asked.append(number)
+                yield SearchResult(f"{number}")
+
+    results = SearchAdmin(Endless(), Values())("x", search_models=True)
+    assert len(results) == LIMIT_OF_RECORDS
+    assert len(asked) == LIMIT_OF_RECORDS
 
 
 def test_an_empty_search_asks_nobody():

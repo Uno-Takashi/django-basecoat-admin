@@ -1,0 +1,22 @@
+{% load i18n basecoat_admin %}
+{% url 'admin:basecoat_search' as search_url %}
+{% if search_url %}
+<dialog class="command-dialog" id="command" aria-label="{% translate 'Search' %}" data-url="{{ search_url }}"{% if command_show_history %} data-history="basecoat-admin.history.{{ user.pk }}"{% endif %}>
+  <div class="command" data-filter="manual">
+    <header>
+      {% icon "search" %}
+      <input type="text" id="command-input" placeholder="{% translate 'Type to search' %}" aria-label="{% translate 'Search' %}" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="command-results" autocomplete="off" autocorrect="off" spellcheck="false" autofocus>
+    </header>
+    <div role="listbox" id="command-results" class="scrollbar" aria-label="{% translate 'Results' %}" data-empty="{% translate 'Models and records appear here.' %}" data-start="{% translate 'Models and records appear here.' %}" data-none="{% translate 'No results' %}" data-failed="{% translate 'The search did not work. Reload the page and try again.' %}"></div>
+  </div>
+  {% if command_show_history %}
+  <template>
+    <div role="group" aria-labelledby="command-recent">
+      <div role="heading" aria-level="2" id="command-recent">{% translate 'Recent' %}</div>
+      <a role="option" href="">{% icon "history" %}<span class="command-title"></span><span class="command-description"></span></a>
+      <button type="button" role="option" data-keep-command-open>{% icon "x" %}{% translate 'Clear the list' %}</button>
+    </div>
+  </template>
+  {% endif %}
+</dialog>
+{% endif %}

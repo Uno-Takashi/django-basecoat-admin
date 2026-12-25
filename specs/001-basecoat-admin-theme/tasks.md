@@ -55,7 +55,7 @@
 
 ## Phase 9: User Story 7 - Command search (P3)
 
-- [ ] T026 [US7] Search use case, endpoint, dialog and tests
+- [x] T026 [US7] Search use case, endpoint, dialog and tests
 
 ## Phase 10: User Story 8 - Dashboard (P3)
 

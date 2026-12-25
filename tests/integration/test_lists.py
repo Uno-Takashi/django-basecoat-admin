@@ -127,7 +127,7 @@ def test_filters(admin, books):
 def test_filters_in_a_sheet(admin, books, monkeypatch):
     html = text(admin.get(LIST))
     assert 'class="filter-panel"' in html
-    assert "<dialog" not in html
+    assert "changelist-filter-sheet" not in html
     monkeypatch.setattr(django_admin.site._registry[Book], "list_filter_sheet", True, raising=False)
     html = text(admin.get(LIST))
     assert 'data-open-dialog="changelist-filter-sheet"' in html

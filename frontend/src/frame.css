@@ -131,6 +131,14 @@
 
     > .breadcrumb {
       @apply min-w-0 flex-1;
+
+      /* The heading below says where the user is. On a phone the way back is enough. */
+      li + li[aria-current] {
+        @apply max-sm:hidden;
+      }
+      li:has(+ li[aria-current])::after {
+        @apply max-sm:hidden;
+      }
     }
   }
   .header-tools {
@@ -139,6 +147,34 @@
     .badge {
       @apply me-1;
     }
+  }
+  .command-button {
+    @apply text-muted-foreground me-1 max-md:size-8 max-md:border-transparent! max-md:bg-transparent! max-md:px-0 max-md:shadow-none! md:min-w-44 md:justify-start;
+
+    > span {
+      @apply max-md:sr-only;
+    }
+    > .kbd {
+      @apply ms-auto max-md:hidden;
+    }
+    @media (scripting: none) {
+      @apply hidden;
+    }
+  }
+  .command-dialog > .command {
+    @apply sm:max-w-xl;
+  }
+  .command-title {
+    @apply truncate;
+  }
+  .command-description {
+    @apply text-muted-foreground ms-auto shrink-0 ps-3 text-xs;
+  }
+  .command [role="option"] {
+    @apply w-full;
+  }
+  .command-dialog[aria-busy="true"] .command > header svg {
+    @apply animate-pulse motion-reduce:animate-none;
   }
   .user-name {
     @apply flex-col;

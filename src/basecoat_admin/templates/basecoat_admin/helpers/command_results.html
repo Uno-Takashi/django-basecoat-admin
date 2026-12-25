@@ -1,0 +1,4 @@
+{% load basecoat_admin %}
+{% for result in results %}
+<a role="option" href="{{ result.link }}">{% if result.icon %}{% icon result.icon %}{% endif %}<span class="command-title">{{ result.title }}</span>{% if result.description %}<span class="command-description">{{ result.description|capfirst }}</span>{% endif %}</a>
+{% endfor %}
