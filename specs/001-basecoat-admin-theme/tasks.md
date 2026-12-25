@@ -63,7 +63,7 @@
 
 ## Phase 11: Polish
 
-- [ ] T028 Japanese translation
+- [x] T028 Japanese translation
 - [x] T029 Browser tests with a strict policy in tests/e2e/
 - [ ] T030 Visual review in light, dark and mobile
 - [ ] T031 README, docs/, docs/unfold-parity.md, THIRD_PARTY_NOTICES.md, CHANGELOG.md, CI workflow
