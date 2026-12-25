@@ -1,0 +1,31 @@
+# Quickstart: Basecoat theme for the Django admin
+
+## Develop
+
+```bash
+devcontainer up --workspace-folder .
+devcontainer exec --workspace-folder . uv run pytest          # parallel by default (-n auto)
+devcontainer exec --workspace-folder . uv run nox             # every supported Django and Python
+devcontainer exec --workspace-folder . npm --prefix frontend run build   # after changing CSS or templates
+```
+
+## See it
+
+```bash
+devcontainer exec --workspace-folder . uv run python tests/example/manage.py demo
+```
+
+Open http://localhost:8000/admin/ and sign in as `admin` with the password `admin`.
+
+## Validate the stories
+
+| Story | Check |
+|---|---|
+| US1 | Open Users (a plain admin class): list, form and delete pages are themed |
+| US2 | `uv run nox` passes; on 6.1 a book's change form offers "Archive" |
+| US3 | The sidebar shows groups, icons and a badge; a user without permission sees fewer items |
+| US4 | Books: buttons above the list, on rows, on the form, next to Save, and one with a dialog |
+| US5 | Books: open Filters, apply a price range and a date range |
+| US6 | A book's form: tabs, inlines, a field that appears after a switch, a warning when leaving |
+| US7 | Press Ctrl+K and type "book" |
+| US8 | The index shows cards and a chart |
