@@ -95,17 +95,24 @@ class Shell:
         return bool(self.values.resolve(item["active"])) if "active" in item else None
 
     def _items(self, declared: Iterable[Mapping[str, Any]] | None) -> tuple[NavItem, ...]:
-        return tuple(
-            NavItem(
-                title=self.values.resolve(item["title"]),
-                link=str(self.values.resolve(item.get("link") or "")),
-                icon=item.get("icon"),
-                badge=self.values.resolve(item.get("badge")),
-                badge_variant=tone(item.get("badge_variant")),
-                active=self._active(item),
-                target=item.get("target"),
-                items=self._items(self.values.resolve(item.get("items"))),
+        found = []
+        for item in declared or ():
+            if not self.values.allows(item.get("permission")):
+                continue
+            link = str(self.values.resolve(item.get("link") or ""))
+            items = self._items(self.values.resolve(item.get("items")))
+            if item.get("items") and not items and not link:
+                continue  # A menu without a permitted entry
+            found.append(
+                NavItem(
+                    title=self.values.resolve(item["title"]),
+                    link=link,
+                    icon=item.get("icon"),
+                    badge=self.values.resolve(item.get("badge")),
+                    badge_variant=tone(item.get("badge_variant")),
+                    active=self._active(item),
+                    target=item.get("target"),
+                    items=items,
+                )
             )
-            for item in declared or ()
-            if self.values.allows(item.get("permission"))
-        )
+        return tuple(found)

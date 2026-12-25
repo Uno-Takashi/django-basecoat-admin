@@ -1,6 +1,7 @@
 import re
 
-from example.library.models import Book
+from django.contrib import admin as django_admin
+from example.library.models import Book, Genre
 from playwright.sync_api import expect
 
 
@@ -15,6 +16,20 @@ def test_run_an_action(goto):
     actions.get_by_role("combobox").select_option(label="Mark as out of print")
     actions.locator("button[name=index]").click()
     expect(page.get_by_text("1 books are out of print.")).to_be_visible()
+
+
+def test_select_all_pages_and_take_it_back(goto, monkeypatch):
+    monkeypatch.setattr(django_admin.site._registry[Genre], "list_per_page", 2)
+    page = goto("library/genre/")
+    actions = page.locator(".actions").first
+    clear = actions.get_by_role("button", name="Clear selection")
+    expect(clear).to_be_hidden()
+    page.locator("#action-toggle").check()
+    actions.get_by_role("button", name="Select all 3 genres").click()
+    expect(clear).to_be_visible()
+    clear.click()
+    expect(clear).to_be_hidden()
+    expect(page.locator("input.action-select:checked")).to_have_count(0)
 
 
 def test_delete_the_selection(goto):

@@ -45,6 +45,19 @@ def test_the_numbers_as_a_table(page):
     expect(page.get_by_role("table").first.get_by_role("columnheader", name="Revenue")).to_be_visible()
 
 
+def test_chart_of_points_without_labels(page, configure, goto):
+    points = {"datasets": [{"label": "Sold", "data": [{"x": "May", "y": 3}, {"x": "June", "y": 5}]}]}
+    broken = {"labels": ["a", "b"], "datasets": [{"label": "x", "data": [float("nan"), 1]}]}
+    configure(DASHBOARD_CALLBACK=lambda _, context: {**context, "revenue": broken, "orders": points})
+    page = goto()
+    for name in ("Revenue by week", "Orders by week"):
+        expect(page.get_by_role("img", name=name)).to_have_attribute("data-chart-initialized", "true")
+    line = page.get_by_role("img", name="Orders by week")
+    heights = line.evaluate("canvas => canvas.chart.getDatasetMeta(0).data.map(point => point.y)")
+    assert len(heights) == 2
+    assert heights[0] > heights[1]
+
+
 def test_pages_without_a_chart_load_no_chart_scripts(goto):
     page = goto("shop/order/report/")
     expect(page.get_by_role("progressbar", name="Orders")).to_be_visible()

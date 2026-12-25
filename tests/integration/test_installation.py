@@ -66,3 +66,19 @@ def test_no_settings_are_fine():
 
 def test_a_plain_site_can_live_beside_the_theme():
     assert AdminSite("other").name == "other"
+
+
+@pytest.mark.parametrize(
+    ("theme", "expected"),
+    [
+        (None, []),
+        ("dark", []),
+        (lambda request: "dark", []),
+        ("example.callbacks.theme", []),
+        ("example.callbacks.missing", ["basecoat_admin.E004"]),
+        (["dark"], ["basecoat_admin.E004"]),
+    ],
+)
+def test_theme_may_be_a_function(configure, theme, expected):
+    configure(THEME=theme)
+    assert ids(check_settings(None)) == expected

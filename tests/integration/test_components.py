@@ -116,6 +116,14 @@ def test_button():
     assert 'data-variant="destructive"' in component("button", "with submit=1 variant='danger'")
 
 
+def test_attributes_with_the_value_zero():
+    attrs = {"tabindex": 0, "a": None, "b": False, "c": True}
+    html = component("button", "with attrs=attrs", "x", attrs=attrs)
+    assert ' tabindex="0" c=""' in html
+    assert ' a="' not in html
+    assert ' b="' not in html
+
+
 def test_progress():
     html = component("progress", "with title='Disk' value=42.5 color='warning'")
     assert 'aria-valuenow="42.5" aria-label="Disk"' in html
@@ -187,6 +195,31 @@ def test_chart():
     assert chart_attribute(html, "data-options") == {"indexAxis": "y"}
     assert "<td>3</td>" in html
     assert "No data" in component("chart/bar", "with data=''")
+
+
+def test_chart_of_points():
+    data = {
+        "datasets": [
+            {"label": "Sold", "data": [{"x": "May", "y": 3}, {"x": "June", "y": 0}]},
+            {"label": "Lost", "data": [{"x": "July", "y": 1}, {"x": "May", "y": 2}]},
+        ]
+    }
+    html = component("chart/bar", "with data=data", data=data)
+    assert '<tr><th scope="row">May</th><td>3</td><td>2</td></tr>' in html
+    assert '<tr><th scope="row">June</th><td>0</td><td>–</td></tr>' in html
+    assert '<tr><th scope="row">July</th><td>–</td><td>1</td></tr>' in html
+    assert "No data" in component("chart/bar", "with data=data", data={"datasets": [{"data": [1, 2]}]})
+
+
+@pytest.mark.parametrize("value", [float("nan"), float("inf"), float("-inf")])
+def test_chart_with_numbers_that_json_does_not_have(value):
+    data = {"labels": ["A", "B"], "datasets": [{"label": "x", "data": [value, (1, value)]}]}
+    for given in (data, json.dumps(data)):
+        html = component("chart/bar", "with data=data", data=given)
+        assert chart_attribute(html, "data-chart")["datasets"][0]["data"] == [None, [1, None]]
+        assert "NaN" not in html
+        assert "Infinity" not in html
+        assert '<tr><th scope="row">A</th><td>–</td></tr>' in html
 
 
 # Pages

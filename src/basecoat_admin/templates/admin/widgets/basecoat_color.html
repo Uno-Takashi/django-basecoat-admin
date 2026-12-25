@@ -1,0 +1,1 @@
+{% load i18n %}{% if widget.none %}<div class="color-field">{% include "django/forms/widgets/input.html" %}<label><input type="checkbox" name="{{ widget.none.name }}" class="input"{% if widget.none.checked %} checked{% endif %}> {% translate "No colour" %}</label></div>{% else %}{% include "django/forms/widgets/input.html" %}{% endif %}

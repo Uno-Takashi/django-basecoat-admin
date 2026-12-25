@@ -331,3 +331,20 @@ def test_custom_urls():
     model_admin = own_admin(custom_urls=[("report/", "shop_report", view)])
     assert model_admin.get_urls()[0].name == "shop_report"
     assert model_admin.get_urls()[0].default_args == {"model_admin": model_admin}
+
+
+def test_actions_without_permissions_need_access_to_the_model(sign_in, order):
+    client = sign_in("view_customer")
+    assert client.get(ORDERS).status_code == 403
+    assert client.get(f"{ORDERS}export-to-send/").status_code == 403
+    assert client.get(f"{ORDERS}{order.pk}/receipt/").status_code == 403
+    # The answer does not tell which objects exist.
+    assert client.get(f"{ORDERS}999/receipt/").status_code == 403
+
+
+def test_actions_without_permissions_need_access_to_the_object(admin, order, monkeypatch):
+    model_admin = django_admin.site._registry[Order]
+    monkeypatch.setattr(model_admin, "has_change_permission", lambda request, obj=None: obj is None)
+    monkeypatch.setattr(model_admin, "has_view_permission", lambda request, obj=None: obj is None)
+    assert admin.get(ORDERS).status_code == 200
+    assert admin.get(f"{ORDERS}{order.pk}/receipt/").status_code == 403

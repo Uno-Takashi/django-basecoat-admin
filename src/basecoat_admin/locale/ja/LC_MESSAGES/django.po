@@ -111,6 +111,9 @@ msgstr "キャンセル"
 msgid "Value"
 msgstr "値"
 
+msgid "No colour"
+msgstr "色なし"
+
 msgid "Move"
 msgstr "移動"
 

@@ -133,7 +133,9 @@ def basecoat_setup(context: template.Context) -> dict[str, Any]:
 @register.simple_tag
 def attributes(attrs: Mapping[str, Any] | None) -> SafeString:
     """Extra HTML attributes from the settings or an action. `True` gives an attribute without a value."""
-    given = ((name, value) for name, value in (attrs or {}).items() if value not in (None, False))
+    given = (
+        (name, value) for name, value in (attrs or {}).items() if value is not None and value is not False
+    )
     return format_html_join("", ' {}="{}"', ((name, "" if value is True else value) for name, value in given))
 
 

@@ -1,15 +1,29 @@
 import json
+import math
 from typing import Any
 
 from django import forms
 from django.forms import BoundField
+from django.utils.choices import flatten_choices
 from django.utils.translation import gettext
+
+
+def _number(text: str) -> int | float | str:
+    """What is no number stays a text, for the validation of the field."""
+    for read in (int, float):
+        try:
+            number = read(text)
+        except ValueError:
+            continue
+        return number if math.isfinite(number) else text
+    return text
 
 
 class ArrayWidget(forms.MultiWidget):
     """One field per value, for PostgreSQL's `ArrayField`. `choices` turns the fields into selects.
 
-    With `as_json=True` it edits a list in a `JSONField`.
+    With `as_json=True` it edits a list in a `JSONField`. The values are texts, those of
+    `choices`, or numbers with `forms.NumberInput`.
     """
 
     template_name = "admin/widgets/basecoat_array.html"
@@ -62,7 +76,13 @@ class ArrayWidget(forms.MultiWidget):
     def value_from_datadict(self, data: Any, files: Any, name: str) -> Any:
         values = data.getlist(name) if hasattr(data, "getlist") else data.get(name) or []
         values = [value for value in values if value.strip()]
-        return json.dumps(values) if self.as_json else values
+        return json.dumps([self._typed(value) for value in values]) if self.as_json else values
+
+    def _typed(self, text: str) -> Any:
+        """JSON knows the difference between a number and a text."""
+        if self.widget_class is not None:
+            return _number(text) if issubclass(self.widget_class, forms.NumberInput) else text
+        return next((value for value, _ in flatten_choices(self.choices or ()) if str(value) == text), text)
 
     def value_omitted_from_data(self, data: Any, files: Any, name: str) -> bool:
         return name not in data

@@ -65,6 +65,24 @@ def test_navigation_respects_permissions_and_callables():
     assert len(shell(allowed=["boss"]).navigation(declared)) == 2
 
 
+def test_a_menu_without_permitted_entries_is_left_out():
+    secret = [{"title": "Secret", "link": "/s/", "permission": "boss"}]
+    declared = [
+        {
+            "items": [
+                {"title": "Stock", "items": secret},
+                {"title": "Nested", "items": [{"title": "Deeper", "items": secret}]},
+                {"title": "Reports", "link": "/r/", "items": secret},
+                {"title": "Heading"},
+            ]
+        }
+    ]
+    [group] = shell().navigation(declared)
+    assert [item.title for item in group.items] == ["Reports", "Heading"]
+    [group] = shell(allowed=["boss"]).navigation(declared)
+    assert [item.title for item in group.items] == ["Stock", "Nested", "Reports", "Heading"]
+
+
 def test_tabs_for_lists_and_for_forms():
     declared = [
         {

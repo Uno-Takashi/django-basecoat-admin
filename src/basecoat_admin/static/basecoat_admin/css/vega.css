@@ -12888,6 +12888,25 @@
       border-width: 0px;
     }
   }
+  .color-field {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: calc(var(--spacing) * 4);
+    row-gap: calc(var(--spacing) * 2);
+    > label {
+      display: flex;
+      align-items: center;
+      gap: calc(var(--spacing) * 2);
+      font-size: var(--text-sm);
+      line-height: var(--tw-leading, var(--text-sm--line-height));
+      --tw-font-weight: var(--font-weight-normal);
+      font-weight: var(--font-weight-normal);
+    }
+    &:has(:checked) > [type="color"] {
+      opacity: 40%;
+    }
+  }
   .choices {
     display: flex;
     flex-direction: column;
@@ -14032,7 +14051,7 @@
   .hidden, #content .hidden, .empty-form, body .admin-autocomplete.hidden {
     display: none;
   }
-  .clear {
+  :is(br, div).clear {
     display: none;
   }
   .breadcrumbs {

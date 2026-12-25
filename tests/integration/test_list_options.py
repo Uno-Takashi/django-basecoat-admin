@@ -234,3 +234,16 @@ def test_display_keeps_the_options_of_django():
         display(boolean=True, empty_value="none")
     with pytest.raises(ValueError, match="only one of"):
         display(label=True, image=True)
+
+
+def test_section_columns_may_have_the_names_of_its_options(rf, order, monkeypatch):
+    class Own(TableSection):
+        related_name = "lines"
+        fields = ("quantity", "height")
+        height = 200
+
+    monkeypatch.setattr(OrderLine, "height", 30, raising=False)
+    html = Own(rf.get("/"), order).render()
+    assert ">Height</th>" in html
+    assert "<td>30</td>" in html
+    assert 'data-max-height="200"' in html

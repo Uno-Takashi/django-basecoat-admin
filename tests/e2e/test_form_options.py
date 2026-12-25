@@ -78,3 +78,10 @@ def test_warning_before_changes_are_lost(form):
     form.get_by_role("button", name="Save and continue editing").click()
     expect(form.get_by_text("was changed successfully")).to_be_visible()
     assert asked == ["beforeunload"]
+
+
+def test_a_malformed_fragment_changes_nothing(goto, order):
+    page = goto(f"shop/order/{order.pk}/change/#100%")
+    expect(page.locator("#id_cancel_reason")).to_be_hidden()
+    page.get_by_label("Status").select_option("cancelled")
+    expect(page.locator("#id_cancel_reason")).to_be_visible()

@@ -25,7 +25,7 @@ class Customer(models.Model):
 class Category(models.Model):
     name = models.CharField(max_length=60, unique=True)
     position = models.PositiveIntegerField(default=0, db_index=True)
-    colour = models.CharField(max_length=7, default="#4f46e5")
+    colour = models.CharField(max_length=7, blank=True, default="#4f46e5")
 
     class Meta:
         ordering = ["position"]

@@ -183,3 +183,8 @@ def test_an_own_site_with_own_settings(settings, rf, superuser):
     context = PartnerSite().each_context(request)
     assert context["site_header"] == "Partners"
     assert context["basecoat_style"] == "lyra"
+
+
+def test_theme_from_a_function(admin, configure):
+    configure(THEME="example.callbacks.theme")
+    assert 'data-forced-theme="dark"' in text(admin.get("/admin/"))
