@@ -1,0 +1,13 @@
+{% load i18n basecoat_admin %}
+{% firstof site_header _('Django administration') as brand_name %}
+{% if site_logo %}
+  <img src="{{ site_logo.light }}" alt="{{ brand_name }}" class="brand-logo{% if site_logo.dark %} dark:hidden{% endif %}">
+  {% if site_logo.dark %}<img src="{{ site_logo.dark }}" alt="{{ brand_name }}" class="brand-logo hidden dark:block">{% endif %}
+{% else %}
+  {% if site_icon %}
+  <span class="brand-icon" data-image><img src="{{ site_icon.light }}" alt=""{% if site_icon.dark %} class="dark:hidden"{% endif %}>{% if site_icon.dark %}<img src="{{ site_icon.dark }}" alt="" class="hidden dark:block">{% endif %}</span>
+  {% elif site_symbol %}
+  <span class="brand-icon">{% icon site_symbol %}</span>
+  {% endif %}
+  <span class="brand-text"><strong>{{ brand_name }}</strong>{% if site_subheader or site_version %}<span>{{ site_subheader|default_if_none:"" }}{% if site_version %} <span class="brand-version">{{ site_version }}</span>{% endif %}</span>{% endif %}</span>
+{% endif %}

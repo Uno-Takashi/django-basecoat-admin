@@ -1,0 +1,41 @@
+{% extends "admin/base_site.html" %}
+{% load i18n basecoat_admin %}
+
+{% block coltype %}colMS{% endblock %}
+
+{% block bodyclass %}{{ block.super }} dashboard{% endblock %}
+
+{% block nav-breadcrumbs %}<div class="breadcrumb"></div>{% endblock %}
+
+{% block content %}
+<div id="content-main" class="app-list">
+  {% include "admin/app_list.html" with app_list=app_list show_changelinks=True %}
+</div>
+{% endblock %}
+
+{% block sidebar %}
+<div id="content-related">
+  <section class="card" id="recent-actions-module" data-size="sm">
+    <header><h2>{% translate 'Recent actions' %}</h2><p>{% translate 'My actions' %}</p></header>
+    <section>
+      {% load log %}
+      {% get_admin_log 10 as admin_log for_user user %}
+      {% if not admin_log %}
+      <p class="quiet">{% translate 'None available' %}</p>
+      {% else %}
+      <ul class="actionlist">
+        {% for entry in admin_log %}
+        <li>
+          {% if entry.is_addition %}{% icon "plus" "added" %}<span class="sr-only">{% translate 'Added:' %}</span>{% elif entry.is_change %}{% icon "pencil" "changed" %}<span class="sr-only">{% translate 'Changed:' %}</span>{% elif entry.is_deletion %}{% icon "trash-2" "deleted" %}<span class="sr-only">{% translate 'Deleted:' %}</span>{% endif %}
+          <div>
+            {% if entry.is_deletion or not entry.get_admin_url %}<span>{{ entry.object_repr|object_text }}</span>{% else %}<a href="{{ entry.get_admin_url }}">{{ entry.object_repr|object_text }}</a>{% endif %}
+            <span class="quiet">{% if entry.content_type %}{{ entry.content_type.name|capfirst }}{% else %}{% translate 'Unknown content' %}{% endif %}, {{ entry.action_time|timesince }}</span>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </section>
+  </section>
+</div>
+{% endblock %}

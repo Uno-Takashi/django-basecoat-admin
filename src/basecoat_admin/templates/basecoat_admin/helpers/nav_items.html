@@ -1,0 +1,13 @@
+{% load basecoat_admin %}
+{% for item in items %}
+<li>
+  {% if item.items %}
+  <details{% if item.is_open or item.active %} open{% endif %}>
+    <summary{% if item.active %} data-active="true"{% endif %}>{% if item.icon %}{% icon item.icon %}{% endif %}<span>{{ item.title }}</span></summary>
+    <ul>{% include "basecoat_admin/helpers/nav_items.html" with items=item.items %}</ul>
+  </details>
+  {% else %}
+  <a href="{{ item.link }}"{% if item.active %} aria-current="page"{% endif %}{% if item.target %} target="{{ item.target }}"{% if item.target == "_blank" %} rel="noopener"{% endif %}{% endif %}>{% if item.icon %}{% icon item.icon %}{% endif %}<span>{{ item.title }}</span>{% if item.badge is not None and item.badge != "" %}<span class="badge" data-variant="{{ item.badge_variant }}">{{ item.badge }}</span>{% endif %}</a>
+  {% endif %}
+</li>
+{% endfor %}

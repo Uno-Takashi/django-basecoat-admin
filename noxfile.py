@@ -28,7 +28,9 @@ MATRIX = [
 def tests(session: nox.Session, django: str) -> None:
     """Unit and integration tests, in parallel, against the built package."""
     project = nox.project.load_toml("pyproject.toml")
-    session.install(f"django~={django}.0", *nox.project.dependency_groups(project, "test"), ".")
+    session.install(f"django~={django}.0", *nox.project.dependency_groups(project, "test"))
+    # Always build it again: uv does not notice changes in the sources.
+    session.install("--reinstall-package", project["project"]["name"], ".")
     session.run("python", "-m", "django", "--version")
     session.run("pytest", "tests", "-m", "not e2e", *session.posargs)
 

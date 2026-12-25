@@ -1,0 +1,8 @@
+{% extends "admin/base.html" %}
+{% load i18n %}
+
+{% block title %}{% if environment_title_prefix %}[{{ environment_title_prefix }}] {% endif %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block branding %}{% include "basecoat_admin/helpers/branding.html" %}{% endblock %}
+
+{% block nav-global %}{% endblock %}

@@ -1,0 +1,14 @@
+{% load i18n basecoat_admin %}
+{% basecoat_setup as setup %}
+{% if not setup.theme %}
+<div class="dropdown-menu theme-menu">
+  <button type="button" class="btn" data-variant="ghost" data-size="icon-sm" aria-haspopup="menu" aria-expanded="false" aria-label="{% translate 'Colour scheme' %}">{% icon "sun" "dark:hidden" %}{% icon "moon" "hidden dark:block" %}</button>
+  <div data-popover data-align="end" aria-hidden="true">
+    <div role="menu">
+      <button type="button" role="menuitemradio" data-theme-choice="light" aria-checked="false">{% icon "sun" %}{% translate 'Light' %}<span data-indicator>{% icon "check" %}</span></button>
+      <button type="button" role="menuitemradio" data-theme-choice="dark" aria-checked="false">{% icon "moon" %}{% translate 'Dark' %}<span data-indicator>{% icon "check" %}</span></button>
+      <button type="button" role="menuitemradio" data-theme-choice="auto" aria-checked="true">{% icon "monitor" %}{% translate 'System' %}<span data-indicator>{% icon "check" %}</span></button>
+    </div>
+  </div>
+</div>
+{% endif %}

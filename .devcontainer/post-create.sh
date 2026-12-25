@@ -17,9 +17,28 @@ if gh auth status >/dev/null 2>&1; then
   gh auth setup-git || true
 fi
 
-echo "==> gettext (translations)"
+echo "==> gettext (translations) and fonts (screenshots)"
 sudo apt-get update -qq
-sudo apt-get install -y -qq gettext >/dev/null
+sudo apt-get install -y -qq gettext fonts-inter fonts-noto-cjk >/dev/null
+sudo tee /etc/fonts/local.conf >/dev/null <<'FONTS'
+<?xml version="1.0"?>
+<!DOCTYPE fontconfig SYSTEM "fonts.dtd">
+<fontconfig>
+  <match target="pattern">
+    <test name="family"><string>sans</string></test>
+    <edit name="family" mode="prepend" binding="strong"><string>Inter</string><string>Noto Sans CJK JP</string></edit>
+  </match>
+  <match target="pattern">
+    <test name="family"><string>sans-serif</string></test>
+    <edit name="family" mode="prepend" binding="strong"><string>Inter</string><string>Noto Sans CJK JP</string></edit>
+  </match>
+  <match target="pattern">
+    <test name="family"><string>system-ui</string></test>
+    <edit name="family" mode="prepend" binding="strong"><string>Inter</string><string>Noto Sans CJK JP</string></edit>
+  </match>
+</fontconfig>
+FONTS
+fc-cache -f
 
 echo "==> Python environment"
 uv sync --frozen

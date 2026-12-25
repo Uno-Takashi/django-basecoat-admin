@@ -1,0 +1,147 @@
+/* Markup that Django, its scripts and other apps generate, in the look of Basecoat.
+
+   Our own templates use Basecoat's classes. This file is for what they cannot change, and it keeps the pages of
+   other apps usable that were written for Django's own stylesheet. */
+
+:root {
+  /* The names that stylesheets for the admin use. */
+  --primary-fg: var(--primary-foreground);
+  --body-fg: var(--foreground);
+  --body-bg: var(--background);
+  --body-quiet-color: var(--muted-foreground);
+  --body-medium-color: var(--foreground);
+  --body-loud-color: var(--foreground);
+  --header-color: var(--foreground);
+  --header-branding-color: var(--foreground);
+  --header-bg: var(--background);
+  --header-link-color: var(--foreground);
+  --breadcrumbs-fg: var(--muted-foreground);
+  --breadcrumbs-link-fg: var(--muted-foreground);
+  --breadcrumbs-bg: var(--background);
+  --link-fg: var(--foreground);
+  --link-hover-color: var(--foreground);
+  --link-selected-fg: var(--foreground);
+  --hairline-color: var(--border);
+  --border-color: var(--border);
+  --error-fg: var(--destructive);
+  --message-success-bg: color-mix(in oklch, var(--success) 10%, var(--background));
+  --message-warning-bg: color-mix(in oklch, var(--warning) 10%, var(--background));
+  --message-error-bg: color-mix(in oklch, var(--destructive) 10%, var(--background));
+  --darkened-bg: var(--muted);
+  --selected-bg: var(--accent);
+  --selected-row: var(--muted);
+  --button-fg: var(--primary-foreground);
+  --button-bg: var(--primary);
+  --button-hover-bg: color-mix(in oklch, var(--primary) 80%, transparent);
+  --default-button-bg: var(--primary);
+  --default-button-hover-bg: color-mix(in oklch, var(--primary) 80%, transparent);
+  --close-button-bg: var(--secondary);
+  --close-button-hover-bg: var(--accent);
+  --delete-button-bg: var(--destructive);
+  --delete-button-hover-bg: color-mix(in oklch, var(--destructive) 80%, transparent);
+  --object-tools-fg: var(--foreground);
+  --object-tools-bg: var(--secondary);
+  --object-tools-hover-bg: var(--accent);
+}
+
+@layer components {
+  .visually-hidden {
+    @apply sr-only;
+  }
+  .hidden,
+  #content .hidden,
+  .empty-form,
+  body .admin-autocomplete.hidden {
+    display: none;
+  }
+  .clear {
+    @apply hidden;
+  }
+
+  /* `ol` since Django 6.1; before that a `div` with "›" between the links. */
+  .breadcrumbs {
+    @apply text-muted-foreground flex min-w-0 list-none flex-nowrap items-center gap-1.5 truncate text-sm;
+
+    > li {
+      @apply truncate;
+      &:not(:last-child) {
+        @apply shrink-0 max-md:hidden max-md:nth-last-2:inline-flex;
+      }
+      &:not(:last-child)::after {
+        @apply ms-1.5 opacity-50 content-['/'];
+      }
+      &:last-child {
+        @apply text-foreground block;
+      }
+    }
+    a {
+      @apply hover:text-foreground;
+    }
+  }
+
+  .errornote {
+    @apply border-destructive/30 bg-destructive/5 text-destructive rounded-lg border px-4 py-3 text-sm font-medium;
+  }
+  .errorlist {
+    @apply text-destructive m-0 list-none p-0 text-sm;
+  }
+  .help,
+  .helptext {
+    @apply text-muted-foreground text-sm;
+    ul {
+      @apply ms-4 list-disc;
+    }
+  }
+  .messagelist > li {
+    @apply bg-card rounded-lg border px-4 py-3 text-sm;
+  }
+
+  /* Links and lists in the text of pages without own markup */
+  #content > p {
+    @apply text-sm leading-relaxed;
+    a {
+      @apply underline underline-offset-4;
+    }
+  }
+
+  /* Buttons without Basecoat's class */
+  .submit-row input[type="submit"],
+  .submit-row input[type="button"],
+  :is(a, button, input).button,
+  .object-tools > li > a:not(.btn) {
+    @apply bg-primary text-primary-foreground hover:bg-primary/80 focus-visible:ring-ring/50 inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-md px-3 text-sm font-medium whitespace-nowrap no-underline outline-none focus-visible:ring-3;
+  }
+  .submit-row > .cancel-link,
+  .button.cancel-link,
+  .submit-row .closelink,
+  .object-tools > li > a:not(.btn) {
+    @apply bg-background text-foreground hover:bg-muted dark:bg-input/30 border;
+  }
+  .submit-row > .deletelink {
+    @apply bg-destructive/10 text-destructive hover:bg-destructive/20 inline-flex h-9 items-center rounded-md px-3 text-sm font-medium;
+  }
+  .submit-row {
+    @apply flex flex-wrap items-center gap-2;
+  }
+  .object-tools {
+    @apply m-0 flex list-none flex-wrap items-center gap-2 p-0;
+  }
+
+  /* Forms on pages without own templates: password reset, other apps */
+  body.outside #content form,
+  form:not([id]) > fieldset.module,
+  form:not([id]) > div > fieldset.module {
+    @apply flex flex-col gap-4;
+  }
+  .form-row > .flex-container:not(.field) {
+    @apply flex flex-col gap-2;
+    > label,
+    > legend {
+      @apply text-sm font-medium;
+    }
+  }
+  :is(.form-row, .flex-container)
+    > input:not(.input):is([type="text"], [type="password"], [type="email"], [type="number"], [type="url"]) {
+    @apply border-input dark:bg-input/30 focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:border-destructive h-9 w-full rounded-md border bg-transparent px-2.5 py-1 text-base shadow-xs outline-none focus-visible:ring-3 md:text-sm;
+  }
+}

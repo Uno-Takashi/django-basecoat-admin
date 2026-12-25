@@ -1,5 +1,8 @@
 /* The theme's own styles, on top of Basecoat. Built into one file per Basecoat style by ../build.mjs. */
 
+@import "./frame.css";
+@import "./bridge.css";
+
 @source "../../src/basecoat_admin/templates";
 @source "../../src/basecoat_admin/**/*.py";
 @source "../../src/basecoat_admin/static/basecoat_admin/js/admin.js";
@@ -45,5 +48,18 @@
   }
   .btn[data-variant="warning"]:hover {
     @apply bg-warning/20 dark:bg-warning/30;
+  }
+
+  .alert[data-variant="success"] {
+    @apply border-success/30 bg-success/5 text-success;
+  }
+  .alert[data-variant="info"] {
+    @apply border-info/30 bg-info/5 text-info;
+  }
+  .alert[data-variant="warning"] {
+    @apply border-warning/30 bg-warning/5 text-warning;
+  }
+  .alert[data-variant="destructive"] {
+    @apply border-destructive/30 bg-destructive/5;
   }
 }

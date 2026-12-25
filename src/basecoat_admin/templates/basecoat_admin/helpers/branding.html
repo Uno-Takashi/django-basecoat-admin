@@ -1,0 +1,19 @@
+{% load i18n basecoat_admin %}
+{% url 'admin:index' as index_url %}
+{% if site_dropdown %}
+<div class="dropdown-menu brand-menu">
+  <button type="button" class="brand" id="site-menu-trigger" aria-haspopup="menu" aria-controls="site-menu" aria-expanded="false">
+    {% include "basecoat_admin/helpers/brand.html" %}
+    {% icon "chevrons-up-down" "brand-arrow" %}
+  </button>
+  <div data-popover aria-hidden="true">
+    <div role="menu" id="site-menu" aria-labelledby="site-menu-trigger">
+      {% for link in site_dropdown %}
+      <a role="menuitem" href="{{ link.link }}"{% attributes link.attrs %}>{% if link.icon %}{% icon link.icon %}{% endif %}{{ link.title }}</a>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% else %}
+<div id="site-name"><a class="brand" href="{{ index_url }}">{% include "basecoat_admin/helpers/brand.html" %}</a></div>
+{% endif %}

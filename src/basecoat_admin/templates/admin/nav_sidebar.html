@@ -1,0 +1,51 @@
+{% load i18n basecoat_admin %}
+{% if sidebar_show_search %}
+<div class="nav-filter-box">
+  <input type="search" id="nav-filter" class="input" placeholder="{% translate 'Start typing to filter…' %}" aria-label="{% translate 'Filter navigation items' %}">
+</div>
+{% endif %}
+{% for group in sidebar_navigation %}
+  {% if group.separator and not forloop.first %}<hr role="separator">{% endif %}
+  <div role="group"{% if group.title %} aria-labelledby="nav-group-{{ forloop.counter }}"{% endif %}>
+    {% if group.collapsible and group.title %}
+    <details class="nav-group"{% if group.is_open %} open{% endif %}>
+      <summary><h3 id="nav-group-{{ forloop.counter }}">{{ group.title }}{% if group.badge is not None %} <span class="badge" data-variant="{{ group.badge_variant }}">{{ group.badge }}</span>{% endif %}{% icon "chevron-right" "nav-arrow" %}</h3></summary>
+      <ul>{% include "basecoat_admin/helpers/nav_items.html" with items=group.items %}</ul>
+    </details>
+    {% else %}
+    {% if group.title %}<h3 id="nav-group-{{ forloop.counter }}">{{ group.title }}{% if group.badge is not None %} <span class="badge" data-variant="{{ group.badge_variant }}">{{ group.badge }}</span>{% endif %}</h3>{% endif %}
+    <ul>{% include "basecoat_admin/helpers/nav_items.html" with items=group.items %}</ul>
+    {% endif %}
+  </div>
+{% endfor %}
+{% if not sidebar_navigation %}
+  {% for app in available_apps %}
+  <div role="group" class="app-{{ app.app_label }}{% if app.app_url in request.path|urlencode %} current-app{% endif %}">
+    <h3><a href="{{ app.app_url }}" class="section">{{ app.name }}</a></h3>
+    <ul>
+      {% for model in app.models %}
+      <li class="model-{{ model.object_name|lower }}">
+        {% if model.admin_url %}<a href="{{ model.admin_url }}"{% if model.admin_url in request.path|urlencode %} aria-current="page"{% endif %}><span>{{ model.name }}</span></a>
+        {% elif model.add_url %}<a href="{{ model.add_url }}"><span>{{ model.name }}</span></a>
+        {% else %}<span class="nav-text">{{ model.name }}</span>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endfor %}
+{% elif sidebar_show_all_applications %}
+  <hr role="separator">
+  <div role="group">
+    <ul>
+      <li><details>
+        <summary>{% icon "layout-grid" %}<span>{% translate 'All applications' %}</span></summary>
+        <ul>
+          {% for app in available_apps %}
+          <li class="nav-heading" aria-hidden="true">{{ app.name }}</li>
+          {% for model in app.models %}{% if model.admin_url %}<li><a href="{{ model.admin_url }}"><span>{{ model.name }}</span></a></li>{% endif %}{% endfor %}
+          {% endfor %}
+        </ul>
+      </details></li>
+    </ul>
+  </div>
+{% endif %}
