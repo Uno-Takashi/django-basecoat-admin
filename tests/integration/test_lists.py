@@ -48,6 +48,7 @@ def test_hooks_of_the_scripts(admin, books):
     assert re.search(r'<button type="submit"[^>]*name="index" value="1"', html)
     assert 'data-actions-icnt="3"' in html
     assert 'class="select-across"' in html
+    assert re.search(r'<input type="submit" name="_save"', html)
     assert "admin/js/actions.js" in html
     assert 'data-filter-title="format"' in html
 
