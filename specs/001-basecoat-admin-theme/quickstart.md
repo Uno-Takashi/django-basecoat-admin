@@ -24,8 +24,8 @@ Open http://localhost:8000/admin/ and sign in as `admin` with the password `admi
 | US1 | Open Users (a plain admin class): list, form and delete pages are themed |
 | US2 | `uv run nox` passes; on 6.1 a book's change form offers "Archive" |
 | US3 | The sidebar shows groups, icons and a badge; a user without permission sees fewer items |
-| US4 | Books: buttons above the list, on rows, on the form, next to Save, and one with a dialog |
-| US5 | Books: open Filters, apply a price range and a date range |
-| US6 | A book's form: tabs, inlines, a field that appears after a switch, a warning when leaving |
-| US7 | Press Ctrl+K and type "book" |
+| US4 | Orders: buttons above the list, on rows, on the form, next to Save, and some with a dialog |
+| US5 | Products: open Filters, apply a price range. Orders: a date range |
+| US6 | An order: tabs, inlines, a field that appears with the status "Sent", a warning when leaving |
+| US7 | Press Ctrl+K and type "order" |
 | US8 | The index shows cards and a chart |

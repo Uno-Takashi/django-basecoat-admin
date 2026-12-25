@@ -1,0 +1,96 @@
+# Development
+
+## Set up
+
+Everything runs in the Dev Container. It has uv, every supported Python, Node.js, gettext and a browser.
+
+```bash
+devcontainer up --workspace-folder .
+devcontainer exec --workspace-folder . bash
+```
+
+In VS Code: "Reopen in Container". The commands below are run inside.
+
+## The example project
+
+```bash
+uv run python tests/example/manage.py demo
+```
+
+It fills a database with a library and a shop and starts a server. Open http://localhost:8000/admin/ and sign in as `admin`
+with the password `admin`. The library uses plain Django admin classes, the shop uses the options of this package.
+
+## Tests
+
+| Command | |
+|---|---|
+| `uv run pytest` | Everything on the installed Django, in parallel with pytest-xdist |
+| `uv run pytest -n0 -k name` | One test, without parallel processes, for debugging |
+| `uv run pytest -m "not e2e"` | Without the browser |
+| `uv run nox` | All ten combinations of Django and Python, against the built package |
+| `uv run nox -t django-6.1` | One Django with all its Python versions |
+| `uv run nox -s e2e` | The browser tests on Django 5.2 and 6.1 |
+| `uv run ruff check . && uv run ruff format --check .` | Style |
+
+The browser tests include an accessibility check with axe. Every test fails when a page reports an error in the console.
+
+## Stylesheets, scripts and icons
+
+They are built from `frontend/` and committed, so that users need no Node.js.
+
+```bash
+npm --prefix frontend run build
+npm --prefix frontend run check   # fails when the committed files are out of date
+```
+
+Build after every change in `frontend/src`, and after using a new Tailwind class in a template. The build also writes the
+colour scales, the icons and `THIRD_PARTY_NOTICES.md`.
+
+## Translations
+
+`src/basecoat_admin/locale/` contains only the texts that Django does not translate itself. So do not use `makemessages`,
+which would add all the others. Add new texts to `django.po` by hand and compile it:
+
+```bash
+cd src/basecoat_admin/locale/ja/LC_MESSAGES
+msgfmt --check -o django.mo django.po
+```
+
+A test names every text without a Japanese translation, and fails when the compiled file is out of date.
+
+## Architecture
+
+```text
+src/basecoat_admin/
+  domain/        rules in plain Python: navigation, colours, conditions, grouping of actions
+  application/   use cases and the interfaces they need: the frame of a page, the search
+  adapters/      these interfaces on top of Django
+  admin/         ModelAdmin and inlines
+  contrib/       filters, form widgets, inlines without a foreign key
+  sites.py  views.py  templatetags/  templates/
+  compat.py      every difference between Django versions
+```
+
+`domain` and `application` do not import Django; a test makes sure of that. The rest is ordinary Django code, without an
+abstraction over models, forms or templates. The reasons are in
+[research.md](../specs/001-basecoat-admin-theme/research.md), the rules for changes in the
+[constitution](../.specify/memory/constitution.md).
+
+## Changes
+
+Specifications are kept with [Spec Kit](https://github.com/github/spec-kit) in `specs/`. Every change is a small pull request.
+If it changes the look, screenshots belong to it as an artifact:
+
+```bash
+uv run python scripts/screenshot.py artifacts books=/admin/library/book/ --dark
+gh pr-artifact publish PR artifacts/Screenshots.md --attach artifacts/books-dark.png
+```
+
+A new option needs a test, a line in these documents and, if django-unfold does it differently, one in
+[unfold-parity.md](unfold-parity.md).
+
+## A release
+
+1. Set the version in `src/basecoat_admin/__init__.py` and date the entry in `CHANGELOG.md`.
+2. `uv build`, and look at the content of the wheel.
+3. Tag the commit. Publishing to PyPI is not automated yet.
