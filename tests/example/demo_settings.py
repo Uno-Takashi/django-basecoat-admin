@@ -14,6 +14,11 @@ BASECOAT_ADMIN = {
         {"title": "Django", "link": "https://www.djangoproject.com/", "icon": "globe"},
     ],
     "SHOW_LANGUAGES": True,
+    "COMMAND": {
+        "search_models": True,
+        "show_history": True,
+        "search_callback": "example.callbacks.search",
+    },
     "ENVIRONMENT": "example.callbacks.environment",
     "THEME_ACCENT": "indigo",
     "SIDEBAR": {

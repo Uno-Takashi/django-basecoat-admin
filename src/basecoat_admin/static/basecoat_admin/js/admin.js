@@ -62,6 +62,114 @@
     }
   });
 
+  // Command search. Basecoat moves through the list; the results come from the server.
+  const command = $('#command');
+  if (command) {
+    const input = $('input', command);
+    const list = $('[role="listbox"]', command);
+    const key = command.dataset.history;
+    let timer;
+    let request;
+    let isWaiting = false;
+    let opensFirst = false;
+
+    if (/Mac|iP/.test(navigator.platform)) for (const hint of $$('.command-button kbd')) hint.textContent = '⌘ K';
+
+    const show = (nodes, state) => {
+      list.dataset.empty = list.dataset[state];
+      list.replaceChildren(...nodes);
+      $('.command', command).refresh?.();
+    };
+    const recent = () => {
+      try {
+        return JSON.parse(localStorage.getItem(key)) || [];
+      } catch {
+        return [];
+      }
+    };
+    const showStart = () => {
+      const entries = key ? recent() : [];
+      if (!entries.length) return show([], 'start');
+      const group = document.importNode($('template', command).content, true);
+      const option = $('a', group);
+      for (const { title, description, link } of entries) {
+        const item = option.cloneNode(true);
+        item.setAttribute('href', link);
+        $('.command-title', item).textContent = title;
+        $('.command-description', item).textContent = description;
+        option.before(item);
+      }
+      option.remove();
+      show(group.children, 'start');
+    };
+    const search = async (term) => {
+      request = new AbortController();
+      const { signal } = request;
+      try {
+        const response = await fetch(`${command.dataset.url}?${new URLSearchParams({ s: term })}`, { signal });
+        // Without a session the answer is the login page.
+        if (!response.ok || response.redirected) throw new Error(response.statusText);
+        const results = new DOMParser().parseFromString(await response.text(), 'text/html').body.children;
+        show([...results], 'none');
+      } catch {
+        if (signal.aborted) return;
+        show([], 'failed');
+      }
+      isWaiting = false;
+      command.ariaBusy = null;
+      if (opensFirst) $('.active', list)?.click();
+      opensFirst = false;
+    };
+    const update = () => {
+      clearTimeout(timer);
+      request?.abort();
+      opensFirst = false;
+      const term = input.value.trim();
+      isWaiting = Boolean(term);
+      command.ariaBusy = isWaiting ? 'true' : null;
+      if (term) timer = setTimeout(search, 150, term);
+      else showStart();
+    };
+
+    input.addEventListener('input', update);
+    command.addEventListener('close', () => {
+      input.value = '';
+      update();
+    });
+    // Before Basecoat's own handler, which would open the first of the old results.
+    command.addEventListener(
+      'keydown',
+      (event) => {
+        if (event.key !== 'Enter' || event.isComposing) return;
+        const active = $('a.active', list);
+        if (isWaiting) opensFirst = true;
+        else if (active && (event.ctrlKey || event.metaKey)) window.open(active.href);
+        else return;
+        event.preventDefault();
+        event.stopPropagation();
+      },
+      true,
+    );
+    list.addEventListener('click', ({ target }) => {
+      const item = target.closest('[role="option"]');
+      if (!item || !key) return;
+      if (item.matches('button')) {
+        store(key, '[]');
+        return showStart();
+      }
+      const text = (name) => $(name, item)?.textContent ?? '';
+      const link = item.getAttribute('href');
+      const entry = { title: text('.command-title'), description: text('.command-description'), link };
+      store(key, JSON.stringify([entry, ...recent().filter((other) => other.link !== link)].slice(0, 8)));
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key.toLowerCase() !== 'k' || !(event.ctrlKey || event.metaKey) || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      if (!$('dialog[open]')) command.showModal();
+    });
+    showStart();
+  }
+
   // Actions that ask first. The form is fetched into a dialog and checked by the server; only a valid one is sent,
   // as an ordinary form, so the browser shows whatever the action answers. Without the header the answer is not a
   // dialog (login page, no permission, a form that needs scripts) and the browser opens the address itself.

@@ -70,6 +70,8 @@
     {% endblock %}
     <div class="header-tools">
       {% block nav-global %}{% endblock %}
+      {% url 'admin:basecoat_search' as search_url %}
+      {% if search_url %}<button type="button" class="btn command-button" data-variant="outline" data-size="sm" data-open-dialog="command" aria-keyshortcuts="Control+K Meta+K">{% icon "search" %}<span>{% translate 'Search' %}</span><kbd class="kbd" aria-hidden="true">Ctrl K</kbd></button>{% endif %}
       {% if environment %}<span class="badge" data-variant="{{ environment.tone }}" id="environment">{{ environment.title }}</span>{% endif %}
       {% if show_languages %}{% include "basecoat_admin/helpers/languages.html" %}{% endif %}
       {% include "admin/color_theme_toggle.html" %}
@@ -141,6 +143,7 @@
 </div>
 {# Buttons of actions belong to this form, wherever they are: a form cannot be inside another one. #}
 {% if has_permission and not is_popup %}<form id="basecoat-post" method="post" hidden>{% csrf_token %}</form>{% endif %}
+{% if has_permission and not is_popup %}{% include "basecoat_admin/helpers/command.html" %}{% endif %}
 {% block extrabody %}{% endblock extrabody %}
 </body>
 </html>

@@ -30,6 +30,7 @@ An unknown key is reported by `manage.py check`.
 | `basecoat_admin.decorators` | `action`, `display` |
 | `basecoat_admin.enums` | `ActionVariant` |
 | `basecoat_admin.forms` | `BaseDialogForm`, `AuthenticationForm` |
+| `basecoat_admin.dataclasses` | `SearchResult`, for `COMMAND["search_callback"]` |
 | `basecoat_admin.sections` | `TableSection`, `TemplateSection` |
 | `basecoat_admin.paginator` | `InfinitePaginator` |
 | `basecoat_admin.components` | `BaseComponent`, `register_component` |

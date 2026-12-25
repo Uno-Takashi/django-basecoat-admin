@@ -10,9 +10,11 @@ from django.utils.cache import patch_cache_control, patch_vary_headers
 from django.utils.functional import cached_property
 from django.utils.module_loading import import_string
 
+from .adapters.catalogue import SiteCatalogue
 from .adapters.settings import SETTINGS_NAME, get_config
 from .adapters.theme import request_theme
 from .adapters.values import RequestValues
+from .application.search import SearchAdmin
 from .application.shell import Shell
 from .domain.labels import tone
 from .domain.navigation import Location
@@ -38,6 +40,7 @@ class BasecoatAdminSite(AdminSite):
     def get_urls(self) -> list[URLResolver | URLPattern]:
         return [
             path("basecoat/theme.css", self.theme_css, name="basecoat_theme"),
+            path("basecoat/search/", self.admin_view(self.search), name="basecoat_search"),
             *self._site_views(),
             *super().get_urls(),
         ]
@@ -59,6 +62,21 @@ class BasecoatAdminSite(AdminSite):
         else:
             patch_cache_control(response, private=True, no_cache=True)
         patch_vary_headers(response, ["Cookie"])
+        return response
+
+    def search(self, request: HttpRequest) -> HttpResponse:
+        """Results of the command search, as options for the list in the dialog."""
+        config = get_config(self.settings_name)["COMMAND"]
+        search = SearchAdmin(SiteCatalogue(self, request), RequestValues(request))
+        results = search(
+            request.GET.get("s", ""),
+            search_models=config["search_models"],
+            callback=config["search_callback"],
+        )
+        response = TemplateResponse(
+            request, "basecoat_admin/helpers/command_results.html", {"results": results}
+        )
+        patch_cache_control(response, private=True, no_store=True)
         return response
 
     def index(self, request: HttpRequest, extra_context: dict[str, Any] | None = None) -> TemplateResponse:
