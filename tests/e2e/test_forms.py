@@ -98,7 +98,12 @@ def test_raw_id_lookup(goto):
     page = goto(f"library/loan/{Loan.objects.get().pk}/change/")
     with page.expect_popup() as opened:
         page.locator("#lookup_id_copy").click()
-    opened.value.get_by_role("link", name="Emma").first.click()
+    popup = opened.value
+    link = popup.get_by_role("link", name="Emma").first
+    link.click(trial=True)
+    # The link closes its own window, sometimes before an ordinary click returns, which then fails.
+    with popup.expect_event("close"):
+        link.evaluate("link => setTimeout(() => link.click())")
     expect(page.locator("#id_copy")).not_to_have_value("")
 
 
