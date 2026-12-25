@@ -3,7 +3,7 @@
 The format follows [Keep a Changelog](https://keepachangelog.com/), the versions follow
 [Semantic Versioning](https://semver.org/). Before 1.0, a minor version may change the public interface.
 
-## 0.1.0 (not released)
+## 0.1.0 (2026-12-26)
 
 The first version.
 
