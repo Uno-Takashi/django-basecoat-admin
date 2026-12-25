@@ -1,0 +1,153 @@
+"""The options of the theme's own admin classes."""
+
+from django.contrib import admin, messages
+from django.db.models import Sum
+from django.http import HttpResponse
+
+from basecoat_admin.admin import ModelAdmin
+from basecoat_admin.decorators import action
+from basecoat_admin.enums import ActionVariant
+
+from .forms import ImportForm, SendForm
+from .models import Category, Customer, Order, OrderLine, Payment, Product
+
+
+class OrderLineInline(admin.TabularInline):
+    model = OrderLine
+    extra = 0
+    autocomplete_fields = ["product"]
+    fields = ["product", "quantity", "price"]
+
+
+class PaymentInline(admin.TabularInline):
+    model = Payment
+    extra = 0
+
+
+@admin.register(Customer)
+class CustomerAdmin(ModelAdmin):
+    list_display = ["name", "email", "country", "vip", "joined"]
+    search_fields = ["name", "email"]
+
+
+@admin.register(Category)
+class CategoryAdmin(ModelAdmin):
+    list_display = ["name", "position"]
+    search_fields = ["name"]
+
+
+@admin.register(Product)
+class ProductAdmin(ModelAdmin):
+    list_display = ["name", "sku", "category", "price", "stock"]
+    search_fields = ["name", "sku"]
+
+
+@admin.register(Order)
+class OrderAdmin(ModelAdmin):
+    actions_list = [
+        "import_orders",
+        {"title": "Export", "icon": "download", "items": ["export_csv", "export_open"]},
+    ]
+    actions_row = ["mark_paid", "send", "cancel"]
+    actions_detail = ["mark_paid", "send", {"title": "More", "items": ["receipt", "refund", "cancel"]}]
+    actions_submit_line = ["save_and_pay"]
+    autocomplete_fields = ["customer"]
+    date_hierarchy = "placed"
+    inlines = [OrderLineInline, PaymentInline]
+    list_display = ["number", "customer", "status", "total", "placed"]
+    list_filter = ["status", "express", "placed"]
+    list_select_related = ["customer"]
+    search_fields = ["number", "customer__name"]
+
+    # Above the list
+
+    @action(
+        description="Import",
+        icon="upload",
+        permissions=["add"],
+        dialog={
+            "title": "Import orders",
+            "description": "One order per line, with a header.",
+            "form_class": ImportForm,
+            "form_submit_text": "Import",
+        },
+    )
+    def import_orders(self, request, form):
+        lines = form.cleaned_data["file"].read().decode().splitlines()
+        self.message_user(request, f"{max(len(lines) - 1, 0)} orders read. The example does not keep them.")
+
+    def _csv(self, orders):
+        rows = ["number,customer,total", *(f"{o.number},{o.customer},{o.total}" for o in orders)]
+        return HttpResponse(
+            "\n".join(rows),
+            content_type="text/csv",
+            headers={"Content-Disposition": 'attachment; filename="orders.csv"'},
+        )
+
+    @action(description="All orders", icon="table-2")
+    def export_csv(self, request):
+        return self._csv(self.get_queryset(request).select_related("customer"))
+
+    @action(description="Orders to send", icon="package", url_path="export-to-send")
+    def export_open(self, request):
+        return self._csv(
+            self.get_queryset(request).filter(status=Order.Status.PAID).select_related("customer")
+        )
+
+    # On one order
+
+    def has_payable_permission(self, request, obj=None):
+        """An own permission. In rows it is asked without an object."""
+        allowed = self.has_change_permission(request, obj)
+        return allowed and (obj is None or obj.status == Order.Status.NEW)
+
+    @action(
+        description="Mark as paid",
+        icon="circle-check",
+        permissions=["payable"],
+        post=True,
+        extra_options={"display_in_dropdown": False},
+    )
+    def mark_paid(self, request, object_id):
+        Order.objects.filter(pk=object_id).update(status=Order.Status.PAID)
+        self.message_user(request, "The order is paid.", messages.SUCCESS)
+
+    @action(
+        description="Send",
+        icon="truck",
+        permissions=["change"],
+        dialog={"title": "Send the order", "form_class": SendForm, "form_submit_text": "Send"},
+    )
+    def send(self, request, form, object_id):
+        Order.objects.filter(pk=object_id).update(
+            status=Order.Status.SENT, tracking_code=form.cleaned_data["tracking_code"]
+        )
+        self.message_user(request, "The order is on its way.", messages.SUCCESS)
+
+    @action(
+        description="Cancel",
+        icon="ban",
+        variant=ActionVariant.DANGER,
+        permissions=["change"],
+        dialog={"title": "Cancel the order?", "description": "The customer gets a message."},
+    )
+    def cancel(self, request, form, object_id):
+        Order.objects.filter(pk=object_id).update(status=Order.Status.CANCELLED)
+        self.message_user(request, "The order is cancelled.", messages.WARNING)
+
+    @action(description="Receipt", icon="receipt", attrs={"target": "_blank"})
+    def receipt(self, request, object_id):
+        order = Order.objects.annotate(items=Sum("lines__quantity")).get(pk=object_id)
+        return HttpResponse(f"{order}: {order.items or 0} items, {order.total}", content_type="text/plain")
+
+    @action(description="Refund", icon="undo-2", permissions=["shop.refund_order"], post=True)
+    def refund(self, request, object_id):
+        self.message_user(request, "The money is on its way back.", messages.SUCCESS)
+
+    # Next to Save
+
+    @action(description="Save and mark as paid", icon="circle-check", permissions=["payable"])
+    def save_and_pay(self, request, obj):
+        obj.status = Order.Status.PAID
+        obj.save()
+        self.message_user(request, f"{obj} is saved and paid.", messages.SUCCESS)

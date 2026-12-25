@@ -1,0 +1,16 @@
+{% load i18n basecoat_admin %}
+<td class="row-actions">
+  <div>
+    {% for action in buttons %}{% include "basecoat_admin/helpers/action_item.html" with css_class="btn" size="sm" icon_only=True %}{% endfor %}
+    {% if items %}
+    <div class="dropdown-menu">
+      <button type="button" class="btn" data-variant="ghost" data-size="icon-sm" id="row-{{ row }}-trigger" aria-haspopup="menu" aria-controls="row-{{ row }}-menu" aria-expanded="false" aria-label="{% translate 'Actions' %}: {{ object|object_text }}">{% icon "ellipsis-vertical" %}</button>
+      <div data-popover data-align="end" aria-hidden="true">
+        <div role="menu" id="row-{{ row }}-menu" aria-labelledby="row-{{ row }}-trigger">
+          {% for action in items %}{% include "basecoat_admin/helpers/action_item.html" with role="menuitem" %}{% endfor %}
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</td>

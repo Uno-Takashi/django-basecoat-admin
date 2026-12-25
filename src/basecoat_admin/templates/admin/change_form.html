@@ -32,6 +32,13 @@
 {% endif %}
 {% endblock %}
 
+{% block back-button %}
+{% if has_view_permission %}
+{% url opts|admin_urlname:'changelist' as changelist_url %}
+<a href="{% add_preserved_filters changelist_url %}" class="btn back-button" data-variant="outline" data-size="icon-sm" title="{{ opts.verbose_name_plural|capfirst }}">{% icon "arrow-left" %}<span class="sr-only">{{ opts.verbose_name_plural|capfirst }}</span></a>
+{% endif %}
+{% endblock %}
+
 {% block page-tabs %}{% model_tabs opts detail=True %}{% endblock %}
 
 {% block content %}

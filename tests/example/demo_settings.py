@@ -46,6 +46,26 @@ BASECOAT_ADMIN = {
                 ],
             },
             {
+                "title": "Shop",
+                "items": [
+                    {
+                        "title": "Orders",
+                        "icon": "shopping-cart",
+                        "link": reverse_lazy("admin:shop_order_changelist"),
+                    },
+                    {
+                        "title": "Products",
+                        "icon": "package",
+                        "link": reverse_lazy("admin:shop_product_changelist"),
+                    },
+                    {
+                        "title": "Customers",
+                        "icon": "contact",
+                        "link": reverse_lazy("admin:shop_customer_changelist"),
+                    },
+                ],
+            },
+            {
                 "title": "Access",
                 "collapsible": True,
                 "separator": True,

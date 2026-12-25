@@ -1,0 +1,8 @@
+{% load basecoat_admin %}
+{% if action.post %}
+<button type="submit" form="basecoat-post" formaction="{{ action.path }}"{% if role %} role="{{ role }}"{% endif %}{% if css_class %} class="{{ css_class }}"{% endif %} data-variant="{{ action.variant.button }}"{% if size %} data-size="{{ size }}"{% endif %}{% if icon_only %} title="{{ action.title }}"{% endif %}{% attributes action.attrs %}>
+{% else %}
+<a href="{{ action.path }}"{% if action.has_dialog %} data-action-dialog{% endif %}{% if role %} role="{{ role }}"{% endif %}{% if css_class %} class="{{ css_class }}"{% endif %} data-variant="{{ action.variant.button }}"{% if size %} data-size="{{ size }}"{% endif %}{% if icon_only %} title="{{ action.title }}"{% endif %}{% attributes action.attrs %}>
+{% endif %}
+{% if action.icon %}{% icon action.icon %}{% endif %}{% if icon_only and action.icon %}<span class="sr-only">{{ action.title }}</span>{% else %}{{ action.title }}{% endif %}
+{% if action.post %}</button>{% else %}</a>{% endif %}

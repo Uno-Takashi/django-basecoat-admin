@@ -38,8 +38,8 @@
 
 ## Phase 6: User Story 4 - Actions (P2)
 
-- [ ] T018 [US4] Actions and dialogs in admin/actions.py, decorators.py
-- [ ] T019 [US4] Tests in tests/integration/test_actions.py
+- [x] T018 [US4] Actions and dialogs in admin/actions.py, decorators.py
+- [x] T019 [US4] Tests in tests/integration/test_actions.py
 
 ## Phase 7: User Story 5 - Finding records (P2)
 

@@ -1,3 +1,4 @@
+import pytest
 from django.apps import apps
 from django.contrib import admin
 from django.contrib.admin import AdminSite
@@ -28,6 +29,7 @@ def test_a_site_chosen_by_the_project_stays():
         admin_config.default_site = before
 
 
+@pytest.mark.django_db
 def test_the_example_project_has_no_problems():
     assert checks.run_checks() == []
 

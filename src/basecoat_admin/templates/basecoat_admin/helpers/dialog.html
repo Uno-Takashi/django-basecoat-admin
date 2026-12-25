@@ -1,0 +1,14 @@
+{% load i18n basecoat_admin %}
+<dialog class="dialog action-dialog" aria-labelledby="action-dialog-title"{% if dialog.description %} aria-describedby="action-dialog-description"{% endif %}><div>
+  <header>
+    <h2 id="action-dialog-title">{{ title }}</h2>
+    {% if dialog.description %}<p id="action-dialog-description">{{ dialog.description }}</p>{% endif %}
+  </header>
+  <section>
+    <form method="post" action="{{ action_path }}" id="action-dialog-form"{% if form.is_multipart %} enctype="multipart/form-data"{% endif %} novalidate>{% include "basecoat_admin/helpers/dialog_form.html" %}</form>
+  </section>
+  <footer>
+    <button type="button" class="btn" data-variant="outline" data-close-dialog>{% translate 'Cancel' %}</button>
+    <button type="submit" class="btn" form="action-dialog-form"{% if dialog.variant %} data-variant="{{ dialog.variant.button }}"{% endif %}>{% firstof dialog.form_submit_text _('Submit') %}</button>
+  </footer>
+</div></dialog>

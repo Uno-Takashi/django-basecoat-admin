@@ -1,0 +1,7 @@
+{% load i18n basecoat_admin %}
+{% csrf_token %}
+{% include "basecoat_admin/helpers/form_errors.html" %}
+{{ form.render_before_template }}
+{% for field in form.hidden_fields %}{{ field }}{% endfor %}
+{% for field in form.visible_fields %}{% include "basecoat_admin/helpers/field.html" %}{% endfor %}
+{{ form.render_after_template }}

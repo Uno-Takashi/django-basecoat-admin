@@ -11092,6 +11092,73 @@
     font-weight: var(--font-weight-medium);
     color: var(--color-accent-foreground);
   }
+  .row-actions {
+    position: sticky;
+    inset-inline-end: calc(var(--spacing) * 0);
+    width: 1px;
+    background-color: var(--color-card);
+    padding-block: var(--spacing) !important;
+    text-align: end;
+    white-space: nowrap;
+    tr:hover > & {
+      background: var(--muted);
+      @supports (color: color-mix(in lab, red, red)) {
+        background: color-mix(in oklab, var(--muted) 50%, var(--card));
+      }
+    }
+    tr:has(.action-select:checked) > & {
+      background-color: var(--color-muted);
+    }
+    &:has([aria-expanded="true"]) {
+      z-index: 10;
+    }
+    > div {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--spacing);
+    }
+  }
+  .table-container .dropdown-menu > [data-popover] {
+    position: fixed;
+    margin: 0px;
+    inset: var(--menu-top, 0) auto auto var(--menu-left, 0);
+    min-width: 9rem;
+  }
+  [role="menuitem"][data-variant="destructive"] {
+    color: var(--color-destructive);
+    &:hover {
+      @media (hover: hover) {
+        background-color: var(--color-destructive);
+        @supports (color: color-mix(in lab, red, red)) {
+          background-color: color-mix(in oklab, var(--color-destructive) 10%, transparent);
+        }
+      }
+    }
+    &:hover {
+      @media (hover: hover) {
+        color: var(--color-destructive);
+      }
+    }
+    &.active {
+      background-color: var(--color-destructive);
+      @supports (color: color-mix(in lab, red, red)) {
+        background-color: color-mix(in oklab, var(--color-destructive) 10%, transparent);
+      }
+      color: var(--color-destructive);
+    }
+  }
+  .action-dialog form {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 5);
+  }
+  .action-dialog section:not(:has(.field, .alert)) {
+    display: none;
+  }
+  .action-dialog[aria-busy="true"] footer {
+    pointer-events: none;
+    opacity: 60%;
+  }
   .form-body {
     display: flex;
     min-width: 0px;
@@ -11214,6 +11281,12 @@
     }
     > legend {
       margin-bottom: calc(var(--spacing) * 2);
+    }
+    > .checkbox-label {
+      display: flex;
+      width: fit-content;
+      align-items: center;
+      gap: calc(var(--spacing) * 2);
     }
     > .help {
       font-size: var(--text-xs);

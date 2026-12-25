@@ -139,6 +139,8 @@
   </div>
   <footer id="footer">{% block footer %}{% endblock %}</footer>
 </div>
+{# Buttons of actions belong to this form, wherever they are: a form cannot be inside another one. #}
+{% if has_permission and not is_popup %}<form id="basecoat-post" method="post" hidden>{% csrf_token %}</form>{% endif %}
 {% block extrabody %}{% endblock extrabody %}
 </body>
 </html>
