@@ -14,11 +14,15 @@ In VS Code: "Reopen in Container". The commands below are run inside.
 ## The example project
 
 ```bash
-uv run python tests/example/manage.py demo
+uv run python tests/example/manage.py demo        # a database with a library and a shop
+uv run python tests/example/manage.py runserver
 ```
 
-It fills a database with a library and a shop and starts a server. Open http://localhost:8000/admin/ and sign in as `admin`
-with the password `admin`. The library uses plain Django admin classes, the shop uses the options of this package.
+Open http://localhost:8000/admin/ and sign in as `admin` with the password `admin`. The library uses plain Django admin
+classes, the shop uses the options of this package.
+
+VS Code forwards the port of the container. Without VS Code, run the two commands outside the container; they need only
+uv.
 
 ## Tests
 

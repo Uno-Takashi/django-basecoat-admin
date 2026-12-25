@@ -12,10 +12,12 @@ devcontainer exec --workspace-folder . npm --prefix frontend run build   # after
 ## See it
 
 ```bash
-devcontainer exec --workspace-folder . uv run python tests/example/manage.py demo
+uv run python tests/example/manage.py demo
+uv run python tests/example/manage.py runserver
 ```
 
-Open http://localhost:8000/admin/ and sign in as `admin` with the password `admin`.
+Run them in VS Code inside the container, which forwards the port, or outside of it. Open http://localhost:8000/admin/ and
+sign in as `admin` with the password `admin`.
 
 ## Validate the stories
 
