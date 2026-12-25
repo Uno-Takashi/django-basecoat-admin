@@ -12,7 +12,7 @@ forms, actions and dashboards.
 - **Django only.** No other Python dependency, and no Node.js in your project: the stylesheets are in the package.
 - **Strict security policy.** No inline scripts, styles or event handlers. It works with a Content Security Policy that
   allows only nonces.
-- **Tested versions.** Django 5.2, 6.0 and 6.1, with every Python from 3.12 that the release supports.
+- **Tested versions.** Django 5.2, 6.0 and 6.1, with every Python that the release supports, from 3.10 to 3.15.
 
 > **Status:** 0.1.0, not released on PyPI yet.
 

@@ -467,7 +467,7 @@ class RangeDateTimeFilter(TypedFilter):
                 moment = datetime.datetime.combine(day, values.get(f"{self.parameter}_{end}_1", default))
                 try:
                     if settings.USE_TZ:
-                        moment = timezone.make_aware(moment).astimezone(datetime.UTC)
+                        moment = timezone.make_aware(moment).astimezone(datetime.timezone.utc)
                 except OverflowError:  # The first and the last day that Python knows
                     continue
                 lookups[f"{self.parameter}__{lookup}"] = moment

@@ -42,7 +42,7 @@ publishes it to <https://uno-takashi.github.io/django-basecoat-admin/> once all 
 | `uv run pytest` | Everything on the installed Django, in parallel with pytest-xdist |
 | `uv run pytest -n0 -k name` | One test, without parallel processes, for debugging |
 | `uv run pytest -m "not e2e"` | Without the browser |
-| `uv run nox` | All ten combinations of Django and Python, against the built package |
+| `uv run nox` | All twelve combinations of Django and Python, against the built package |
 | `uv run nox -t django-6.1` | One Django with all its Python versions |
 | `uv run nox -s coverage` | One coverage report from all versions that `nox` has run, in `build/coverage` |
 | `uv run nox -s e2e` | The browser tests on Django 5.2 and 6.1 |

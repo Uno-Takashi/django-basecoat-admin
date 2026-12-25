@@ -18,9 +18,10 @@ site, and each rule would need a request to be tested).
 
 ## R2. Which versions
 
-**Decision**: Django 5.2, 6.0, 6.1; Python 3.12 to 3.15.
+**Decision**: Django 5.2, 6.0, 6.1; Python 3.10 to 3.15.
 
-**Rationale**: Django 6.1 requires Python 3.12. 5.2 is the only older release with security support.
+**Rationale**: every Python that these releases support themselves: 5.2 from 3.10, the others from 3.12. 5.2 is the only
+older release with security support.
 
 ## R3. What changed in the admin between 5.2 and 6.1
 

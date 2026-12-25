@@ -8,8 +8,10 @@ import nox
 nox.options.default_venv_backend = "uv"
 nox.options.sessions = ["lint", "tests"]
 
-# Every combination that the Django release itself supports, from Python 3.12.
+# Every combination that the Django release itself supports.
 MATRIX = [
+    ("5.2", "3.10"),
+    ("5.2", "3.11"),
     ("5.2", "3.12"),
     ("5.2", "3.13"),
     ("5.2", "3.14"),

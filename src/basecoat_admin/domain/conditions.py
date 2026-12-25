@@ -6,11 +6,11 @@ Python reads them: the system checks find mistakes, and the script only walks ov
 
 import re
 from collections.abc import Iterator
-from typing import Any
+from typing import Any, TypeAlias
 
 from .errors import ConditionError
 
-type Node = list[Any]
+Node: TypeAlias = list[Any]
 """`["value", 5]`, `["field", "status"]`, `["!", node]` or `[operator, left, right]`"""
 
 _TOKEN = re.compile(

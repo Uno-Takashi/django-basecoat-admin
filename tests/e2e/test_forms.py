@@ -91,7 +91,7 @@ def test_calendar_and_clock(goto):
     page.get_by_role("button", name="Save", exact=True).first.click()
     expect(page.get_by_text("was changed successfully")).to_be_visible()
     loan.refresh_from_db()
-    assert loan.due == datetime.datetime(2026, 6, 15, 12, tzinfo=datetime.UTC)
+    assert loan.due == datetime.datetime(2026, 6, 15, 12, tzinfo=datetime.timezone.utc)
 
 
 def test_raw_id_lookup(goto):

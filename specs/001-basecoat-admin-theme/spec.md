@@ -150,7 +150,7 @@ A developer replaces the index with cards, tables, progress bars, trackers and c
 - **FR-001**: Every built-in admin and admin authentication page MUST be themed, for classes that use the theme and for
   those that do not.
 - **FR-002**: Light, dark and system modes MUST be available; the choice is remembered and applied before first paint.
-- **FR-003**: The package MUST work on Django 5.2, 6.0 and 6.1, on every Python version from 3.12 that each supports.
+- **FR-003**: The package MUST work on Django 5.2, 6.0 and 6.1, on every Python version that each supports.
 - **FR-004**: Django 6.1's change form actions MUST be available.
 - **FR-005**: No page of the theme may need inline script or style permission in a Content Security Policy.
 - **FR-006**: One settings dictionary MUST configure branding, colours, navigation, tabs, account, languages, login,
