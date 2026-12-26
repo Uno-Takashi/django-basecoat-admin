@@ -25,6 +25,8 @@ PAGES = [
 
 def problems(page) -> list:
     page.wait_for_load_state("load")
+    # Select2 starts when jQuery is ready, and then the theme gives its fields a name.
+    page.evaluate("new Promise(done => window.django?.jQuery ? django.jQuery(() => done()) : done())")
     return [
         (violation["id"], node["target"], node["any"] and node["any"][0]["message"])
         for violation in Axe().run(page, options=OPTIONS).response["violations"]
