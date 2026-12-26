@@ -52,7 +52,7 @@ def test_label_tone_per_value():
 
 
 def test_every_alias_leads_to_an_icon():
-    icons = json.loads((files("basecoat_admin") / "data/lucide.json").read_text())
+    icons = json.loads((files("basecoat_admin") / "data/lucide.json").read_text(encoding="utf-8"))
     assert not {name: target for name, target in ALIASES.items() if target not in icons}
 
 

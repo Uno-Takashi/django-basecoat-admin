@@ -25,7 +25,7 @@ def texts() -> dict[str, str]:
     """Text -> the file where it is used."""
     found: dict[str, str] = {}
     for file in [*PACKAGE.rglob("*.html"), *PACKAGE.rglob("*.py")]:
-        source = file.read_text()
+        source = file.read_text(encoding="utf-8")
         code = templatize(source) if file.suffix == ".html" else source
         for pattern in (CALL, PLURAL):
             for match in pattern.finditer(code):
@@ -61,7 +61,7 @@ def test_the_compiled_file_is_up_to_date(language):
     folder = PACKAGE / "locale" / to_locale(language) / "LC_MESSAGES"
     source = re.findall(
         rf"^msgid {STRING}(?:msgid_plural {STRING})?msgstr(?:\[0\])? {STRING}",
-        (folder / "django.po").read_text(),
+        (folder / "django.po").read_text(encoding="utf-8"),
         re.MULTILINE,
     )
     with (folder / "django.mo").open("rb") as file:

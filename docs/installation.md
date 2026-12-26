@@ -4,9 +4,11 @@
 
 | Django | Python |
 |---|---|
-| 5.2 | 3.10, 3.11, 3.12, 3.13, 3.14 |
+| 5.2 | 3.10, 3.11, 3.12, 3.13, 3.14, PyPy 3.11 |
 | 6.0 | 3.12, 3.13, 3.14 |
 | 6.1 | 3.12, 3.13, 3.14, 3.15 |
+
+Django is the only dependency. The package is pure Python and is tested on Linux.
 
 The styles use CSS nesting, `:has()`, `color-mix()` and cascade layers. That means about Chrome 120, Safari 17.2,
 Firefox 128 or newer.

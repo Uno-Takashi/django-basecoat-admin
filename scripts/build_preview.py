@@ -84,7 +84,7 @@ class Builder:
         self.visitor = Client()
         index = INDEX.replace("LANGUAGES", json.dumps(self.languages))
         index = index.replace("FIRST", self.languages[0]).replace("START", file_of(START))
-        (self.out / "index.html").write_text(index)
+        (self.out / "index.html").write_text(index, encoding="utf-8")
         # Every process gets its own copy of the database, which is in the memory.
         with multiprocessing.get_context("fork").Pool(min(len(self.languages), os.cpu_count() or 1)) as pool:
             return sum(pool.map(self.build_language, self.languages, chunksize=1))
@@ -228,7 +228,7 @@ class Builder:
     def write(self, name: str, text: str) -> None:
         file = self.out / self.language / name
         file.parent.mkdir(parents=True, exist_ok=True)
-        file.write_text(text)
+        file.write_text(text, encoding="utf-8")
 
 
 def main() -> None:
