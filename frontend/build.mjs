@@ -24,96 +24,107 @@ const target = (path) => {
   return file;
 };
 
-// Stylesheets: one per Basecoat style pack. They are not minified: Tailwind's minifier drops a declaration in about
-// one of thirty runs. Compressed the difference is 2 KB, and changes can be read line by line.
-for (const style of STYLES) {
-  const compiler = await compile(
-    `@import "tailwindcss" source(none);\n@import "basecoat-css/${style}";\n@import "./src/admin.css";\n`,
-    { base: here, onDependency() {} },
-  );
-  const candidates = new Scanner({ sources: compiler.sources }).scan().sort();
-  writeFileSync(target(`${STATIC}/css/${style}.css`), compiler.build(candidates));
+// One stylesheet per Basecoat style pack. Not minified, because Tailwind's minifier does not always write the same file.
+async function buildStylesheets() {
+  for (const style of STYLES) {
+    const compiler = await compile(
+      `@import "tailwindcss" source(none);\n@import "basecoat-css/${style}";\n@import "./src/admin.css";\n`,
+      { base: here, onDependency() {} },
+    );
+    const candidates = new Scanner({ sources: compiler.sources }).scan().sort();
+    writeFileSync(target(`${STATIC}/css/${style}.css`), compiler.build(candidates));
+  }
 }
 
 // Scripts from their packages. The source maps are not shipped, and `ManifestStaticFilesStorage` fails on a reference
 // to a missing file.
-for (const [from, to] of [
-  ['basecoat-css/dist/js/all.min.js', 'basecoat.min.js'],
-  ['basecoat-css/dist/js/chart.min.js', 'basecoat-chart.min.js'],
-  ['chart.js/dist/chart.umd.min.js', 'chart.umd.min.js'],
-]) {
-  const script = readFileSync(join(modules, from), 'utf8').replace(/\n\/\/# sourceMappingURL=.*\s*$/, '');
-  writeFileSync(target(`${STATIC}/js/${to}`), `${script.trimEnd()}\n`);
+function copyScripts() {
+  for (const [from, to] of [
+    ['basecoat-css/dist/js/all.min.js', 'basecoat.min.js'],
+    ['basecoat-css/dist/js/chart.min.js', 'basecoat-chart.min.js'],
+    ['chart.js/dist/chart.umd.min.js', 'chart.umd.min.js'],
+  ]) {
+    const script = readFileSync(join(modules, from), 'utf8').replace(/\n\/\/# sourceMappingURL=.*\s*$/, '');
+    writeFileSync(target(`${STATIC}/js/${to}`), `${script.trimEnd()}\n`);
+  }
 }
 
 // Icons: name -> the markup inside <svg>. Read once per process by adapters/icons.py.
-const icons = {};
-for (const file of readdirSync(join(modules, 'lucide-static/icons')).sort()) {
-  if (!file.endsWith('.svg')) continue;
-  const svg = readFileSync(join(modules, 'lucide-static/icons', file), 'utf8');
-  const body = svg.slice(svg.indexOf('>', svg.indexOf('<svg')) + 1, svg.lastIndexOf('</svg>'));
-  icons[basename(file, '.svg')] = body.replace(/\s*\n\s*/g, '').trim();
+function buildIcons() {
+  const icons = {};
+  for (const file of readdirSync(join(modules, 'lucide-static/icons')).sort()) {
+    if (!file.endsWith('.svg')) continue;
+    const svg = readFileSync(join(modules, 'lucide-static/icons', file), 'utf8');
+    const body = svg.slice(svg.indexOf('>', svg.indexOf('<svg')) + 1, svg.lastIndexOf('</svg>'));
+    icons[basename(file, '.svg')] = body.replace(/\s*\n\s*/g, '').trim();
+  }
+  writeFileSync(target(`${PACKAGE}/data/lucide.json`), `${JSON.stringify(icons)}\n`);
+  return icons;
 }
-writeFileSync(target(`${PACKAGE}/data/lucide.json`), `${JSON.stringify(icons)}\n`);
 
 // Pictures for markup that only CSS can reach. Their colours fit light and dark pages.
-for (const [name, icon, colour] of [
-  ['yes', 'circle-check', '#16a34a'],
-  ['no', 'circle-x', '#dc2626'],
-  ['unknown', 'circle-question-mark', '#737373'],
-  ['calendar', 'calendar', '#737373'],
-  ['clock', 'clock', '#737373'],
-  ['search', 'search', '#737373'],
-  ['left', 'chevron-left', '#737373'],
-  ['right', 'chevron-right', '#737373'],
-  ['add', 'plus', '#737373'],
-  ['change', 'pencil', '#737373'],
-  ['delete', 'trash-2', '#737373'],
-  ['view', 'eye', '#737373'],
-]) {
-  writeFileSync(
-    target(`${STATIC}/img/${name}.svg`),
-    `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="${colour}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icons[icon]}</svg>\n`,
-  );
+function buildPictures(icons) {
+  for (const [name, icon, colour] of [
+    ['yes', 'circle-check', '#16a34a'],
+    ['no', 'circle-x', '#dc2626'],
+    ['unknown', 'circle-question-mark', '#737373'],
+    ['calendar', 'calendar', '#737373'],
+    ['clock', 'clock', '#737373'],
+    ['search', 'search', '#737373'],
+    ['left', 'chevron-left', '#737373'],
+    ['right', 'chevron-right', '#737373'],
+    ['add', 'plus', '#737373'],
+    ['change', 'pencil', '#737373'],
+    ['delete', 'trash-2', '#737373'],
+    ['view', 'eye', '#737373'],
+  ]) {
+    writeFileSync(
+      target(`${STATIC}/img/${name}.svg`),
+      `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="${colour}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icons[icon]}</svg>\n`,
+    );
+  }
 }
 
 // Tailwind's colour scales for THEME_ACCENT and THEME_BASE.
-const theme = readFileSync(join(modules, 'tailwindcss/theme.css'), 'utf8');
-const scales = {};
-for (const [, name, weight, value] of theme.matchAll(/--color-([a-z]+)-(\d+):\s*([^;]+);/g)) {
-  (scales[name] ??= {})[weight] = value.trim();
+function buildPalettes() {
+  const theme = readFileSync(join(modules, 'tailwindcss/theme.css'), 'utf8');
+  const scales = {};
+  for (const [, name, weight, value] of theme.matchAll(/--color-([a-z]+)-(\d+):\s*([^;]+);/g)) {
+    (scales[name] ??= {})[weight] = value.trim();
+  }
+  const python = Object.entries(scales)
+    .map(([name, scale]) => {
+      const rows = Object.entries(scale).map(([weight, value]) => `        "${weight}": "${value}",`);
+      return `    "${name}": {\n${rows.join('\n')}\n    },`;
+    })
+    .join('\n');
+  writeFileSync(
+    target(`${PACKAGE}/domain/_palettes.py`),
+    `"""Tailwind CSS colour scales. Generated by frontend/build.mjs; do not edit."""\n\nPALETTES: dict[str, dict[str, str]] = {\n${python}\n}\n`,
+  );
 }
-const python = Object.entries(scales)
-  .map(([name, scale]) => {
-    const rows = Object.entries(scale).map(([weight, value]) => `        "${weight}": "${value}",`);
-    return `    "${name}": {\n${rows.join('\n')}\n    },`;
-  })
-  .join('\n');
-writeFileSync(
-  target(`${PACKAGE}/domain/_palettes.py`),
-  `"""Tailwind CSS colour scales. Generated by frontend/build.mjs; do not edit."""\n\nPALETTES: dict[str, dict[str, str]] = {\n${python}\n}\n`,
-);
 
 // The licences of everything that is copied or compiled into the package.
-const notices = [
-  ['Basecoat', 'basecoat-css', 'the stylesheets, `basecoat.min.js` and `basecoat-chart.min.js`'],
-  ['Tailwind CSS', 'tailwindcss', 'the stylesheets and the colour scales'],
-  ['Chart.js', 'chart.js', '`chart.umd.min.js`'],
-  ['@kurkle/color', '@kurkle/color', '`chart.umd.min.js`'],
-  ['Lucide', 'lucide-static', 'the icons'],
-].map(([name, dir, used]) => {
-  const { version } = JSON.parse(readFileSync(join(modules, dir, 'package.json'), 'utf8'));
-  const license = readdirSync(join(modules, dir)).find((file) => /^licen[cs]e/i.test(file));
-  const text = readFileSync(join(modules, dir, license), 'utf8').trim();
-  return `## ${name} ${version}\n\nPart of ${used}.\n\n\`\`\`text\n${text}\n\`\`\`\n`;
-});
-writeFileSync(
-  target('THIRD_PARTY_NOTICES.md'),
-  `# Third-party notices\n\nThe package contains code and data from these projects. Generated by frontend/build.mjs.\n\n${notices.join('\n')}`,
-);
+function buildNotices() {
+  const notices = [
+    ['Basecoat', 'basecoat-css', 'the stylesheets, `basecoat.min.js` and `basecoat-chart.min.js`'],
+    ['Tailwind CSS', 'tailwindcss', 'the stylesheets and the colour scales'],
+    ['Chart.js', 'chart.js', '`chart.umd.min.js`'],
+    ['@kurkle/color', '@kurkle/color', '`chart.umd.min.js`'],
+    ['Lucide', 'lucide-static', 'the icons'],
+  ].map(([name, dir, used]) => {
+    const { version } = JSON.parse(readFileSync(join(modules, dir, 'package.json'), 'utf8'));
+    const license = readdirSync(join(modules, dir)).find((file) => /^licen[cs]e/i.test(file));
+    const text = readFileSync(join(modules, dir, license), 'utf8').trim();
+    return `## ${name} ${version}\n\nPart of ${used}.\n\n\`\`\`text\n${text}\n\`\`\`\n`;
+  });
+  writeFileSync(
+    target('THIRD_PARTY_NOTICES.md'),
+    `# Third-party notices\n\nThe package contains code and data from these projects. Generated by frontend/build.mjs.\n\n${notices.join('\n')}`,
+  );
+}
 
-
-if (check) {
+function failIfStale() {
   const stale = written.filter(
     (path) => !existsSync(join(root, path)) || !readFileSync(join(root, path)).equals(readFileSync(join(out, path))),
   );
@@ -123,4 +134,12 @@ if (check) {
     process.exit(1);
   }
 }
+
+await buildStylesheets();
+copyScripts();
+const icons = buildIcons();
+buildPictures(icons);
+buildPalettes();
+buildNotices();
+if (check) failIfStale();
 console.log(`${check ? 'Checked' : 'Built'} ${written.length} files, ${Object.keys(icons).length} icons.`);
