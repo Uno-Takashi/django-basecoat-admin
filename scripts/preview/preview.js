@@ -28,7 +28,7 @@
   }
 
   // Style
-  const stylesheet = document.querySelector('link[href*="basecoat_admin/css/"]');
+  let stylesheet = document.querySelector('link[href*="basecoat_admin/css/"]');
   const read = () => {
     try {
       return localStorage.getItem('basecoat-admin.preview-style');
@@ -36,11 +36,17 @@
       return null;
     }
   };
-  const use = (style) => {
-    stylesheet.href = stylesheet.href.replace(/[a-z]+\.css$/, `${style}.css`);
+  const address = (style) => stylesheet.href.replace(/[a-z]+\.css$/, `${style}.css`);
+  // The old one stays until the new one is there. Firefox would show the page without any style in between.
+  const change = (style) => {
+    const old = stylesheet;
+    stylesheet = old.cloneNode();
+    stylesheet.addEventListener('load', () => old.remove());
+    stylesheet.href = address(style);
+    old.after(stylesheet);
   };
   const current = STYLES.includes(read()) ? read() : /([a-z]+)\.css$/.exec(stylesheet.href)[1];
-  if (current !== /([a-z]+)\.css$/.exec(stylesheet.href)[1]) use(current);
+  if (current !== /([a-z]+)\.css$/.exec(stylesheet.href)[1]) stylesheet.href = address(current);
 
   let bar;
   let status;
@@ -66,7 +72,7 @@
     select.className = 'select';
     for (const style of STYLES) select.add(new Option(style[0].toUpperCase() + style.slice(1), style, false, style === current));
     select.addEventListener('change', () => {
-      use(select.value);
+      change(select.value);
       try {
         localStorage.setItem('basecoat-admin.preview-style', select.value);
       } catch {

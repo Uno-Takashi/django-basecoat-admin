@@ -1,6 +1,7 @@
 """The version matrix. `uv run nox` runs everything; `uv run nox -t django-6.1` runs one Django."""
 
 import json
+import os
 from pathlib import Path
 
 import nox
@@ -72,7 +73,7 @@ def e2e(session: nox.Session, django: str, browser: str) -> None:
     project = nox.project.load_toml("pyproject.toml")
     session.install(f"django~={django}.0", *nox.project.dependency_groups(project, "test", "e2e"))
     session.install("--reinstall-package", project["project"]["name"], ".")
-    session.run("playwright", "install", *(["--with-deps"] if "CI" in session.env else []), browser)
+    session.run("playwright", "install", *(["--with-deps"] if "CI" in os.environ else []), browser)
     session.run(
         *("pytest", "tests/e2e", "-n", "4", "--dist", "load", *session.posargs), env={"E2E_BROWSER": browser}
     )
