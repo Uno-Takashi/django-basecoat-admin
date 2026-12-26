@@ -93,20 +93,13 @@ def test_every_option_is_described():
 
 
 def test_every_filter_and_widget_is_described():
-    from django.contrib.admin import ListFilter
     from django.forms import Widget
 
     from basecoat_admin import widgets
     from basecoat_admin.contrib.filters import admin as filters
 
-    helpers = {"ChoiceFilter", "FormFieldFilter", "FormFilter", "InputFilter", "TypedFilter"}
-    names = {
-        name
-        for name, value in vars(filters).items()
-        if inspect.isclass(value) and value.__module__ == filters.__name__ and issubclass(value, ListFilter)
-    } - helpers
-    assert {name for name in names if f"`{name}`" not in text("lists.md")} == set()
-    assert f"{len(names)} filters" in (ROOT / "README.md").read_text(encoding="utf-8")
+    assert {name for name in filters.__all__ if f"`{name}`" not in text("lists.md")} == set()
+    assert f"{len(filters.__all__)} filters" in (ROOT / "README.md").read_text(encoding="utf-8")
     for name, value in vars(widgets).items():
         if inspect.isclass(value) and value.__module__ == widgets.__name__ and issubclass(value, Widget):
             assert f"`{name}`" in text("forms.md"), name

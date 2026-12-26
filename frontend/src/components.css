@@ -1,7 +1,6 @@
 /* Components for dashboards and other own pages. */
 
-/* Colours of the series in charts. Basecoat has five steps of one blue, which show an order but cannot tell series
-   apart. These were checked for colour blindness between neighbours, and against the light and the dark card. */
+/* Colours of the series in charts. Neighbours differ for colour-blind people too, on light and on dark cards. */
 :root {
   --chart-1: #257de0;
   --chart-2: #f47230;

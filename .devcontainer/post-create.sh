@@ -49,8 +49,7 @@ npm --prefix frontend ci --no-fund --no-audit
 echo "==> Browsers for the end-to-end tests"
 uv run playwright install --with-deps --only-shell chromium firefox webkit
 
-# The host's Claude settings run commands through rtk. If the feature failed, install a pass-through shim so
-# the hooks keep working.
+# The hooks of Claude Code run commands through rtk. Without it they get a pass-through.
 if ! command -v rtk >/dev/null 2>&1; then
   echo "==> rtk not found: installing a pass-through shim"
   sudo tee /usr/local/bin/rtk >/dev/null <<'SHIM'

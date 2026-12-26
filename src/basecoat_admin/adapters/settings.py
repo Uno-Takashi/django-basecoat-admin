@@ -51,7 +51,7 @@ DEFAULTS: dict[str, Any] = {
     "LOGIN": {"image": None, "redirect_after": None, "form": None},
 }
 
-# Keys that other themes know. They are accepted without an effect, so that a project can keep its dictionary.
+# Accepted without an effect.
 IGNORED = {"FORMS", "SHOW_UI_WARNINGS"}
 
 

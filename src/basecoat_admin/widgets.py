@@ -8,7 +8,7 @@ from django.contrib.admin import widgets
 
 
 class AdminTextInputWidget(widgets.AdminTextInputWidget):
-    """The usual text field, for projects that name it."""
+    """The same as Django's."""
 
 
 class BooleanSwitchWidget(forms.CheckboxInput):

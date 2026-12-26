@@ -1,8 +1,9 @@
 import pytest
 
 from basecoat_admin.domain._palettes import PALETTES
+from basecoat_admin.domain.colors import contrast, css_color
 from basecoat_admin.domain.errors import ThemeError
-from basecoat_admin.domain.theme import build_theme, contrast, css_color, css_version, render_css
+from basecoat_admin.domain.theme import build_theme, css_version, render_css
 
 
 @pytest.mark.parametrize(

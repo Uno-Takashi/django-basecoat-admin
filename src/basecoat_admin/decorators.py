@@ -75,9 +75,32 @@ def _dropdown(value: Any, _option: Any) -> str:
     return render_to_string("basecoat_admin/helpers/display_dropdown.html", {"dropdown": value})
 
 
-def _image(value: Any, _option: Any) -> str:
+def _image(value: Any, _option: Any) -> str | None:
+    """The address or the value of an image field, which may have no file."""
+    if not value:
+        return None
     url = getattr(value, "url", value)
     return render_to_string("basecoat_admin/helpers/display_image.html", {"url": url})
+
+
+def _as_it_is(value: Any, _option: Any) -> Any:
+    return value
+
+
+def _with_look(
+    func: Callable[..., Any], render: Callable[[Any, Any], Any], option: Any, wrapper_class: str | None
+) -> Callable[..., Any]:
+    """The function with its results as HTML. Nothing stays nothing, so Django shows the empty value."""
+
+    @wraps(func)
+    def result(*args: Any, **kwargs: Any) -> Any:
+        value = func(*args, **kwargs)
+        html = None if value is None or value == "" else render(value, option)
+        if html is None or not wrapper_class:
+            return html
+        return format_html('<div class="{}">{}</div>', wrapper_class, html)
+
+    return result
 
 
 def display(
@@ -111,19 +134,8 @@ def display(
         raise ValueError("Use only one of label, header, dropdown and image.")
 
     def decorator(func: Callable[..., Any]) -> Callable[..., Any]:
-        result = func
-        if looks or wrapper_class:
-            [(render, option)] = looks or [(lambda value, _option: value, None)]
-
-            @wraps(func)
-            def result(*args: Any, **kwargs: Any) -> Any:
-                value = func(*args, **kwargs)
-                # Empty stays empty, also an image field without a file: Django shows the empty value.
-                if value is None or value == "" or (image and not value):
-                    return None
-                html = render(value, option)
-                return format_html('<div class="{}">{}</div>', wrapper_class, html) if wrapper_class else html
-
+        [(render, option)] = looks or [(_as_it_is, None)]
+        result = _with_look(func, render, option, wrapper_class) if looks or wrapper_class else func
         if boolean is not None:
             result.boolean = boolean
         if ordering is not None:

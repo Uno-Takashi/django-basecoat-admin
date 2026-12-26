@@ -9,6 +9,7 @@ answers of the admin. What needs a server, such as saving or running an action, 
 
 import argparse
 import hashlib
+import io
 import json
 import multiprocessing
 import os
@@ -47,12 +48,18 @@ INDEX = """<!DOCTYPE html>
 <noscript><meta http-equiv="refresh" content="0; url=FIRST/START"></noscript>
 <a href="FIRST/START">Preview</a>
 """
+LINK = re.compile(r'<a [^>]*?href="([^"#]*)"')
 DIALOG = re.compile(r'<a href="([^"]+)" data-action-dialog')
 
 
 def split(address: str) -> tuple[str, str]:
     parts = urlsplit(address)
     return parts.path, parts.query
+
+
+def targets(links: re.Pattern[str], address: str, html: str) -> list[str]:
+    """Where the links of a page lead."""
+    return [urljoin(address, unescape(link)) for link in links.findall(html)]
 
 
 def file_of(address: str) -> str:
@@ -76,18 +83,21 @@ class Builder:
         from django.core.management import call_command
         from django.test import Client
 
-        call_command("demo", verbosity=0, stdout=open(os.devnull, "w"))  # noqa: SIM115
+        call_command("demo", verbosity=0, stdout=io.StringIO())
         call_command("collectstatic", interactive=False, verbosity=0)
         shutil.copytree(HERE / "preview", self.out / "static/preview")
         self.user = Client()
         self.user.force_login(get_user_model().objects.get(username="admin"))
         self.visitor = Client()
-        index = INDEX.replace("LANGUAGES", json.dumps(self.languages))
-        index = index.replace("FIRST", self.languages[0]).replace("START", file_of(START))
-        (self.out / "index.html").write_text(index, encoding="utf-8")
+        self.write_index()
         # Every process gets its own copy of the database, which is in the memory.
         with multiprocessing.get_context("fork").Pool(min(len(self.languages), os.cpu_count() or 1)) as pool:
             return sum(pool.map(self.build_language, self.languages, chunksize=1))
+
+    def write_index(self) -> None:
+        index = INDEX.replace("LANGUAGES", json.dumps(self.languages))
+        index = index.replace("FIRST", self.languages[0]).replace("START", file_of(START))
+        (self.out / "index.html").write_text(index, encoding="utf-8")
 
     def build_language(self, language: str) -> int:
         self.language = language
@@ -95,8 +105,8 @@ class Builder:
         self.dialogs: dict[str, str] = {}
         self.assets: dict[str, str] = {}
         self.crawl()
-        login = self.get(self.visitor, LOGIN)
-        self.pages[LOGIN] = login.content.decode().replace(" required", "")  # Nobody has a password here.
+        # The form leads on without a password.
+        self.pages[LOGIN] = self.get(self.visitor, LOGIN).content.decode().replace(" required", "")
         for address, html in self.pages.items():
             self.write(file_of(address), self.rewrite(address, html))
         for address, text in self.assets.items():
@@ -125,17 +135,18 @@ class Builder:
             if response.status_code != 200 or not response["Content-Type"].startswith("text/html"):
                 continue
             html = self.pages[address] = response.content.decode()
-            for link in re.findall(r'<a [^>]*?href="([^"#]*)"', html):
-                target = urljoin(address, unescape(link))
-                if target in known or not self.is_wanted(target, address, seen):
-                    continue
-                known.add(target)
-                waiting.append(target)
-            for link in DIALOG.findall(html):
-                target = urljoin(address, unescape(link))
-                if target not in self.dialogs and "?" not in address:
-                    answer = self.get(self.user, target, **{"x-basecoat-dialog": "form"})
-                    self.dialogs[target] = answer.content.decode()
+            for target in targets(LINK, address, html):
+                if target not in known and self.is_wanted(target, address, seen):
+                    known.add(target)
+                    waiting.append(target)
+            if "?" not in address:
+                self.store_dialogs(targets(DIALOG, address, html))
+
+    def store_dialogs(self, addresses: list[str]) -> None:
+        for address in addresses:
+            if address not in self.dialogs:
+                answer = self.get(self.user, address, **{"x-basecoat-dialog": "form"})
+                self.dialogs[address] = answer.content.decode()
 
     def is_wanted(self, address: str, source: str, seen: Counter[tuple[str, str]]) -> bool:
         from django.urls import Resolver404, resolve
@@ -150,7 +161,7 @@ class Builder:
         name = match.url_name or ""
         if not PAGES.fullmatch(name):
             return False
-        if query:  # Sorted, filtered and further pages of a list, but no combinations of them
+        if query:  # A list that is sorted or filtered, but no combinations
             return source == path and "_popup" not in query
         if "object_id" in match.kwargs:
             if "?" in source:
@@ -174,52 +185,59 @@ class Builder:
 
     def rewrite(self, address: str | None, html: str) -> str:
         """Relative addresses of files. `None` is for pieces, which the script resolves from the folder."""
-        source = file_of(address) if address else "index.html"
-
-        def relative(target: str) -> str:
-            return posixpath.relpath(target, posixpath.dirname(source) or ".")
-
-        def resolve_one(value: str) -> str:
-            if value.startswith("#"):
-                return value
-            target = urljoin(address or START, value)
-            path, _ = split(target)
-            if urlsplit(target).scheme:
-                return target
-            if path.startswith("/static/"):
-                return relative(posixpath.join("..", path.strip("/")))
-            if path.endswith(("theme.css", "jsi18n/")):
-                self.assets.setdefault(self.asset(path), self.get(self.user, target).content.decode())
-                return relative(file_of(self.asset(path)))
-            if target.split("#")[0] in self.pages:
-                return relative(file_of(target.split("#")[0]))
-            return relative(file_of(target)) if target in self.dialogs else MISSING
-
-        def replace(match: re.Match) -> str:
-            name, value = match[1], unescape(match[2])
-            if name.strip().startswith("data-scripts"):
-                value = " ".join(resolve_one(part) for part in value.split())
-            elif name.strip().startswith("data-url"):
-                value = "#search"
-            elif name.strip().startswith(("action", "formaction")):
-                # Signing in and out are links between pages. Everything else is stopped by the script.
-                path = split(urljoin(address or START, value))[0]
-                following = {"/admin/logout/": LOGIN, LOGIN: START}.get(path)
-                value = relative(file_of(following)) if following else MISSING
-            else:
-                value = resolve_one(value)
-            return f'{name}{escape(value)}"'
-
-        html = ADDRESS.sub(replace, html)
+        html = ADDRESS.sub(lambda match: self.rewrite_attribute(address, match), html)
         html = re.sub(r' nonce="[^"]*"', "", html)
         html = re.sub(r'(name="csrfmiddlewaretoken" value=")[^"]*', r"\1", html)
-        folder = relative("../static/preview")
-        head = (
+        return html.replace("</head>", f"{self.scripts(address)}\n</head>", 1)
+
+    def rewrite_attribute(self, source: str | None, match: re.Match) -> str:
+        start, value = match[1], unescape(match[2])
+        name = start.strip().removesuffix('="')
+        if name == "data-url":
+            value = "#search"
+        elif name == "data-scripts":
+            value = " ".join(self.file_target(source, part) for part in value.split())
+        elif name in ("action", "formaction"):
+            value = self.form_target(source, value)
+        else:
+            value = self.file_target(source, value)
+        return f'{start}{escape(value)}"'
+
+    def file_target(self, source: str | None, value: str) -> str:
+        if value.startswith("#"):
+            return value
+        target = urljoin(source or START, value)
+        path, _ = split(target)
+        if urlsplit(target).scheme:
+            return target
+        if path.startswith("/static/"):
+            return self.relative(source, posixpath.join("..", path.strip("/")))
+        if path.endswith(("theme.css", "jsi18n/")):
+            self.assets.setdefault(self.asset(path), self.get(self.user, target).content.decode())
+            return self.relative(source, file_of(self.asset(path)))
+        page = target.split("#")[0]
+        if page in self.pages:
+            return self.relative(source, file_of(page))
+        return self.relative(source, file_of(target)) if target in self.dialogs else MISSING
+
+    def form_target(self, source: str | None, value: str) -> str:
+        """Signing in and out are links between pages. The script stops every other form."""
+        path = split(urljoin(source or START, value))[0]
+        following = {"/admin/logout/": LOGIN, LOGIN: START}.get(path)
+        return self.relative(source, file_of(following)) if following else MISSING
+
+    def scripts(self, source: str | None) -> str:
+        folder = self.relative(source, "../static/preview")
+        return (
             f'<link rel="stylesheet" href="{folder}/preview.css">\n'
-            f'<script src="{relative("answers.js")}"></script>\n'
-            f'<script src="{folder}/preview.js"></script>\n</head>'
+            f'<script src="{self.relative(source, "answers.js")}"></script>\n'
+            f'<script src="{folder}/preview.js"></script>'
         )
-        return html.replace("</head>", head, 1)
+
+    @staticmethod
+    def relative(source: str | None, target: str) -> str:
+        folder = posixpath.dirname(file_of(source)) if source else ""
+        return posixpath.relpath(target, folder or ".")
 
     @staticmethod
     def asset(path: str) -> str:

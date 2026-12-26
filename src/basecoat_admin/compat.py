@@ -1,6 +1,7 @@
 """Differences between Django versions. Everything here detects features; nothing compares version numbers."""
 
 import re
+from collections.abc import Iterator
 from typing import Any
 
 from django.contrib.admin.utils import display_for_value
@@ -55,29 +56,34 @@ def object_display(value: Any) -> str:
     return display_for_value(str(value), EMPTY_VALUE)
 
 
+def _with_children(items: Any) -> Iterator[tuple[Any, Any]]:
+    """The entries of a nested list as Django builds it: a list belongs to the entry before it."""
+    entries = list(items)
+    position = 0
+    while position < len(entries):
+        entry, *following = entries[position : position + 2]
+        children = following[0] if following and isinstance(following[0], list | tuple) else None
+        yield entry, children
+        position += 1 if children is None else 2
+
+
 def nested_list(items: Any, limit: int | None = None) -> SafeString:
     """`truncated_unordered_list` of Django 6.1: a nested list that shows at most `limit` entries."""
+    if limit is not None and limit <= 0:
+        return mark_safe("")
     seen = 0
 
     def render(entries: Any) -> SafeString:
         nonlocal seen
         rows = []
-        entries = list(entries)
-        position = 0
-        while position < len(entries):
-            entry = entries[position]
-            children = entries[position + 1] if position + 1 < len(entries) else None
-            has_children = isinstance(children, list | tuple)
-            position += 2 if has_children else 1
+        for entry, children in _with_children(entries):
             seen += 1
             shown = limit is None or seen <= limit
-            nested = render(children) if has_children else ""
+            nested = render(children) if children is not None else ""
             if shown:
                 rows.append((conditional_escape(entry), format_html("<ul>{}</ul>", nested) if nested else ""))
         return format_html_join("\n", "<li>{}{}</li>", rows)
 
-    if limit is not None and limit <= 0:
-        return mark_safe("")
     html = render(items)
     if limit is not None and (rest := seen - limit) > 0:
         message = ngettext("…and %(count)d more object.", "…and %(count)d more objects.", rest)

@@ -35,35 +35,8 @@ class Shell:
     index: str
 
     def tabs(self, declared: Any) -> tuple[TabGroup, ...]:
-        groups = []
-        for group in self.values.resolve(declared) or ():
-            items = tuple(
-                Tab(
-                    title=self.values.resolve(item["title"]),
-                    link=str(self.values.resolve(item["link"])),
-                    active=self._active(item),
-                )
-                for item in self.values.resolve(group.get("items")) or ()
-                if self.values.allows(item.get("permission"))
-            )
-            if not items:
-                continue
-            models: list[str] = []
-            detail_models: list[str] = []
-            for model in group.get("models") or ():
-                if isinstance(model, str):
-                    models.append(model.lower())
-                else:
-                    (detail_models if model.get("detail") else models).append(model["name"].lower())
-            groups.append(
-                TabGroup(
-                    items=mark_current_tab(items, self.here, index=self.index),
-                    models=tuple(models),
-                    detail_models=tuple(detail_models),
-                    page=group.get("page"),
-                )
-            )
-        return tuple(groups)
+        groups = (self._tab_group(group) for group in self.values.resolve(declared) or ())
+        return tuple(group for group in groups if group.items)
 
     def navigation(self, declared: Any, tabs: Iterable[TabGroup] = ()) -> tuple[NavGroup, ...]:
         groups = (
@@ -94,25 +67,49 @@ class Shell:
     def _active(self, item: Mapping[str, Any]) -> bool | None:
         return bool(self.values.resolve(item["active"])) if "active" in item else None
 
-    def _items(self, declared: Iterable[Mapping[str, Any]] | None) -> tuple[NavItem, ...]:
-        found = []
-        for item in declared or ():
-            if not self.values.allows(item.get("permission")):
-                continue
-            link = str(self.values.resolve(item.get("link") or ""))
-            items = self._items(self.values.resolve(item.get("items")))
-            if item.get("items") and not items and not link:
-                continue  # A menu without a permitted entry
-            found.append(
-                NavItem(
-                    title=self.values.resolve(item["title"]),
-                    link=link,
-                    icon=item.get("icon"),
-                    badge=self.values.resolve(item.get("badge")),
-                    badge_variant=tone(item.get("badge_variant")),
-                    active=self._active(item),
-                    target=item.get("target"),
-                    items=items,
-                )
+    def _tab_group(self, group: Mapping[str, Any]) -> TabGroup:
+        items = (
+            Tab(
+                title=self.values.resolve(item["title"]),
+                link=str(self.values.resolve(item["link"])),
+                active=self._active(item),
             )
-        return tuple(found)
+            for item in self.values.resolve(group.get("items")) or ()
+            if self.values.allows(item.get("permission"))
+        )
+        models, detail_models = _tab_models(group.get("models") or ())
+        return TabGroup(
+            items=mark_current_tab(items, self.here, index=self.index),
+            models=models,
+            detail_models=detail_models,
+            page=group.get("page"),
+        )
+
+    def _items(self, declared: Iterable[Mapping[str, Any]] | None) -> tuple[NavItem, ...]:
+        items = (self._item(item) for item in declared or () if self.values.allows(item.get("permission")))
+        return tuple(item for item in items if item is not None)
+
+    def _item(self, item: Mapping[str, Any]) -> NavItem | None:
+        """`None` for a menu without a permitted entry."""
+        link = str(self.values.resolve(item.get("link") or ""))
+        items = self._items(self.values.resolve(item.get("items")))
+        if item.get("items") and not items and not link:
+            return None
+        return NavItem(
+            title=self.values.resolve(item["title"]),
+            link=link,
+            icon=item.get("icon"),
+            badge=self.values.resolve(item.get("badge")),
+            badge_variant=tone(item.get("badge_variant")),
+            active=self._active(item),
+            target=item.get("target"),
+            items=items,
+        )
+
+
+def _tab_models(declared: Iterable[str | Mapping[str, Any]]) -> tuple[tuple[str, ...], tuple[str, ...]]:
+    """The models whose lists show the tabs, and those whose forms do."""
+    entries = [{"name": entry} if isinstance(entry, str) else entry for entry in declared]
+    lists = tuple(entry["name"].lower() for entry in entries if not entry.get("detail"))
+    details = tuple(entry["name"].lower() for entry in entries if entry.get("detail"))
+    return lists, details
