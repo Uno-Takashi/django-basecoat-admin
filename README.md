@@ -15,8 +15,8 @@ forms, actions and dashboards.
   allows only nonces.
 - **Twelve languages.** English, Arabic, Chinese (simplified and traditional), French, German, Italian, Japanese, Korean,
   Portuguese (Brazil), Russian and Spanish. Other languages show Django's own translations and a few English texts.
-- **Tested versions.** Django 5.2, 6.0 and 6.1, with every Python that the release supports, from 3.10 to 3.15;
-  PyPy; Linux and Windows.
+- **Tested versions.** Django 5.2, 6.0 and 6.1, with every Python that the release supports, from 3.10 to 3.15,
+  and PyPy.
 
 **[Look at the preview](https://uno-takashi.github.io/django-basecoat-admin/)**: the example project as static pages, in all
 styles and languages, light and dark. Saving and running actions need a server, so they do nothing there.

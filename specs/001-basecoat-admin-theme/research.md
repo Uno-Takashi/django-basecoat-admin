@@ -18,7 +18,7 @@ site, and each rule would need a request to be tested).
 
 ## R2. Which versions
 
-**Decision**: Django 5.2, 6.0, 6.1; Python 3.10 to 3.15 and PyPy 3.11; Linux and Windows. No upper limits.
+**Decision**: Django 5.2, 6.0, 6.1; Python 3.10 to 3.15 and PyPy 3.11; tests on Linux. No upper limits.
 
 **Rationale**: every Python that these releases support themselves: 5.2 from 3.10, the others from 3.12. 5.2 is the only
 older release with security support. An upper limit in a library keeps projects from updating, and the resolver would

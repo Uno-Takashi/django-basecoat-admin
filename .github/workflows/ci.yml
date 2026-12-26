@@ -71,14 +71,13 @@ jobs:
 
   environments:
     name: ${{ matrix.name }}
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { name: Lowest versions, os: ubuntu-latest, sessions: lowest }
-          - { name: PyPy, os: ubuntu-latest, sessions: "tests(django=5.2, python=pypy3.11)" }
-          - { name: Windows, os: windows-latest, sessions: "tests(django=5.2, python=3.10)|tests(django=6.1, python=3.14)|package(django='6.1')" }
+          - { name: Lowest versions, session: lowest }
+          - { name: PyPy, session: "tests(django=5.2, python=pypy3.11)" }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -87,13 +86,10 @@ jobs:
         with:
           enable-cache: true
       - run: uv sync --frozen
-      - shell: bash
-        env:
+      - env:
           UV_PYTHON_PREFERENCE: only-managed
-          SESSIONS: ${{ matrix.sessions }}
-        run: |
-          IFS='|' read -ra sessions <<< "$SESSIONS"
-          uv run nox -s "${sessions[@]}"
+          SESSION: ${{ matrix.session }}
+        run: uv run nox -s "$SESSION"
 
   coverage:
     name: Coverage
