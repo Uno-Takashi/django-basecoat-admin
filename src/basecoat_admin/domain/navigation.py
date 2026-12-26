@@ -89,7 +89,7 @@ def _all_items(items: Iterable[NavItem]) -> Iterable[NavItem]:
         yield from _all_items(item.items)
 
 
-def _best_link(items: Iterable[NavItem], here: Location, index: str) -> str | None:
+def _best_link(items: Iterable[NavItem | Tab], here: Location, index: str) -> str | None:
     """The most specific link that contains the page, so `/a/` loses to `/a/b/`."""
     best: tuple[int, int] | None = None
     link = None
@@ -104,6 +104,18 @@ def _best_link(items: Iterable[NavItem], here: Location, index: str) -> str | No
     return link
 
 
+def _link_beside(links: Iterable[str], tabs: Iterable[TabGroup], here: Location, index: str) -> str | None:
+    """The one of `links` that leads to a tab beside the page."""
+    links = set(links)
+    for group in tabs:
+        beside = [tab.link for tab in group.items]
+        if any(Location.parse(link).contains(here, index=index) for link in beside) and (
+            found := next((link for link in beside if link in links), None)
+        ):
+            return found
+    return None
+
+
 def mark_current(
     groups: Iterable[NavGroup], here: Location, *, index: str, tabs: Iterable[TabGroup] = ()
 ) -> tuple[NavGroup, ...]:
@@ -113,14 +125,7 @@ def mark_current(
     """
     groups = tuple(groups)
     flat = [item for group in groups for item in _all_items(group.items)]
-    current = _best_link(flat, here, index)
-    if current is None:
-        links = {item.link for item in flat}
-        for tab_group in tabs:
-            tab_links = [tab.link for tab in tab_group.items]
-            on_tab = any(Location.parse(link).contains(here, index=index) for link in tab_links)
-            if on_tab and (current := next((link for link in tab_links if link in links), None)):
-                break
+    current = _best_link(flat, here, index) or _link_beside((item.link for item in flat), tabs, here, index)
 
     def decide(item: NavItem) -> NavItem:
         active = item.active if item.active is not None else item.link == current
@@ -132,8 +137,7 @@ def mark_current(
 def mark_current_tab(items: Iterable[Tab], here: Location, *, index: str) -> tuple[Tab, ...]:
     """Decide `active` for the tabs of one group: the longest path, then the most parameters, wins."""
     items = tuple(items)
-    candidates = [NavItem(title=None, link=tab.link, active=tab.active) for tab in items]
-    current = _best_link(candidates, here, index)
+    current = _best_link(items, here, index)
     return tuple(
         replace(tab, active=tab.active if tab.active is not None else tab.link == current) for tab in items
     )

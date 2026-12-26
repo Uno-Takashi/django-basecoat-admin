@@ -1,7 +1,6 @@
 """The expressions of `conditional_fields`, such as `status == 'sent' && !express`.
 
-They look like JavaScript but are never evaluated, because a strict Content Security Policy forbids that.
-Python reads them: the system checks find mistakes, and the script only walks over the result.
+They become nested lists, which the script of the page walks over. Nothing is evaluated as code.
 """
 
 import re

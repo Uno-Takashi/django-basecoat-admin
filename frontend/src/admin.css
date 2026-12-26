@@ -23,8 +23,7 @@
 /* A class of Django for fieldsets that fold. Tailwind has a utility with this name, which would hide them. */
 @source not inline("collapse");
 
-/* Colours that Basecoat does not have. Text on the soft background keeps a contrast of at least 4.5:1. Basecoat's own
-   grey and red reach only 4.3:1 and 4:1 there, so light pages have them a little darker. */
+/* Colours that Basecoat does not have, and a darker grey and red: text on a soft background needs a contrast of 4.5:1. */
 :root {
   --muted-foreground: oklch(0.53 0 0);
   --destructive-text: color-mix(in oklab, var(--destructive) 85%, black);

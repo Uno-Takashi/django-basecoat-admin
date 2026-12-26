@@ -35,7 +35,7 @@ class ModelAdmin(ActionsMixin, admin.ModelAdmin):
     hide_ordering_field = False
     show_add_link = True
 
-    # Forms. Fieldsets with the class "tab" share one card and become its tabs.
+    # Forms
     compressed_fields = False
     conditional_fields: Mapping[str, str] = {}
     readonly_preprocess_fields: Mapping[str, str | Callable[[Any], Any]] = {}

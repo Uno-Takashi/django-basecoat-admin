@@ -137,45 +137,46 @@ class ActionsMixin:
         )
 
     def _run_action(self, request: HttpRequest, name: str, object_id: str | None) -> HttpResponseBase:
-        method = self._action_method(name)
         request.current_app = self.admin_site.name
-        # Actions are shown on the pages of the model, so they are for users who may open these.
-        if not self.has_view_or_change_permission(request):
-            raise PermissionDenied
-        obj = None
-        kwargs = {}
-        if object_id is not None:
-            object_id = unquote(object_id)
-            obj = self.get_object(request, object_id)
-            if obj is None:
-                raise Http404(f"No {self.opts.verbose_name} with this id.")
-            if not self.has_view_or_change_permission(request, obj):
-                raise PermissionDenied
-            kwargs["object_id"] = object_id
+        obj = self._action_object(request, object_id)
         if not self._action_allowed(request, name, obj):
             raise PermissionDenied
+        method = self._action_method(name)
+        kwargs = {} if object_id is None else {"object_id": unquote(object_id)}
         if dialog := getattr(method, "dialog", None):
             return self._run_dialog(request, name, dialog, obj, kwargs)
         if getattr(method, "post", False) and request.method != "POST":
             return HttpResponseNotAllowed(["POST"])
         return self._answer(request, name, obj, method(request, **kwargs))
 
+    def _action_object(self, request: HttpRequest, object_id: str | None) -> Model | None:
+        """The object of the address. Whoever may not open the pages of the model may not run its actions."""
+        if not self.has_view_or_change_permission(request):
+            raise PermissionDenied
+        if object_id is None:
+            return None
+        obj = self.get_object(request, unquote(object_id))
+        if obj is None:
+            raise Http404(f"No {self.opts.verbose_name} with this id.")
+        if not self.has_view_or_change_permission(request, obj):
+            raise PermissionDenied
+        return obj
+
     def _answer(
         self, request: HttpRequest, name: str, obj: Model | None, response: HttpResponseBase | None
     ) -> HttpResponseBase:
         """An action that returns nothing leads back to the page that it was started from."""
-        if response is not None:
-            return response
+        return HttpResponseRedirect(self._way_back(request, name, obj)) if response is None else response
+
+    def _way_back(self, request: HttpRequest, name: str, obj: Model | None) -> str:
         back = request.headers.get("Referer", "")
         safe = url_has_allowed_host_and_scheme(back, {request.get_host()}, require_https=request.is_secure())
         if safe and back != request.build_absolute_uri():
-            return HttpResponseRedirect(back)
+            return back
         info = f"admin:{self.opts.app_label}_{self.opts.model_name}"
         if obj is not None and name in action_names(self.actions_detail):
-            address = reverse(f"{info}_change", args=(quote(obj.pk),), current_app=self.admin_site.name)
-        else:
-            address = reverse(f"{info}_changelist", current_app=self.admin_site.name)
-        return HttpResponseRedirect(address)
+            return reverse(f"{info}_change", args=(quote(obj.pk),), current_app=self.admin_site.name)
+        return reverse(f"{info}_changelist", current_app=self.admin_site.name)
 
     def _run_dialog(
         self,
@@ -190,21 +191,21 @@ class ActionsMixin:
         The page script asks for the form, then has it checked, and only then submits it like any other form.
         The same address therefore also works as an ordinary page without the script.
         """
-        purpose = request.headers.get(DIALOG_HEADER)
         form_class = dialog.get("form_class") or BaseDialogForm
-        submitted = request.method == "POST"
-        form = form_class(
-            data=request.POST if submitted else None,
-            files=request.FILES if submitted else None,
-            request=request,
-            **kwargs,
-        )
-        if submitted and form.is_valid():
-            if purpose == "validate":
-                return HttpResponse(status=204)
-            return self._answer(request, name, obj, self._action_method(name)(request, form, **kwargs))
+        submitted = {"data": request.POST, "files": request.FILES} if request.method == "POST" else {}
+        form = form_class(**submitted, request=request, **kwargs)
+        if not form.is_valid():
+            return self._show_dialog(request, name, dialog, obj, form)
+        if request.headers.get(DIALOG_HEADER) == "validate":
+            return HttpResponse(status=204)
+        return self._answer(request, name, obj, self._action_method(name)(request, form, **kwargs))
+
+    def _show_dialog(
+        self, request: HttpRequest, name: str, dialog: Mapping[str, Any], obj: Model | None, form: Any
+    ) -> TemplateResponse:
+        """The form alone for the page script, otherwise a whole page."""
         # Scripts of widgets start when a page is loaded, so a form that needs some is shown as a page.
-        in_page = purpose is None or bool(str(form.media["js"]))
+        in_page = DIALOG_HEADER not in request.headers or bool(str(form.media["js"]))
         context = {
             **(self.admin_site.each_context(request) if in_page else {}),
             "title": dialog.get("title") or self._action_spec(name).title,
@@ -217,7 +218,7 @@ class ActionsMixin:
         template = "dialog_page.html" if in_page else "helpers/dialog.html"
         response = TemplateResponse(request, f"basecoat_admin/{template}", context)
         if not in_page:
-            response.headers[DIALOG_HEADER] = "invalid" if submitted else "form"
+            response.headers[DIALOG_HEADER] = "invalid" if form.is_bound else "form"
         return response
 
     def save_related(self, request: HttpRequest, form: Any, formsets: Any, change: bool) -> None:

@@ -49,25 +49,33 @@ def query_pairs(cl: ChangeList, without: Iterable[str] = ()) -> list[tuple[str, 
 
 def list_extras(cl: ChangeList, request: HttpRequest | None, row_actions: Iterable[ActionSpec]) -> ListExtras:
     model_admin = cl.model_admin
-    field = getattr(model_admin, "ordering_field", None)
-    direction = ""
-    if field and cl.formset and request is not None:
-        first, *_rest = [*cl.get_ordering(request, cl.queryset), ""]
-        if isinstance(first, str) and first.lstrip("-") == field:
-            direction = "desc" if first.startswith("-") else "asc"
-    hidden = None
-    if field and getattr(model_admin, "hide_ordering_field", False):
-        hidden = re.compile(rf'(?:<t[dh])? class="[^"]*\b(?:column|field)-{re.escape(field)}(?=[ "])')
     form_filters = [spec for spec in cl.filter_specs if getattr(spec, "has_form", False)]
     return ListExtras(
         request=request,
         row_actions=tuple(row_actions),
         sections=() if cl.is_popup else tuple(getattr(model_admin, "list_sections", ()) or ()),
-        ordering_field=field,
-        direction=direction,
-        hidden_column=hidden,
+        ordering_field=getattr(model_admin, "ordering_field", None),
+        direction=_direction(cl, request),
+        hidden_column=_hidden_column(model_admin),
         has_filter_form=bool(form_filters),
         other_parameters=query_pairs(
             cl, (name for spec in form_filters for name in spec.expected_parameters())
         ),
     )
+
+
+def _direction(cl: ChangeList, request: HttpRequest | None) -> str:
+    field = getattr(cl.model_admin, "ordering_field", None)
+    if not field or not cl.formset or request is None:
+        return ""
+    first = next(iter(cl.get_ordering(request, cl.queryset)), "")
+    if not isinstance(first, str) or first.lstrip("-") != field:
+        return ""
+    return "desc" if first.startswith("-") else "asc"
+
+
+def _hidden_column(model_admin: Any) -> re.Pattern[str] | None:
+    field = getattr(model_admin, "ordering_field", None)
+    if not field or not getattr(model_admin, "hide_ordering_field", False):
+        return None
+    return re.compile(rf'(?:<t[dh])? class="[^"]*\b(?:column|field)-{re.escape(field)}(?=[ "])')

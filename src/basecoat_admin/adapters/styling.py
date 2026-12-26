@@ -2,6 +2,7 @@
 
 from django import forms
 from django.contrib.admin.widgets import AutocompleteMixin, FilteredSelectMultiple, RelatedFieldWidgetWrapper
+from django.utils.safestring import SafeString, mark_safe
 
 # The template of these widgets puts `class` on the surrounding element too, so they get their own template.
 _CHOICE_TEMPLATES = {
@@ -10,6 +11,10 @@ _CHOICE_TEMPLATES = {
 }
 _CHOICES = "admin/widgets/radio.html"
 _NOT_FIELDS = {None, "button", "color", "hidden", "image", "radio", "range", "reset", "submit"}
+_CHECKBOXES = (
+    ('id="action-toggle"', 'id="action-toggle" class="input"'),
+    ('class="action-select"', 'class="action-select input"'),
+)
 
 
 def merge_classes(current: str | None, added: str) -> str:
@@ -42,7 +47,6 @@ def style_widget(widget: forms.Widget) -> None:
     """Safe to call on the widgets of a form instance: Django copies them for every form."""
     if isinstance(widget, RelatedFieldWidgetWrapper):
         style_widget(widget.widget)
-        # The wrapper keeps a copy of the attributes and passes nothing on, so the inner widget is enough.
         return
     if isinstance(widget, forms.MultiWidget):
         for part in widget.widgets:
@@ -52,3 +56,13 @@ def style_widget(widget: forms.Widget) -> None:
         widget.template_name = _CHOICES
     if added := css_class(widget):
         widget.attrs["class"] = merge_classes(widget.attrs.get("class"), added)
+
+
+def style_checkbox(html: str) -> str:
+    """The class for the checkboxes of the actions, which Django writes as finished HTML."""
+    if not isinstance(html, SafeString):
+        return html
+    for plain, with_class in _CHECKBOXES:
+        if plain in html:
+            return mark_safe(html.replace(plain, with_class, 1))  # noqa: S308
+    return html

@@ -4,7 +4,7 @@ from django import forms
 
 
 class DropdownCheckboxes(forms.CheckboxSelectMultiple):
-    """Checkboxes that open below a line with the chosen values. A `<select multiple>` needs the Ctrl key."""
+    """Checkboxes that open below a line with the chosen values."""
 
     template_name = "basecoat_admin/filters/dropdown_checkboxes.html"
 

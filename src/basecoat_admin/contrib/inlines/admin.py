@@ -8,7 +8,7 @@ from django.contrib.admin.utils import NestedObjects, flatten_fieldsets
 from django.core.exceptions import ValidationError
 from django.db import router
 from django.db.models import Model, QuerySet
-from django.forms import ALL_FIELDS
+from django.forms import ALL_FIELDS, ModelForm
 from django.forms.models import BaseModelFormSet, modelform_defines_fields, modelformset_factory
 from django.http import HttpRequest
 from django.utils.text import get_text_list
@@ -104,30 +104,19 @@ class NonrelatedInlineMixin:
         raise NotImplementedError(f"{type(self).__name__} must implement save_new_instance().")
 
     def get_formset(self, request: HttpRequest, obj: Model | None = None, **kwargs: Any) -> Any:
+        form = self._guarded_form(request, obj)
         # `fields=None` comes from `get_fields`, which asks for all of them.
         if "fields" in kwargs:
             fields = kwargs.pop("fields")
         else:
             fields = flatten_fieldsets(self.get_fieldsets(request, obj))
-        exclude = [*(self.get_exclude(request, obj) or ()), *self.get_readonly_fields(request, obj)]
-        may_add = self.has_add_permission(request, obj)
-        may_change = self.has_change_permission(request, obj)
-        may_view = self.has_view_or_change_permission(request, obj)
-        ordering = self.get_ordering(request)
-
-        class GuardedForm(self.form):
-            def has_changed(self) -> bool:
-                """Django's protection against edits that the user may not make."""
-                if not (may_add if self.instance._state.adding else may_change):
-                    return False
-                return super().has_changed()
-
-        if fields is None and not modelform_defines_fields(GuardedForm):
+        if fields is None and not modelform_defines_fields(form):
             fields = ALL_FIELDS
+        exclude = [*(self.get_exclude(request, obj) or ()), *self.get_readonly_fields(request, obj)]
         formset = modelformset_factory(
             self.model,
             **{
-                "form": GuardedForm,
+                "form": form,
                 "formset": self.formset,
                 "fields": fields,
                 "exclude": exclude or None,
@@ -139,12 +128,30 @@ class NonrelatedInlineMixin:
                 **kwargs,
             },
         )
+        return self.extend_formset(self._bound_formset(formset, request, obj), request, obj)
+
+    def _guarded_form(self, request: HttpRequest, obj: Model | None) -> type[ModelForm]:
+        """The form with Django's protection against edits that the user may not make."""
+        may_add = self.has_add_permission(request, obj)
+        may_change = self.has_change_permission(request, obj)
+
+        class GuardedForm(self.form):
+            def has_changed(self) -> bool:
+                if not (may_add if self.instance._state.adding else may_change):
+                    return False
+                return super().has_changed()
+
+        return GuardedForm
+
+    def _bound_formset(self, formset: Any, request: HttpRequest, obj: Model | None) -> Any:
+        """The formset with the objects of its parent. Django passes every object of the model instead."""
         inline = self
+        may_view = self.has_view_or_change_permission(request, obj)
+        ordering = self.get_ordering(request)
 
         class BoundFormSet(formset):
             def __init__(self, *args: Any, **kwargs: Any) -> None:
                 self.inline = inline
-                # Django passes every object of the model; only those of this parent belong here.
                 parent = kwargs.get("instance")
                 if may_view and parent is not None and parent.pk is not None:
                     queryset = inline.get_form_queryset(parent)
@@ -154,7 +161,7 @@ class NonrelatedInlineMixin:
                 super().__init__(*args, **kwargs)
 
         BoundFormSet.__name__ = formset.__name__
-        return self.extend_formset(BoundFormSet, request, obj)
+        return BoundFormSet
 
 
 class NonrelatedTabularInline(NonrelatedInlineMixin, TabularInline):
