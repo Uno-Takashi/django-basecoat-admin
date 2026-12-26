@@ -112,6 +112,12 @@ gh pr-artifact publish PR artifacts/Screenshots.md --attach artifacts/books-dark
 
 A new option needs a test and a line in these documents.
 
+## Repeated work
+
+Two skills for Claude Code hold the steps: [`/maintenance`](../.claude/skills/maintenance/SKILL.md) updates the dependencies,
+the actions and the assets, and [`/release`](../.claude/skills/release/SKILL.md) publishes a version. They ask before
+anything becomes public.
+
 ## A release
 
 `.github/workflows/release.yml` publishes to PyPI. It uses
