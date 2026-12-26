@@ -4,7 +4,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), the versions
 [Semantic Versioning](https://semver.org/). Only a major version changes what the
 [public interface](https://github.com/Uno-Takashi/django-basecoat-admin/blob/main/specs/001-basecoat-admin-theme/contracts/public-api.md) promises.
 
-## Unreleased
+## 1.0.0 (2026-12-26)
 
 The first stable version. The settings, options, template tags and import paths stay as they are until 2.0. Coming from
 0.1.1, there is nothing to change.
