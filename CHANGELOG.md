@@ -1,7 +1,16 @@
 # Changelog
 
 The format follows [Keep a Changelog](https://keepachangelog.com/), the versions follow
-[Semantic Versioning](https://semver.org/). Before 1.0, a minor version may change the public interface.
+[Semantic Versioning](https://semver.org/). Only a major version changes what the
+[public interface](https://github.com/Uno-Takashi/django-basecoat-admin/blob/main/specs/001-basecoat-admin-theme/contracts/public-api.md) promises.
+
+## Unreleased
+
+The first stable version. The settings, options, template tags and import paths stay as they are until 2.0. Coming from
+0.1.1, there is nothing to change.
+
+- The translations into eleven languages are reviewed as texts of a user interface
+- "From" and "To" are translated separately for numbers and for dates
 
 ## 0.1.1 (2026-12-26)
 
