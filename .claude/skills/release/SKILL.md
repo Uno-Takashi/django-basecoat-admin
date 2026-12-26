@@ -1,6 +1,6 @@
 ---
 name: release
-description: Publish a new version of django-basecoat-admin on PyPI and GitHub. Chooses the version, prepares the release pull request (version, dated changelog entry, README), rehearses the release workflow, publishes the GitHub release that uploads to PyPI through trusted publishing, and checks that the files on PyPI and in the release are the same and install. Asks before anything is published. Use when asked to "release", "publish a version", "put it on PyPI", or when maintenance decides on a patch release.
+description: Publish a new version of django-basecoat-admin on PyPI and GitHub. Chooses between patch, minor and major, completes the changelog, rehearses the release workflow, starts it to upload to PyPI and to publish the release on GitHub, and checks that the files on PyPI and in the release are the same and install. Asks before anything is published. Use when asked to "release", "publish a version", "put it on PyPI", or when maintenance decides on a patch release.
 metadata:
   internal: "true"
 ---
@@ -20,50 +20,46 @@ git log --oneline --first-parent "$(git describe --tags --abbrev=0 2>/dev/null |
 [Semantic Versioning](https://semver.org/). The public interface is
 `specs/001-basecoat-admin-theme/contracts/public-api.md`, and also the names of icons and of the template blocks.
 
-| Change | Before 1.0 | From 1.0 |
-|---|---|---|
-| Something is removed, renamed or behaves differently | minor | major |
-| New options, components, versions of Django or Python | minor | minor |
-| Fixes, updated assets | patch | patch |
+| Change | Version |
+|---|---|
+| Something is removed, renamed or behaves differently | major |
+| New options, components, versions of Django or Python | minor |
+| Fixes, updated assets | patch |
 
 Say which one you chose and why. **Ask** if two of them are defensible.
 
-## 2. The release pull request (`release/X.Y.Z`)
+## 2. Prepare `main`
 
-1. `__version__` in `src/basecoat_admin/__init__.py`. It is the only place.
-2. `CHANGELOG.md`: "Unreleased" becomes `## X.Y.Z (YYYY-MM-DD)`. The workflow looks for exactly this form. Compare the entries
-   with the log of §1, write them for users, and mark what they have to change.
-3. `README.md` and `docs/`: status, installation, versions.
-4. ```bash
-   uv run ruff check . && uv run ruff format --check . && npm --prefix frontend run check
-   uv run pytest && uv run nox -s package
-   ```
-5. Open the pull request and merge it with `gh pr merge --merge` when every check is green.
+1. `CHANGELOG.md` needs an entry `## Unreleased` above the newest version. Compare it with the log of §1, write it for
+   users, and mark what they have to change. It becomes the notes of the release.
+2. `README.md` and `docs/`: status, installation, versions.
+3. If something is missing, open a pull request and merge it with `gh pr merge --merge` when every check is green.
+
+The version and the date are the work of the workflow.
 
 ## 3. Rehearse
 
 ```bash
 git switch main && git pull --ff-only
 gh run list --workflow ci.yml --branch main --commit "$(git rev-parse HEAD)"    # then: gh run watch ID --exit-status
-gh workflow run release.yml --ref main          # builds and checks, publishes nothing
-gh run list --workflow release.yml --limit 1    # then: gh run watch ID --exit-status
+gh workflow run release.yml -f bump=BUMP -f target=nowhere                      # builds and checks, publishes nothing
+gh run list --workflow release.yml --limit 1                                    # then: gh run watch ID --exit-status
 ```
 
-Both have to succeed. The release stops by itself when CI has not passed for this commit on `main`.
+Both have to succeed. The step "Version, changelog and notes" shows the changes and the notes.
 
 ## 4. Publish (ask)
-
-Write the notes to a file: the entry of the changelog, `pip install django-basecoat-admin`, and links to the documentation of the tag.
 
 **Ask** "Publish django-basecoat-admin X.Y.Z on PyPI and GitHub?" and show the notes. Only on a yes:
 
 ```bash
-gh release create vX.Y.Z --target "$(git rev-parse HEAD)" --title X.Y.Z --notes-file NOTES.md
-gh run list --workflow release.yml --event release --limit 1    # then: gh run watch ID --exit-status
+gh workflow run release.yml -f bump=BUMP -f target=PyPI
+gh run list --workflow release.yml --limit 1    # then: gh run watch ID --exit-status
 ```
 
-If the workflow stops before the upload to PyPI, nothing is public there: fix the cause, and **ask** before you delete the
-release and its tag to try again. After the upload, only a new version helps. Withdrawing one (*yank*) is up to the user.
+The workflow stops by itself when CI has not passed for this commit on `main`. If it stops before "Commit and tag",
+nothing has changed: fix the cause and start again. If a later job fails, `gh run rerun ID --failed` goes on from there.
+After the upload, only a new version helps. Withdrawing one (*yank*) is up to the user.
 
 ## 5. Check what was published
 

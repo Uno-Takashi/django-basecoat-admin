@@ -129,16 +129,24 @@ anything becomes public.
 
 `.github/workflows/release.yml` publishes to PyPI. It uses
 [trusted publishing](https://docs.pypi.org/trusted-publishers/), so there is no token to keep. PyPI has to know the workflow
-once: under *Publishing* in the account, add a pending publisher with the project `django-basecoat-admin`, the repository
-`Uno-Takashi/django-basecoat-admin`, the workflow `release.yml` and the environment `pypi`. For trials, do the same on
-[TestPyPI](https://test.pypi.org/manage/account/publishing/) with the environment `testpypi`.
+once: under *Publishing* in the account, add a pending publisher with the project `django-basecoat-admin`, the
+repository `Uno-Takashi/django-basecoat-admin`, the workflow `release.yml` and the environment `pypi`. For trials, do
+the same on [TestPyPI](https://test.pypi.org/manage/account/publishing/) with the environment `testpypi`.
 
-1. In a pull request, set the version in `src/basecoat_admin/__init__.py`, date its entry in `CHANGELOG.md` as
-   `## 0.1.0 (2026-01-31)`, and correct what `README.md` says about the status and the installation.
-2. To rehearse, start the workflow by hand: `gh workflow run release.yml` builds and checks the files, and with
-   `-f testpypi=true` it also publishes them to TestPyPI.
-3. When CI on `main` has passed, publish a release: `gh release create v0.1.0 --target main --title 0.1.0`.
+1. Every pull request adds what users notice to `CHANGELOG.md`, under `## Unreleased`. This text becomes the notes of the
+   release.
+2. When CI on `main` has passed, open *Actions*, *Release*, *Run workflow* on GitHub, and choose the next version:
 
-The workflow stops before publishing when the tag, the version and the changelog differ, or when CI has not passed on `main`
-for this commit. After the upload it adds the wheel and the source package to the release on GitHub. A version on PyPI cannot
-be replaced, only followed by the next one.
+   | Choice | 1.2.3 becomes | For |
+   |---|---|---|
+   | `patch` | 1.2.4 | Fixes |
+   | `minor` | 1.3.0 | Something new |
+   | `major` | 2.0.0 | Users have to change something |
+
+   The same from a terminal: `gh workflow run release.yml -f bump=minor -f target=PyPI`. With the target `nowhere` it is a
+   rehearsal that only builds and checks, and `TestPyPI` is for trials.
+
+The workflow writes the version into `src/basecoat_admin/__init__.py`, dates the entry of the changelog, builds the
+package and installs it in an empty project. Then it commits and tags the version on `main`, uploads the files to PyPI
+and publishes the release on GitHub. Up to the commit nothing has changed, so a run that stops there can simply be
+started again. After it, use *Re-run failed jobs*. A version on PyPI cannot be replaced, only followed by the next one.
