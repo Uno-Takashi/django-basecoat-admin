@@ -19,7 +19,7 @@ fi
 
 echo "==> gettext (translations) and fonts (screenshots)"
 sudo apt-get update -qq
-sudo apt-get install -y -qq gettext fonts-inter fonts-noto-cjk >/dev/null
+sudo apt-get install -y -qq gettext fontconfig fonts-inter fonts-noto-cjk >/dev/null
 sudo tee /etc/fonts/local.conf >/dev/null <<'FONTS'
 <?xml version="1.0"?>
 <!DOCTYPE fontconfig SYSTEM "fonts.dtd">
