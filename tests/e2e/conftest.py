@@ -6,8 +6,11 @@ With Django 6.0 and later it sends the strictest Content Security Policy that th
 
 import datetime
 import os
+import threading
+import time
 
 import pytest
+from django.core.signals import request_finished, request_started
 from django.utils.timezone import make_aware
 from example.library.models import Author, Book, Copy, Genre, Loan, Review
 from playwright.sync_api import Browser, Page, expect, sync_playwright
@@ -52,8 +55,31 @@ def browser():
     del os.environ["DJANGO_ALLOW_ASYNC_UNSAFE"]
 
 
+@pytest.fixture(scope="session")
+def wait_for_server():
+    """Waits until the server has answered every request. Before that the database cannot be emptied."""
+    busy: set[int] = set()
+
+    def start(**kwargs):
+        busy.add(threading.get_ident())
+
+    def finish(**kwargs):
+        busy.discard(threading.get_ident())
+
+    def wait():
+        end = time.monotonic() + PATIENCE / 1000
+        while busy and time.monotonic() < end:
+            time.sleep(0.01)
+
+    request_started.connect(start)
+    request_finished.connect(finish)
+    yield wait
+    request_started.disconnect(start)
+    request_finished.disconnect(finish)
+
+
 @pytest.fixture
-def watched(browser: Browser):
+def watched(browser: Browser, wait_for_server):
     """A new page. Errors on it and violations of the policy fail the test."""
     context = browser.new_context(viewport={"width": 1280, "height": 800}, locale="en")
     page = context.new_page()
@@ -64,6 +90,7 @@ def watched(browser: Browser):
     page.set_default_timeout(PATIENCE)
     yield page
     context.close()
+    wait_for_server()
     assert [problem for problem in problems if IGNORED not in problem] == []
 
 
