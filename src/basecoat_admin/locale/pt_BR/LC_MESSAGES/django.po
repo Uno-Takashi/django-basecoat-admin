@@ -20,9 +20,19 @@ msgstr "Selecionar todos os %(module_name)s"
 msgid "Run"
 msgstr "Executar"
 
+msgctxt "number"
 msgid "From"
 msgstr "De"
 
+msgctxt "number"
+msgid "To"
+msgstr "Até"
+
+msgctxt "date"
+msgid "From"
+msgstr "De"
+
+msgctxt "date"
 msgid "To"
 msgstr "Até"
 
@@ -45,7 +55,7 @@ msgid "No results"
 msgstr "Nenhum resultado"
 
 msgid "Nothing matches the search and the filters."
-msgstr "Nada corresponde à pesquisa e aos filtros."
+msgstr "Nenhum item corresponde à pesquisa e aos filtros."
 
 msgid "Chart"
 msgstr "Gráfico"
@@ -100,7 +110,7 @@ msgstr "Remover %(object_name)s “%(escaped_object)s” exigiria remover os seg
 
 #, python-format
 msgid "Are you sure you want to delete the %(object_name)s “%(escaped_object)s”? All of the following related items will be deleted:"
-msgstr "Você tem certeza que quer remover %(object_name)s \"%(escaped_object)s\"? Todos os seguintes itens relacionados serão removidos:"
+msgstr "Tem certeza de que quer remover %(object_name)s “%(escaped_object)s”? Todos os itens relacionados a seguir serão removidos:"
 
 msgid "Submit"
 msgstr "Enviar"

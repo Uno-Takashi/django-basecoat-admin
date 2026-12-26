@@ -18,13 +18,23 @@ msgid "Select all %(module_name)s"
 msgstr "选中所有%(module_name)s"
 
 msgid "Run"
-msgstr "运行"
+msgstr "执行"
 
+msgctxt "number"
 msgid "From"
-msgstr "从"
+msgstr "最小值"
 
+msgctxt "number"
 msgid "To"
-msgstr "到"
+msgstr "最大值"
+
+msgctxt "date"
+msgid "From"
+msgstr "开始"
+
+msgctxt "date"
+msgid "To"
+msgstr "结束"
 
 msgid "Basecoat admin"
 msgstr "Basecoat 管理后台"
@@ -36,7 +46,7 @@ msgid "General"
 msgstr "常规"
 
 msgid "Actions"
-msgstr "动作"
+msgstr "操作"
 
 msgid "Details"
 msgstr "详情"
@@ -57,7 +67,7 @@ msgid "Show as a table"
 msgstr "以表格显示"
 
 msgid "Colour scheme"
-msgstr "配色方案"
+msgstr "主题"
 
 msgid "Light"
 msgstr "浅色"
@@ -92,15 +102,15 @@ msgstr "按%(field_name)s过滤"
 
 #, python-format
 msgid "Deleting the %(object_name)s “%(escaped_object)s” would result in deleting related objects, but your account doesn't have permission to delete the following types of objects:"
-msgstr "删除 %(object_name)s  '%(escaped_object)s' 会导致删除相关的对象，但你的帐号无权删除下列类型的对象："
+msgstr "删除%(object_name)s“%(escaped_object)s”会一并删除相关的对象，但你的账户无权删除下列类型的对象："
 
 #, python-format
 msgid "Deleting the %(object_name)s “%(escaped_object)s” would require deleting the following protected related objects:"
-msgstr "要删除 %(object_name)s '%(escaped_object)s', 将要求删除以下受保护的相关对象:"
+msgstr "要删除%(object_name)s“%(escaped_object)s”，还必须删除以下受保护的相关对象："
 
 #, python-format
 msgid "Are you sure you want to delete the %(object_name)s “%(escaped_object)s”? All of the following related items will be deleted:"
-msgstr "你确认想要删除 %(object_name)s \"%(escaped_object)s\"？ 下列所有相关的项目都将被删除："
+msgstr "你确定要删除%(object_name)s“%(escaped_object)s”吗？以下所有相关项目都将被删除："
 
 msgid "Submit"
 msgstr "提交"
@@ -154,7 +164,7 @@ msgid "Error:"
 msgstr "错误："
 
 msgid "Forgotten your login credentials?"
-msgstr "忘记了您的登录信息？"
+msgstr "忘记了登录信息？"
 
 msgid "After you’ve created a user, you’ll be able to edit more user options."
 msgstr "创建用户后，你可以编辑更多用户选项。"

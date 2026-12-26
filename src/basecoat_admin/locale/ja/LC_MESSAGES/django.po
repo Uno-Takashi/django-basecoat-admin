@@ -20,11 +20,21 @@ msgstr "すべての%(module_name)sを選択"
 msgid "Run"
 msgstr "実行"
 
+msgctxt "number"
 msgid "From"
-msgstr "から"
+msgstr "最小"
 
+msgctxt "number"
 msgid "To"
-msgstr "まで"
+msgstr "最大"
+
+msgctxt "date"
+msgid "From"
+msgstr "開始"
+
+msgctxt "date"
+msgid "To"
+msgstr "終了"
 
 msgid "Basecoat admin"
 msgstr "Basecoat 管理画面"
@@ -57,7 +67,7 @@ msgid "Show as a table"
 msgstr "表で表示"
 
 msgid "Colour scheme"
-msgstr "配色"
+msgstr "テーマ"
 
 msgid "Light"
 msgstr "ライト"
@@ -103,7 +113,7 @@ msgid "Are you sure you want to delete the %(object_name)s “%(escaped_object)s
 msgstr "%(object_name)s「%(escaped_object)s」を削除しますか? 関連する次の項目もすべて削除されます:"
 
 msgid "Submit"
-msgstr "送信"
+msgstr "実行"
 
 msgid "Cancel"
 msgstr "キャンセル"
@@ -118,7 +128,7 @@ msgid "Move"
 msgstr "移動"
 
 msgid "Drag, or use the arrow keys"
-msgstr "ドラッグするか、矢印キーで移動します"
+msgstr "ドラッグまたは矢印キーで移動"
 
 msgid "Apply filters"
 msgstr "フィルターを適用"
@@ -148,7 +158,7 @@ msgstr "次のページ"
 
 #, python-format
 msgid "Search %(name)s"
-msgstr "%(name)sの検索"
+msgstr "%(name)sを検索"
 
 #, python-format
 msgid "…and %(count)d more object."

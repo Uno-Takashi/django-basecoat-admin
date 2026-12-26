@@ -20,9 +20,19 @@ msgstr "Seleccionar todos los %(module_name)s"
 msgid "Run"
 msgstr "Ejecutar"
 
+msgctxt "number"
 msgid "From"
 msgstr "Desde"
 
+msgctxt "number"
+msgid "To"
+msgstr "Hasta"
+
+msgctxt "date"
+msgid "From"
+msgstr "Desde"
+
+msgctxt "date"
 msgid "To"
 msgstr "Hasta"
 
@@ -45,7 +55,7 @@ msgid "No results"
 msgstr "Sin resultados"
 
 msgid "Nothing matches the search and the filters."
-msgstr "Nada coincide con la búsqueda y los filtros."
+msgstr "Ningún elemento coincide con la búsqueda y los filtros."
 
 msgid "Chart"
 msgstr "Gráfico"
@@ -78,7 +88,7 @@ msgid "Models and records appear here."
 msgstr "Los modelos y registros aparecen aquí."
 
 msgid "The search did not work. Reload the page and try again."
-msgstr "La búsqueda no ha funcionado. Recargue la página e inténtelo de nuevo."
+msgstr "No se pudo realizar la búsqueda. Recargue la página e inténtelo de nuevo."
 
 msgid "Recent"
 msgstr "Recientes"
@@ -92,15 +102,15 @@ msgstr "Filtrar por %(field_name)s"
 
 #, python-format
 msgid "Deleting the %(object_name)s “%(escaped_object)s” would result in deleting related objects, but your account doesn't have permission to delete the following types of objects:"
-msgstr "Eliminar el %(object_name)s '%(escaped_object)s' provocaría la eliminación de objetos relacionados, pero su cuenta no tiene permiso para borrar los siguientes tipos de objetos:"
+msgstr "Eliminar %(object_name)s “%(escaped_object)s” provocaría la eliminación de objetos relacionados, pero su cuenta no tiene permiso para eliminar los siguientes tipos de objetos:"
 
 #, python-format
 msgid "Deleting the %(object_name)s “%(escaped_object)s” would require deleting the following protected related objects:"
-msgstr "La eliminación de %(object_name)s %(escaped_object)s requeriría eliminar los siguientes objetos relacionados protegidos:"
+msgstr "Eliminar %(object_name)s “%(escaped_object)s” requeriría eliminar los siguientes objetos relacionados protegidos:"
 
 #, python-format
 msgid "Are you sure you want to delete the %(object_name)s “%(escaped_object)s”? All of the following related items will be deleted:"
-msgstr "¿Está seguro de que quiere borrar %(object_name)s “%(escaped_object)s”? Se borrarán los siguientes objetos relacionados:"
+msgstr "¿Está seguro de que quiere eliminar %(object_name)s “%(escaped_object)s”? Se eliminarán todos los objetos relacionados siguientes:"
 
 msgid "Submit"
 msgstr "Enviar"

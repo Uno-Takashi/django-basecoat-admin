@@ -20,11 +20,21 @@ msgstr "Seleziona tutti i %(module_name)s"
 msgid "Run"
 msgstr "Esegui"
 
+msgctxt "number"
 msgid "From"
 msgstr "Da"
 
+msgctxt "number"
 msgid "To"
 msgstr "A"
+
+msgctxt "date"
+msgid "From"
+msgstr "Dal"
+
+msgctxt "date"
+msgid "To"
+msgstr "Al"
 
 msgid "Basecoat admin"
 msgstr "Amministrazione Basecoat"
@@ -78,7 +88,7 @@ msgid "Models and records appear here."
 msgstr "I modelli e i record appaiono qui."
 
 msgid "The search did not work. Reload the page and try again."
-msgstr "La ricerca non ha funzionato. Ricarica la pagina e riprova."
+msgstr "La ricerca non è riuscita. Ricarica la pagina e riprova."
 
 msgid "Recent"
 msgstr "Recenti"
@@ -92,15 +102,15 @@ msgstr "Filtra per %(field_name)s"
 
 #, python-format
 msgid "Deleting the %(object_name)s “%(escaped_object)s” would result in deleting related objects, but your account doesn't have permission to delete the following types of objects:"
-msgstr "La cancellazione di %(object_name)s '%(escaped_object)s' causerebbe la cancellazione di oggetti collegati, ma questo account non ha i permessi per cancellare i seguenti tipi di oggetti:"
+msgstr "La cancellazione di %(object_name)s “%(escaped_object)s” causerebbe la cancellazione di oggetti collegati, ma questo account non ha i permessi per cancellare i seguenti tipi di oggetti:"
 
 #, python-format
 msgid "Deleting the %(object_name)s “%(escaped_object)s” would require deleting the following protected related objects:"
-msgstr "La cancellazione di %(object_name)s '%(escaped_object)s' richiederebbe l'eliminazione dei seguenti oggetti protetti correlati:"
+msgstr "La cancellazione di %(object_name)s “%(escaped_object)s” richiederebbe la cancellazione dei seguenti oggetti collegati protetti:"
 
 #, python-format
 msgid "Are you sure you want to delete the %(object_name)s “%(escaped_object)s”? All of the following related items will be deleted:"
-msgstr "Sicuro di voler cancellare %(object_name)s \"%(escaped_object)s\"? Tutti i seguenti oggetti collegati verranno cancellati:"
+msgstr "Sicuro di voler cancellare %(object_name)s “%(escaped_object)s”? Tutti i seguenti oggetti collegati verranno cancellati:"
 
 msgid "Submit"
 msgstr "Invia"
@@ -174,5 +184,5 @@ msgstr "Dopo aver creato un utente, potrai modificare altre opzioni."
 #, python-format
 msgid "…and %(count)d more object."
 msgid_plural "…and %(count)d more objects."
-msgstr[0] "…e un altro oggetto (%(count)d)."
+msgstr[0] "…e %(count)d altro oggetto."
 msgstr[1] "…e altri %(count)d oggetti."

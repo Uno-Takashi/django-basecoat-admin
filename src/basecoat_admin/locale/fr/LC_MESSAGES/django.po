@@ -20,11 +20,21 @@ msgstr "Sélectionner tous les %(module_name)s"
 msgid "Run"
 msgstr "Exécuter"
 
+msgctxt "number"
 msgid "From"
 msgstr "De"
 
+msgctxt "number"
 msgid "To"
 msgstr "À"
+
+msgctxt "date"
+msgid "From"
+msgstr "Du"
+
+msgctxt "date"
+msgid "To"
+msgstr "Au"
 
 msgid "Basecoat admin"
 msgstr "Administration Basecoat"
@@ -45,7 +55,7 @@ msgid "No results"
 msgstr "Aucun résultat"
 
 msgid "Nothing matches the search and the filters."
-msgstr "Rien ne correspond à la recherche et aux filtres."
+msgstr "Aucun élément ne correspond à la recherche et aux filtres."
 
 msgid "Chart"
 msgstr "Graphique"
@@ -96,7 +106,7 @@ msgstr "Supprimer l’objet %(object_name)s « %(escaped_object)s » provoquer
 
 #, python-format
 msgid "Deleting the %(object_name)s “%(escaped_object)s” would require deleting the following protected related objects:"
-msgstr "Supprimer l’objet %(object_name)s « %(escaped_object)s » provoquerait la suppression des objets liés et protégés suivants :"
+msgstr "Supprimer l’objet %(object_name)s « %(escaped_object)s » nécessiterait la suppression des objets liés et protégés suivants :"
 
 #, python-format
 msgid "Are you sure you want to delete the %(object_name)s “%(escaped_object)s”? All of the following related items will be deleted:"

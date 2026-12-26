@@ -20,9 +20,19 @@ msgstr "اختيار جميع %(module_name)s"
 msgid "Run"
 msgstr "تنفيذ"
 
+msgctxt "number"
 msgid "From"
 msgstr "من"
 
+msgctxt "number"
+msgid "To"
+msgstr "إلى"
+
+msgctxt "date"
+msgid "From"
+msgstr "من"
+
+msgctxt "date"
 msgid "To"
 msgstr "إلى"
 
@@ -57,7 +67,7 @@ msgid "Show as a table"
 msgstr "عرض كجدول"
 
 msgid "Colour scheme"
-msgstr "نظام الألوان"
+msgstr "المظهر"
 
 msgid "Light"
 msgstr "فاتح"
@@ -92,15 +102,15 @@ msgstr "التصفية حسب %(field_name)s"
 
 #, python-format
 msgid "Deleting the %(object_name)s “%(escaped_object)s” would result in deleting related objects, but your account doesn't have permission to delete the following types of objects:"
-msgstr "حذف العنصر %(object_name)s '%(escaped_object)s' سيتسبب بحذف العناصر المرتبطة به، إلا أنك لا تملك صلاحية حذف العناصر التالية:"
+msgstr "حذف %(object_name)s «%(escaped_object)s» سيتسبب في حذف العناصر المرتبطة به، إلا أن حسابك لا يملك صلاحية حذف أنواع العناصر التالية:"
 
 #, python-format
 msgid "Deleting the %(object_name)s “%(escaped_object)s” would require deleting the following protected related objects:"
-msgstr "حذف %(object_name)s '%(escaped_object)s' يتطلب حذف العناصر المرتبطة المحمية التالية:"
+msgstr "حذف %(object_name)s «%(escaped_object)s» يتطلب حذف العناصر المرتبطة المحمية التالية:"
 
 #, python-format
 msgid "Are you sure you want to delete the %(object_name)s “%(escaped_object)s”? All of the following related items will be deleted:"
-msgstr "متأكد أنك تريد حذف العنصر %(object_name)s \"%(escaped_object)s\"؟ سيتم حذف جميع العناصر التالية المرتبطة به:"
+msgstr "هل أنت متأكد أنك تريد حذف %(object_name)s «%(escaped_object)s»؟ سيتم حذف جميع العناصر المرتبطة التالية:"
 
 msgid "Submit"
 msgstr "إرسال"
