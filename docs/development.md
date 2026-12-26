@@ -33,7 +33,7 @@ uv run python scripts/build_preview.py build/preview
 Open `build/preview/index.html` in a browser. It has the lists, forms and dialogs of the example project as static pages, in
 twelve languages, and a menu to compare the styles. The first three objects of each list have pages (`--objects`). Saving, running
 actions, autocomplete and searching in a list need a server. CI keeps the same folder as the artifact `preview`, and
-publishes it to <https://uno-takashi.github.io/django-basecoat-admin/> once all tests on `main` have passed.
+publishes it to <https://django-basecoat-admin.u-not.app/> once all tests on `main` have passed.
 
 ## Tests
 
@@ -52,7 +52,7 @@ publishes it to <https://uno-takashi.github.io/django-basecoat-admin/> once all 
 | `uv run ruff check . && uv run ruff format --check .` | Style |
 
 CI fails when the tests reach less than 95 % of the lines and branches. The browser tests do not count. The
-[report of `main`](https://uno-takashi.github.io/django-basecoat-admin/coverage/) is published with the preview.
+[report of `main`](https://django-basecoat-admin.u-not.app/coverage/) is published with the preview.
 
 CI also looks for keys and tokens in the whole history with [gitleaks](https://github.com/gitleaks/gitleaks). To check
 before a push, run it outside the container:

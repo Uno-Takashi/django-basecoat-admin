@@ -48,7 +48,7 @@ classifiers = [
 ]
 
 [project.urls]
-Preview = "https://uno-takashi.github.io/django-basecoat-admin/"
+Preview = "https://django-basecoat-admin.u-not.app/"
 Documentation = "https://github.com/Uno-Takashi/django-basecoat-admin/tree/main/docs"
 Changelog = "https://github.com/Uno-Takashi/django-basecoat-admin/blob/main/CHANGELOG.md"
 Source = "https://github.com/Uno-Takashi/django-basecoat-admin"
