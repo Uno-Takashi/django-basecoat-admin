@@ -55,7 +55,10 @@ A vulnerability of Django itself is not ours to fix: projects choose their Djang
 2. Actions are pinned to commits, with the version as a comment. For each `uses:` take the newest release (`gh api
    repos/OWNER/ACTION/releases/latest --jq .tag_name`) and its commit (`gh api repos/OWNER/ACTION/commits/TAG --jq .sha`), and
    change it in both workflows. Read the notes for renamed inputs.
-3. `uvx --from actionlint-py actionlint .github/workflows/*.yml && uvx zizmor --offline .github/workflows`
+3. gitleaks is an image with a fixed version and digest in `ci.yml`, which Dependabot does not see: compare it with `gh api
+   repos/gitleaks/gitleaks/releases/latest --jq .tag_name`, and change `docs/development.md` with it. If it finds a real key,
+   stop and **ask**: the key has to be revoked before anything else.
+4. `uvx --from actionlint-py actionlint .github/workflows/*.yml && uvx zizmor --offline .github/workflows`
 
 `release.yml` runs only for a release. After a change to it, rehearse it on `main` with `gh workflow run release.yml`, which
 publishes nothing.

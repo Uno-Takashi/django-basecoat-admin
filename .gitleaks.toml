@@ -1,0 +1,6 @@
+# gitleaks looks for keys and tokens in the whole history, in CI.
+# To allow a value that is no secret, add it here as `[[allowlists]]` with `regexes` and say what it is. Allow the value,
+# not the file. A real key has to be revoked first: it stays in the history.
+
+[extend]
+useDefault = true
