@@ -2,6 +2,7 @@
 
 import json
 import os
+import shutil
 from pathlib import Path
 
 import nox
@@ -87,6 +88,8 @@ def package(session: nox.Session, django: str) -> None:
     Argument: a wheel that is already built.
     """
     folder = Path(session.create_tmp())
+    for old in ("dist", "project"):
+        shutil.rmtree(folder / old, ignore_errors=True)
     if session.posargs:
         [wheel] = session.posargs
     else:
