@@ -18,6 +18,7 @@ from django.db import models
 from django.http import HttpRequest
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import pgettext_lazy
 
 from .widgets import DateInput, DropdownCheckboxes, SliderInput, TimeInput
 
@@ -325,8 +326,13 @@ def _range_names(parameter: str) -> list[str]:
     return [f"{parameter}_from", f"{parameter}_to"]
 
 
-def _range_fields(parameter: str, field: type[forms.Field], **options: Any) -> dict[str, forms.Field]:
-    labels = (_("From"), _("To"))
+_NUMBERS_FROM_TO = (pgettext_lazy("number", "From"), pgettext_lazy("number", "To"))
+_DATES_FROM_TO = (pgettext_lazy("date", "From"), pgettext_lazy("date", "To"))
+
+
+def _range_fields(
+    parameter: str, labels: tuple[Any, Any], field: type[forms.Field], **options: Any
+) -> dict[str, forms.Field]:
     return {
         name: field(label=label, required=False, **options)
         for name, label in zip(_range_names(parameter), labels, strict=True)
@@ -365,7 +371,7 @@ class RangeNumericFilter(TypedFilter):
     model_fields = _NUMBERS
 
     def get_fields(self, changelist: Any = None) -> dict[str, forms.Field]:
-        return _range_fields(self.parameter, _number_field(self.field))
+        return _range_fields(self.parameter, _NUMBERS_FROM_TO, _number_field(self.field))
 
 
 class RangeNumericListFilter(InputFilter):
@@ -381,7 +387,7 @@ class RangeNumericListFilter(InputFilter):
         return _range_names(self.parameter_name)
 
     def get_fields(self, changelist: Any = None) -> dict[str, forms.Field]:
-        return _range_fields(self.parameter_name, forms.DecimalField)
+        return _range_fields(self.parameter_name, _NUMBERS_FROM_TO, forms.DecimalField)
 
     def queryset(self, request: HttpRequest, queryset: models.QuerySet) -> models.QuerySet:
         values = _valid_values(self.get_form())
@@ -443,7 +449,7 @@ class RangeDateFilter(TypedFilter):
         )
 
     def get_fields(self, changelist: Any = None) -> dict[str, forms.Field]:
-        return _range_fields(self.parameter, forms.DateField, widget=DateInput)
+        return _range_fields(self.parameter, _DATES_FROM_TO, forms.DateField, widget=DateInput)
 
 
 class RangeDateTimeFilter(TypedFilter):
@@ -469,7 +475,7 @@ class RangeDateTimeFilter(TypedFilter):
 
     def get_fields(self, changelist: Any = None) -> dict[str, forms.Field]:
         fields: dict[str, forms.Field] = {}
-        for end, label in (("from", _("From")), ("to", _("To"))):
+        for end, label in zip(("from", "to"), _DATES_FROM_TO, strict=True):
             widget = TimeInput({"aria-label": f"{label}, {_('Time')}"})
             fields[f"{self.parameter}_{end}_0"] = forms.DateField(
                 label=label, required=False, widget=DateInput

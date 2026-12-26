@@ -11,7 +11,7 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 
 msgid "All selected"
-msgstr "已全部選取"
+msgstr "已全部選擇"
 
 #, python-format
 msgid "Select all %(module_name)s"
@@ -20,11 +20,21 @@ msgstr "選擇全部%(module_name)s"
 msgid "Run"
 msgstr "執行"
 
+msgctxt "number"
 msgid "From"
-msgstr "從"
+msgstr "最小值"
 
+msgctxt "number"
 msgid "To"
-msgstr "到"
+msgstr "最大值"
+
+msgctxt "date"
+msgid "From"
+msgstr "開始"
+
+msgctxt "date"
+msgid "To"
+msgstr "結束"
 
 msgid "Basecoat admin"
 msgstr "Basecoat 管理後台"
@@ -36,7 +46,7 @@ msgid "General"
 msgstr "一般"
 
 msgid "Actions"
-msgstr "動作"
+msgstr "操作"
 
 msgid "Details"
 msgstr "詳細資料"
@@ -57,7 +67,7 @@ msgid "Show as a table"
 msgstr "以表格顯示"
 
 msgid "Colour scheme"
-msgstr "配色"
+msgstr "主題"
 
 msgid "Light"
 msgstr "淺色"
@@ -92,15 +102,15 @@ msgstr "依%(field_name)s過濾"
 
 #, python-format
 msgid "Deleting the %(object_name)s “%(escaped_object)s” would result in deleting related objects, but your account doesn't have permission to delete the following types of objects:"
-msgstr "刪除 %(object_name)s '%(escaped_object)s' 會把相關的物件也刪除，不過你的帳號並沒有刪除以下型態物件的權限:"
+msgstr "刪除%(object_name)s「%(escaped_object)s」會一併刪除相關的物件，但你的帳號沒有刪除以下類型物件的權限："
 
 #, python-format
 msgid "Deleting the %(object_name)s “%(escaped_object)s” would require deleting the following protected related objects:"
-msgstr "要刪除 %(object_name)s '%(escaped_object)s', 將要求刪除下面受保護的相關物件:"
+msgstr "要刪除%(object_name)s「%(escaped_object)s」，還必須刪除以下受保護的相關物件："
 
 #, python-format
 msgid "Are you sure you want to delete the %(object_name)s “%(escaped_object)s”? All of the following related items will be deleted:"
-msgstr "你確定想要刪除 %(object_name)s \"%(escaped_object)s\"？以下所有的相關項目都會被刪除:"
+msgstr "你確定要刪除%(object_name)s「%(escaped_object)s」嗎？以下所有相關項目都會被刪除："
 
 msgid "Submit"
 msgstr "送出"

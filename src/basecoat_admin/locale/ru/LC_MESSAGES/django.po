@@ -20,11 +20,21 @@ msgstr "Выбрать все %(module_name)s"
 msgid "Run"
 msgstr "Выполнить"
 
+msgctxt "number"
 msgid "From"
 msgstr "От"
 
+msgctxt "number"
 msgid "To"
 msgstr "До"
+
+msgctxt "date"
+msgid "From"
+msgstr "С"
+
+msgctxt "date"
+msgid "To"
+msgstr "По"
 
 msgid "Basecoat admin"
 msgstr "Администрирование Basecoat"
@@ -45,10 +55,10 @@ msgid "No results"
 msgstr "Ничего не найдено"
 
 msgid "Nothing matches the search and the filters."
-msgstr "Нет ничего, что соответствует поиску и фильтрам."
+msgstr "Нет записей, соответствующих поиску и фильтрам."
 
 msgid "Chart"
-msgstr "График"
+msgstr "Диаграмма"
 
 msgid "No data"
 msgstr "Нет данных"
@@ -78,7 +88,7 @@ msgid "Models and records appear here."
 msgstr "Здесь появятся модели и записи."
 
 msgid "The search did not work. Reload the page and try again."
-msgstr "Поиск не сработал. Обновите страницу и попробуйте ещё раз."
+msgstr "Не удалось выполнить поиск. Обновите страницу и попробуйте ещё раз."
 
 msgid "Recent"
 msgstr "Недавние"
@@ -92,15 +102,15 @@ msgstr "Фильтр по полю «%(field_name)s»"
 
 #, python-format
 msgid "Deleting the %(object_name)s “%(escaped_object)s” would result in deleting related objects, but your account doesn't have permission to delete the following types of objects:"
-msgstr "Удаление %(object_name)s '%(escaped_object)s' приведет к удалению связанных объектов, но ваша учетная запись не имеет прав для удаления следующих типов объектов:"
+msgstr "Удаление %(object_name)s «%(escaped_object)s» приведёт к удалению связанных объектов, но ваша учётная запись не имеет прав для удаления следующих типов объектов:"
 
 #, python-format
 msgid "Deleting the %(object_name)s “%(escaped_object)s” would require deleting the following protected related objects:"
-msgstr "Удаление %(object_name)s '%(escaped_object)s' потребует удаления следующих связанных защищенных объектов:"
+msgstr "Удаление %(object_name)s «%(escaped_object)s» потребует удаления следующих связанных защищённых объектов:"
 
 #, python-format
 msgid "Are you sure you want to delete the %(object_name)s “%(escaped_object)s”? All of the following related items will be deleted:"
-msgstr "Вы уверены, что хотите удалить %(object_name)s \"%(escaped_object)s\"? Все следующие связанные объекты также будут удалены:"
+msgstr "Вы уверены, что хотите удалить %(object_name)s «%(escaped_object)s»? Все следующие связанные объекты также будут удалены:"
 
 msgid "Submit"
 msgstr "Отправить"

@@ -11,7 +11,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 msgid "All selected"
-msgstr "Alles ausgewählt"
+msgstr "Alle ausgewählt"
 
 #, python-format
 msgid "Select all %(module_name)s"
@@ -20,9 +20,19 @@ msgstr "Alle %(module_name)s auswählen"
 msgid "Run"
 msgstr "Ausführen"
 
+msgctxt "number"
 msgid "From"
 msgstr "Von"
 
+msgctxt "number"
+msgid "To"
+msgstr "Bis"
+
+msgctxt "date"
+msgid "From"
+msgstr "Von"
+
+msgctxt "date"
 msgid "To"
 msgstr "Bis"
 
@@ -45,7 +55,7 @@ msgid "No results"
 msgstr "Keine Ergebnisse"
 
 msgid "Nothing matches the search and the filters."
-msgstr "Nichts entspricht der Suche und den Filtern."
+msgstr "Keine Einträge entsprechen der Suche und den Filtern."
 
 msgid "Chart"
 msgstr "Diagramm"
@@ -92,11 +102,11 @@ msgstr "Nach %(field_name)s filtern"
 
 #, python-format
 msgid "Deleting the %(object_name)s “%(escaped_object)s” would result in deleting related objects, but your account doesn't have permission to delete the following types of objects:"
-msgstr "Das Löschen des %(object_name)s „%(escaped_object)s“ hätte das Löschen davon abhängiger Daten zur Folge, aber Sie haben nicht die nötigen Rechte, um die folgenden davon abhängigen Daten zu löschen:"
+msgstr "Das Löschen von %(object_name)s „%(escaped_object)s“ hätte das Löschen davon abhängiger Daten zur Folge, aber Sie haben nicht die nötigen Rechte, um die folgenden davon abhängigen Daten zu löschen:"
 
 #, python-format
 msgid "Deleting the %(object_name)s “%(escaped_object)s” would require deleting the following protected related objects:"
-msgstr "Das Löschen von %(object_name)s „%(escaped_object)s“ würde ein Löschen der folgenden geschützten verwandten Objekte erfordern:"
+msgstr "Das Löschen von %(object_name)s „%(escaped_object)s“ würde das Löschen der folgenden geschützten verwandten Objekte erfordern:"
 
 #, python-format
 msgid "Are you sure you want to delete the %(object_name)s “%(escaped_object)s”? All of the following related items will be deleted:"
@@ -127,7 +137,7 @@ msgid "Language"
 msgstr "Sprache"
 
 msgid "(opens in a new tab)"
-msgstr "(öffnet in einem neuen Tab)"
+msgstr "(wird in einem neuen Tab geöffnet)"
 
 msgid "All applications"
 msgstr "Alle Anwendungen"

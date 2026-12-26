@@ -20,11 +20,21 @@ msgstr "모든 %(module_name)s 선택"
 msgid "Run"
 msgstr "실행"
 
+msgctxt "number"
+msgid "From"
+msgstr "최소"
+
+msgctxt "number"
+msgid "To"
+msgstr "최대"
+
+msgctxt "date"
 msgid "From"
 msgstr "시작"
 
+msgctxt "date"
 msgid "To"
-msgstr "끝"
+msgstr "종료"
 
 msgid "Basecoat admin"
 msgstr "Basecoat 관리"
@@ -57,7 +67,7 @@ msgid "Show as a table"
 msgstr "표로 보기"
 
 msgid "Colour scheme"
-msgstr "색 구성"
+msgstr "테마"
 
 msgid "Light"
 msgstr "밝게"
@@ -66,7 +76,7 @@ msgid "Dark"
 msgstr "어둡게"
 
 msgid "System"
-msgstr "시스템 설정"
+msgstr "시스템 설정에 따름"
 
 msgid "Type to search"
 msgstr "검색어를 입력하세요"
@@ -92,18 +102,18 @@ msgstr "%(field_name)s 필터"
 
 #, python-format
 msgid "Deleting the %(object_name)s “%(escaped_object)s” would result in deleting related objects, but your account doesn't have permission to delete the following types of objects:"
-msgstr "%(object_name)s “%(escaped_object)s”을/를 삭제하면 관련 오브젝트도 삭제되지만, 이 계정에는 다음 유형의 오브젝트를 삭제할 권한이 없습니다:"
+msgstr "%(object_name)s “%(escaped_object)s”을(를) 삭제하면 관련 오브젝트도 삭제되지만, 이 계정에는 다음 유형의 오브젝트를 삭제할 권한이 없습니다:"
 
 #, python-format
 msgid "Deleting the %(object_name)s “%(escaped_object)s” would require deleting the following protected related objects:"
-msgstr "%(object_name)s '%(escaped_object)s'를 삭제하려면 다음 보호상태의 연관된 오브젝트들을 삭제해야 합니다."
+msgstr "%(object_name)s “%(escaped_object)s”을(를) 삭제하려면 보호된 다음 관련 오브젝트도 삭제해야 합니다:"
 
 #, python-format
 msgid "Are you sure you want to delete the %(object_name)s “%(escaped_object)s”? All of the following related items will be deleted:"
-msgstr "정말로 %(object_name)s “%(escaped_object)s”을/를 삭제하시겠습니까? 다음의 관련 항목들이 모두 삭제됩니다:"
+msgstr "정말로 %(object_name)s “%(escaped_object)s”을(를) 삭제하시겠습니까? 다음 관련 항목이 모두 삭제됩니다:"
 
 msgid "Submit"
-msgstr "제출"
+msgstr "확인"
 
 msgid "Cancel"
 msgstr "취소"
