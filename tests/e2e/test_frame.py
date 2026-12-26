@@ -70,7 +70,7 @@ def test_the_tests_notice_violations_of_the_policy(goto):
     if VERSION < (6, 0):
         pytest.skip("Django has no policy")
     page = goto()
-    with page.expect_console_message(lambda message: "Content Security Policy" in message.text):
+    with page.expect_console_message(lambda message: re.search("Content.Security.Policy", message.text)):
         page.evaluate("document.head.append(Object.assign(document.createElement('script'), {text: '1'}))")
     page.problems.clear()
 

@@ -46,7 +46,8 @@ publishes it to <https://uno-takashi.github.io/django-basecoat-admin/> once all 
 | `uv run nox -t django-6.1` | One Django with all its Python versions |
 | `uv run nox -s lowest` | The lowest versions that `pyproject.toml` allows |
 | `uv run nox -s coverage` | One coverage report from all versions that `nox` has run, in `build/coverage` |
-| `uv run nox -s e2e` | The browser tests on Django 5.2 and 6.1 |
+| `E2E_BROWSER=firefox uv run pytest tests/e2e` | The browser tests in another browser: `firefox` or `webkit`, the engine of Safari |
+| `uv run nox -s e2e` | The browser tests on Django 5.2 and 6.1, and on 6.1 in Chromium, Firefox and WebKit |
 | `uv run nox -s package` | The wheel in a new, empty project, with `collectstatic` and hashed file names |
 | `uv run ruff check . && uv run ruff format --check .` | Style |
 

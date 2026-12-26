@@ -63,14 +63,19 @@ def lowest(session: nox.Session) -> None:
 
 
 @nox.session(python="3.14")
-@nox.parametrize("django", ["5.2", "6.1"])
-def e2e(session: nox.Session, django: str) -> None:
-    """The scripts of Django and of the theme in a browser: the oldest and the newest markup."""
+@nox.parametrize(
+    ("django", "browser"),
+    [("5.2", "chromium"), ("6.1", "chromium"), ("6.1", "firefox"), ("6.1", "webkit")],
+)
+def e2e(session: nox.Session, django: str, browser: str) -> None:
+    """The scripts of Django and of the theme in the engines of Chrome, Firefox and Safari."""
     project = nox.project.load_toml("pyproject.toml")
     session.install(f"django~={django}.0", *nox.project.dependency_groups(project, "test", "e2e"))
     session.install("--reinstall-package", project["project"]["name"], ".")
-    session.run("playwright", "install", *(["--with-deps"] if "CI" in session.env else []), "chromium")
-    session.run("pytest", "tests/e2e", "-n", "4", "--dist", "load", *session.posargs)
+    session.run("playwright", "install", *(["--with-deps"] if "CI" in session.env else []), browser)
+    session.run(
+        *("pytest", "tests/e2e", "-n", "4", "--dist", "load", *session.posargs), env={"E2E_BROWSER": browser}
+    )
 
 
 @nox.session(python="3.14")

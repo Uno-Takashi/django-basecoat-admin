@@ -46,8 +46,6 @@ def test_nothing_found_and_no_connection(page):
     results = page.locator("#command-results")
     field.fill("zzz")
     expect(results).to_have_attribute("data-empty", "No results")
-    page.route(
-        "**/basecoat/search/**", lambda route: route.fulfill(status=302, headers={"Location": "/admin/"})
-    )
+    page.context.clear_cookies()  # The server now sends the login page.
     field.fill("zz")
     expect(results).to_have_attribute("data-empty", "The search did not work. Reload the page and try again.")

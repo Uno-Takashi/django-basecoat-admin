@@ -46,8 +46,8 @@ uv sync --frozen
 echo "==> Frontend build tools"
 npm --prefix frontend ci --no-fund --no-audit
 
-echo "==> Browser for the end-to-end tests"
-uv run playwright install --with-deps --only-shell chromium
+echo "==> Browsers for the end-to-end tests"
+uv run playwright install --with-deps --only-shell chromium firefox webkit
 
 # The host's Claude settings run commands through rtk. If the feature failed, install a pass-through shim so
 # the hooks keep working.

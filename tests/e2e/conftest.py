@@ -1,6 +1,7 @@
 """Browser tests against a running server.
 
 With Django 6.0 and later it sends the strictest Content Security Policy that the admin works with.
+`E2E_BROWSER=firefox` or `E2E_BROWSER=webkit` (the engine of Safari) runs them in another browser.
 """
 
 import datetime
@@ -9,10 +10,13 @@ import os
 import pytest
 from django.utils.timezone import make_aware
 from example.library.models import Author, Book, Copy, Genre, Loan, Review
-from playwright.sync_api import Browser, Page, sync_playwright
+from playwright.sync_api import Browser, Page, expect, sync_playwright
 
 # A script of Django 5.2 listens to `unload`, which Chrome no longer supports.
 IGNORED = "unload is not allowed"
+# Milliseconds. Several browsers at once can be slow.
+PATIENCE = 15_000
+expect.set_options(timeout=PATIENCE)
 
 
 def pytest_collection_modifyitems(items):
@@ -42,7 +46,7 @@ def browser():
     # Playwright keeps an event loop in the thread of the tests, which Django takes for asynchronous code.
     os.environ["DJANGO_ALLOW_ASYNC_UNSAFE"] = "true"
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch()
+        browser = getattr(playwright, os.environ.get("E2E_BROWSER", "chromium")).launch()
         yield browser
         browser.close()
     del os.environ["DJANGO_ALLOW_ASYNC_UNSAFE"]
@@ -57,7 +61,7 @@ def watched(browser: Browser):
     page.problems = problems
     page.on("pageerror", lambda error: problems.append(f"{error}"))
     page.on("console", lambda message: message.type == "error" and problems.append(message.text))
-    page.set_default_timeout(5000)
+    page.set_default_timeout(PATIENCE)
     yield page
     context.close()
     assert [problem for problem in problems if IGNORED not in problem] == []

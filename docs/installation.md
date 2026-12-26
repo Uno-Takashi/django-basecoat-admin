@@ -11,7 +11,7 @@
 Django is the only dependency. The package is pure Python and is tested on Linux.
 
 The styles use CSS nesting, `:has()`, `color-mix()` and cascade layers. That means about Chrome 120, Safari 17.2,
-Firefox 128 or newer.
+Firefox 128 or newer. The browser tests run in the current Chromium, Firefox and WebKit, the engine of Safari.
 
 ## Set up
 

@@ -43,6 +43,7 @@ def test_an_empty_colour_stays_empty(goto, library):
     expect(page.get_by_text("was changed successfully")).to_be_visible()
     category.refresh_from_db()
     assert (category.name, category.colour) == ("Coffee", "")
+    page.wait_for_load_state()
     page.get_by_label("Colour", exact=True).fill("#ff0000")
     expect(none).not_to_be_checked()
     page.get_by_role("button", name="Save and continue editing").click()
