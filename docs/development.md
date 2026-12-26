@@ -126,4 +126,5 @@ once: under *Publishing* in the account, add a pending publisher with the projec
 3. When CI on `main` has passed, publish a release: `gh release create v0.1.0 --target main --title 0.1.0`.
 
 The workflow stops before publishing when the tag, the version and the changelog differ, or when CI has not passed on `main`
-for this commit. After the upload it adds the wheel and the source package to the release on GitHub. A version on PyPI cannot be replaced, only followed by the next one.
+for this commit. After the upload it adds the wheel and the source package to the release on GitHub. A version on PyPI cannot
+be replaced, only followed by the next one.
