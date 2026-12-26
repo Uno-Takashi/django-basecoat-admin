@@ -23,10 +23,20 @@ PAGES = [
 ]
 
 
+# Colours change slowly, and Safari starts with that some frames after a page is loaded.
+CALM = """async () => {
+    for (let quiet = 0; quiet < 5; quiet++) {
+        await new Promise(requestAnimationFrame);
+        if (document.getAnimations().some((animation) => animation.playState === 'running')) quiet = 0;
+    }
+}"""
+
+
 def problems(page) -> list:
     page.wait_for_load_state("load")
     # Select2 starts when jQuery is ready, and then the theme gives its fields a name.
     page.evaluate("new Promise(done => window.django?.jQuery ? django.jQuery(() => done()) : done())")
+    page.evaluate(CALM)
     return [
         (violation["id"], node["target"], node["any"] and node["any"][0]["message"])
         for violation in Axe().run(page, options=OPTIONS).response["violations"]
