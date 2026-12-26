@@ -3,9 +3,14 @@
 The format follows [Keep a Changelog](https://keepachangelog.com/), the versions follow
 [Semantic Versioning](https://semver.org/). Before 1.0, a minor version may change the public interface.
 
-## Unreleased
+## 0.1.1 (2026-12-26)
+
+The theme itself is the same as in 0.1.0.
 
 - Tested on PyPy, and with the lowest versions that the package allows
+- Tested in Firefox and in WebKit, the engine of Safari, besides Chromium
+- The preview has moved to <https://django-basecoat-admin.u-not.app/>
+- The releases on GitHub include the wheel and the source package
 
 ## 0.1.0 (2026-12-26)
 
