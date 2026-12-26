@@ -18,6 +18,7 @@ def test_pages_style_and_language(page):
         "data-chart-initialized", "true"
     )
     page.get_by_label("Style").select_option("sera")
+    expect(page.locator('link[href*="css/"]')).to_have_count(1)
     page.locator("#sidebar").get_by_role("link", name="Products").click()
     expect(page.get_by_role("heading", name="Select product to change")).to_be_visible()
     expect(page.locator('link[href*="css/sera.css"]')).to_have_count(1)

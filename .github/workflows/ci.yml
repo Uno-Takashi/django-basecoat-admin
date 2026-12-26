@@ -133,12 +133,16 @@ jobs:
           if-no-files-found: error
 
   browser:
-    name: Browser, Django ${{ matrix.django }}
+    name: Browser, ${{ matrix.browser }}, Django ${{ matrix.django }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        django: ["5.2", "6.1"]
+        browser: [chromium, firefox, webkit]
+        django: ["6.1"]
+        include:
+          - browser: chromium
+            django: "5.2"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -150,7 +154,8 @@ jobs:
       - env:
           UV_PYTHON_PREFERENCE: only-managed
           DJANGO: ${{ matrix.django }}
-        run: uv run nox -s "e2e(django='$DJANGO')"
+          BROWSER: ${{ matrix.browser }}
+        run: uv run nox -s "e2e(django='$DJANGO', browser='$BROWSER')"
 
   publish:
     name: Publish the preview and the coverage

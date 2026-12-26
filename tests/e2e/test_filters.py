@@ -24,7 +24,7 @@ def shop(library):
 
 
 def rows(page) -> list[str]:
-    return sorted(page.locator("#result_list > tbody > tr > th").all_inner_texts())
+    return sorted(text.strip() for text in page.locator("#result_list > tbody > tr > th").all_inner_texts())
 
 
 def apply(page) -> None:

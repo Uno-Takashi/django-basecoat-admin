@@ -7,6 +7,8 @@
 A theme for the Django admin, built on the CSS of [Basecoat](https://basecoatui.com/), with options for lists, filters,
 forms, actions and dashboards.
 
+**Works in Chrome, Firefox and Safari.** The browser tests run in the engines of all three.
+
 ![A list with labels, row actions and a menu](docs/images/list.png)
 
 - **Nothing to rewrite.** Plain `admin.ModelAdmin` classes are themed as they are.
