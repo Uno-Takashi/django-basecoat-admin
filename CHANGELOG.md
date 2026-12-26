@@ -5,7 +5,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), the versions
 
 ## Unreleased
 
-- Tested on Windows, macOS and PyPy, and with the lowest versions that the package allows
+- Tested on Windows and PyPy, and with the lowest versions that the package allows
 
 ## 0.1.0 (2026-12-26)
 

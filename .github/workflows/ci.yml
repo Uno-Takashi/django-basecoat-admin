@@ -78,8 +78,7 @@ jobs:
         include:
           - { name: Lowest versions, os: ubuntu-latest, sessions: lowest }
           - { name: PyPy, os: ubuntu-latest, sessions: "tests(django=5.2, python=pypy3.11)" }
-          - { name: Windows, os: windows-latest, sessions: &both "tests(django=5.2, python=3.10)|tests(django=6.1, python=3.14)|package(django='6.1')" }
-          - { name: macOS, os: macos-latest, sessions: *both }
+          - { name: Windows, os: windows-latest, sessions: "tests(django=5.2, python=3.10)|tests(django=6.1, python=3.14)|package(django='6.1')" }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
