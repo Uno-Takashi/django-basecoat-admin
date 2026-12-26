@@ -46,8 +46,8 @@ def test_an_empty_colour_stays_empty(goto, library):
     page.wait_for_load_state()
     page.get_by_label("Colour", exact=True).fill("#ff0000")
     expect(none).not_to_be_checked()
-    page.get_by_role("button", name="Save and continue editing").click()
-    expect(page.get_by_text("was changed successfully")).to_be_visible()
+    with page.expect_navigation():  # The message of the first time is still there.
+        page.get_by_role("button", name="Save and continue editing").click()
     category.refresh_from_db()
     assert category.colour == "#ff0000"
 
