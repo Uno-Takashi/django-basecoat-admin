@@ -60,8 +60,9 @@ A vulnerability of Django itself is not ours to fix: projects choose their Djang
    stop and **ask**: the key has to be revoked before anything else.
 4. `uvx --from actionlint-py actionlint .github/workflows/*.yml && uvx zizmor --offline .github/workflows`
 
-`release.yml` runs only for a release. After a change to it, rehearse it on `main` with `gh workflow run release.yml`, which
-publishes nothing.
+`release.yml` runs only for a release. After a change to it, rehearse it on `main` with
+`gh workflow run release.yml -f bump=patch -f target=nowhere`, which publishes nothing. It needs an entry `## Unreleased` in
+`CHANGELOG.md`.
 
 ## 4. Python tools (`build/python-<D>`)
 
