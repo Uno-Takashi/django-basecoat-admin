@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/Uno-Takashi/django-basecoat-admin/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Uno-Takashi/django-basecoat-admin/actions/workflows/ci.yml?query=branch%3Amain)
 [![PyPI](https://img.shields.io/pypi/v/django-basecoat-admin)](https://pypi.org/project/django-basecoat-admin/)
-[![Coverage](https://img.shields.io/endpoint?url=https://uno-takashi.github.io/django-basecoat-admin/coverage/badge.json)](https://uno-takashi.github.io/django-basecoat-admin/coverage/)
+[![Coverage](https://img.shields.io/endpoint?url=https://django-basecoat-admin.u-not.app/coverage/badge.json)](https://django-basecoat-admin.u-not.app/coverage/)
 
 A theme for the Django admin, built on the CSS of [Basecoat](https://basecoatui.com/), with options for lists, filters,
 forms, actions and dashboards.
@@ -20,7 +20,7 @@ forms, actions and dashboards.
 - **Tested versions.** Django 5.2, 6.0 and 6.1, with every Python that the release supports, from 3.10 to 3.15,
   and PyPy.
 
-**[Look at the preview](https://uno-takashi.github.io/django-basecoat-admin/)**: the example project as static pages, in all
+**[Look at the preview](https://django-basecoat-admin.u-not.app/)**: the example project as static pages, in all
 styles and languages, light and dark. Saving and running actions need a server, so they do nothing there.
 
 ## Installation
