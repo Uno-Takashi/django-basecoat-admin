@@ -55,7 +55,7 @@ def test_the_language_of_the_browser(watched, preview, languages, folder):
 
 def test_what_needs_a_server(page):
     page.locator("#sidebar").get_by_role("link", name="Books").click()
-    page.locator("#result_list tbody tr").last.locator("th a").click()
+    page.locator("#result_list").get_by_role("link", name="The War of the Worlds").click()
     expect(page.get_by_text("This needs a server.")).to_be_visible()
     page.get_by_role("button", name="Account").click()
     page.get_by_role("menuitem", name="Log out").click()
