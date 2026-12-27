@@ -14321,6 +14321,27 @@
   img[src*="/admin/img/icon-unknown"] {
     content: url("../img/unknown.svg");
   }
+  @media print {
+    :is(.btn, .badge, .brand-icon, .avatar, input) {
+      print-color-adjust: exact;
+    }
+    *, ::before, ::after {
+      transition: none !important;
+    }
+  }
+  @media (forced-colors: active) {
+    #sidebar a[aria-current="page"] {
+      border-inline-start: 0.25rem solid Highlight;
+    }
+    #sidebar :is(li > :is(a, button), summary, h3):not(:focus-visible) {
+      outline: none;
+    }
+    :is(.page-tabs, [role="tablist"]) > :is([aria-current="page"], [aria-selected="true"]), .paginator [aria-current="page"] {
+      color: HighlightText !important;
+      background-color: Highlight !important;
+      forced-color-adjust: none;
+    }
+  }
 }
 :root {
   --muted-foreground: oklch(0.53 0 0);
