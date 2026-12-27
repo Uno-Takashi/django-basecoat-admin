@@ -679,6 +679,8 @@
     Object.assign(Chart.defaults, { animation: false, locale: root.lang });
     Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
     charts.forEach(drawChart);
+    // Basecoat draws them in the next frame, which is too late for paper.
+    addEventListener('beforeprint', () => charts.forEach(drawChart));
   };
 
   // Sizes from Python. A `style` attribute would need a weaker policy.

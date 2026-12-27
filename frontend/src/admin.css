@@ -8,6 +8,7 @@
 @import "./pages.css";
 @import "./components.css";
 @import "./bridge.css";
+@import "./media.css";
 
 @source "../../src/basecoat_admin/templates";
 @source "../../src/basecoat_admin/**/*.py";

@@ -4,6 +4,9 @@ import pytest
 from django import VERSION
 from playwright.sync_api import expect
 
+# A browser that stores nothing, as in some private windows
+REFUSE = "() => { Storage.prototype.setItem = () => { throw new DOMException('', 'QuotaExceededError'); }; }"
+
 
 def test_sign_in(watched, live_server, superuser):
     watched.goto(f"{live_server.url}/admin/")
@@ -22,6 +25,19 @@ def test_colour_scheme_is_remembered(goto):
     expect(root).to_have_class(re.compile(r"\bdark\b"))
     page.reload()
     expect(root).to_have_class(re.compile(r"\bdark\b"))
+
+
+def test_colour_scheme_can_be_chosen_when_nothing_is_stored(goto):
+    page = goto()
+    root = page.locator("html")
+    page.emulate_media(color_scheme="light")
+    page.evaluate(REFUSE)
+    page.locator("#theme-trigger, [aria-label='Colour scheme']").first.click()
+    page.get_by_role("menuitemradio", name="Dark").click()
+    expect(root).to_have_class(re.compile(r"\bdark\b"))
+    page.locator("#theme-trigger, [aria-label='Colour scheme']").first.click()
+    page.get_by_role("menuitemradio", name="Light").click()
+    expect(root).not_to_have_class(re.compile(r"\bdark\b"))
 
 
 def test_sidebar_is_remembered(goto):
