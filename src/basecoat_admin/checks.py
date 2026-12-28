@@ -70,9 +70,9 @@ def _check_icons(config: Mapping[str, Any]) -> Iterator[checks.CheckMessage]:
 
 def _icon_names(config: Mapping[str, Any]) -> set[str]:
     """Icons written directly into the settings. What callbacks return is not checked."""
-    sidebar = config.get("SIDEBAR")
-    navigation = sidebar.get("navigation") if isinstance(sidebar, dict) else None
-    found = {config.get("SITE_SYMBOL"), *_menu_icons(navigation), *_menu_icons(config.get("SITE_DROPDOWN"))}
+    parts = [part for part in (config.get("SIDEBAR"), config.get("ACCOUNT")) if isinstance(part, dict)]
+    menus = [config.get("SITE_DROPDOWN"), *(part.get("navigation") for part in parts)]
+    found = {config.get("SITE_SYMBOL"), *(icon for menu in menus for icon in _menu_icons(menu))}
     return {name for name in found if isinstance(name, str)}
 
 

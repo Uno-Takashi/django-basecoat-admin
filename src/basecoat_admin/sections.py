@@ -3,7 +3,8 @@
 from typing import Any
 
 from django.contrib.admin.utils import display_for_field, display_for_value, label_for_field, lookup_field
-from django.db.models import Model
+from django.contrib.auth import get_permission_codename
+from django.db.models import ForeignObjectRel, Model
 from django.http import HttpRequest
 from django.template.loader import render_to_string
 
@@ -15,12 +16,27 @@ class BaseSection:
         self.request = request
         self.instance = instance
 
+    @classmethod
+    def has_permission(cls, request: HttpRequest, model_admin: Any) -> bool:
+        """Whether the user gets this section in the list of `model_admin`."""
+        return True
+
     def render(self) -> str:
         raise NotImplementedError(f"{type(self).__name__} must implement render().")
 
 
+def _may_view(request: HttpRequest, model: type[Model], site: Any) -> bool:
+    if site.is_registered(model):
+        return site.get_model_admin(model).has_view_or_change_permission(request)
+    opts = model._meta
+    return any(
+        request.user.has_perm(f"{opts.app_label}.{get_permission_codename(action, opts)}")
+        for action in ("view", "change")
+    )
+
+
 class TableSection(BaseSection):
-    """A table of related objects.
+    """A table of related objects, for users who may view them.
 
     Use `prefetch_related(related_name)` in the admin's queryset, or every row of the list costs a query.
     """
@@ -29,6 +45,14 @@ class TableSection(BaseSection):
     fields: tuple[str, ...] | list[str] = ()
     verbose_name: Any = None
     height: int | None = None
+
+    @classmethod
+    def has_permission(cls, request: HttpRequest, model_admin: Any) -> bool:
+        for field in model_admin.opts.get_fields():
+            name = field.get_accessor_name() if isinstance(field, ForeignObjectRel) else field.name
+            if name == cls.related_name:
+                return _may_view(request, field.related_model, model_admin.admin_site)
+        return True
 
     def _method(self, name: str) -> Any:
         """The section's own method for a column. The options of a section may have the name of a field."""

@@ -109,10 +109,14 @@ class ModelAdmin(ActionsMixin, admin.ModelAdmin):
         obj: Model | None = None,
     ) -> HttpResponse:
         if change and obj is not None:
+            # The buttons next to Save save the object.
+            may_save = self.has_change_permission(request, obj)
             context = {
                 "actions_detail": self.get_actions_detail(request, obj),
                 "actions_detail_hide_default": self.actions_detail_hide_default,
-                "actions_submit_line": list(self.get_actions_submit_line(request, obj).values()),
+                "actions_submit_line": [*self.get_actions_submit_line(request, obj).values()]
+                if may_save
+                else [],
                 **context,
             }
         return super().render_change_form(request, context, add, change, form_url, obj)

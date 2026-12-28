@@ -63,10 +63,11 @@ signed-in user follow it.
 Each entry of `permissions` has to hold. It is one of:
 
 - the name of a method: `"change"` stands for `has_change_permission`, and `"payable"` for your own
-  `has_payable_permission(self, request, obj=None)`;
+  `has_payable_permission(self, request, obj=None)`. `has_add_permission` gets no object, as in Django;
 - the name of a permission: `"shop.refund_order"`.
 
-An action without `permissions` is for everyone who may view or change the model.
+An action without `permissions` is for everyone who may view or change the model. Buttons next to Save are only for those who
+may change the object.
 
 Permissions are checked when the button is shown and again when the action runs. For the buttons on rows they are checked without
 an object, so that a list costs no query per row; when the action runs, `obj` is there.

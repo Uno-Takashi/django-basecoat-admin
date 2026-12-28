@@ -119,6 +119,28 @@ def test_history_and_back_button_follow_the_settings(admin, order, configure):
 # Permissions
 
 
+def test_actions_for_those_who_may_add(admin, sign_in, order, monkeypatch):
+    """Django's `has_add_permission` takes no object."""
+    model_admin = type(django_admin.site._registry[Order])
+    for name in ("mark_paid", "save_and_pay"):
+        monkeypatch.setattr(getattr(model_admin, name), "allowed_permissions", ["add"], raising=False)
+    change = f"{ORDERS}{order.pk}/change/"
+    assert "shop_order_save_and_pay" in text(admin.get(change))
+    assert admin.post(f"{ORDERS}{order.pk}/mark_paid/").status_code == 302
+    order.refresh_from_db()
+    assert order.status == Order.Status.PAID
+    page = text(sign_in("view_order", "change_order").get(change))
+    assert "mark_paid" not in page
+    assert "shop_order_save_and_pay" not in page
+
+
+def test_buttons_next_to_save_are_for_those_who_may_change(sign_in, order, monkeypatch):
+    model_admin = type(django_admin.site._registry[Order])
+    monkeypatch.setattr(model_admin.save_and_pay, "allowed_permissions", [], raising=False)
+    change = f"{ORDERS}{order.pk}/change/"
+    assert "shop_order_save_and_pay" not in text(sign_in("view_order").get(change))
+
+
 def test_actions_without_permission_are_neither_shown_nor_run(sign_in, order):
     client = sign_in("view_order")
     page = text(client.get(ORDERS))
@@ -190,6 +212,17 @@ def test_action_next_to_save(admin, order):
     assert "is saved and paid" in text(response)
     order.refresh_from_db()
     assert (order.note, order.status) == ("Gift", Order.Status.PAID)
+
+
+def test_action_next_to_save_runs_when_saving_locks_the_object(admin, order, monkeypatch):
+    model_admin = django_admin.site._registry[Order]
+    monkeypatch.setattr(
+        model_admin, "has_change_permission", lambda request, obj=None: obj is None or obj.status != "sent"
+    )
+    monkeypatch.setattr(type(model_admin).save_and_pay, "allowed_permissions", [], raising=False)
+    data = form_data(order, status="sent", shop_order_save_and_pay="1")
+    response = admin.post(f"{ORDERS}{order.pk}/change/", data, follow=True)
+    assert "is saved and paid" in text(response)
 
 
 def test_action_next_to_save_sees_the_saved_inlines(admin, order, monkeypatch):
@@ -345,6 +378,25 @@ def test_system_checks():
         "basecoat_admin.E011",
         "basecoat_admin.E012",
     }
+
+
+@pytest.mark.parametrize(
+    ("option", "url_path", "taken"),
+    [
+        ("actions_detail", "/delete/", True),
+        ("actions_row", "history", True),
+        ("actions_list", "add", True),
+        ("actions_list", "history", False),
+        ("actions_submit_line", "delete", False),
+    ],
+)
+def test_an_address_of_django_cannot_be_taken(option, url_path, taken):
+    @action(url_path=url_path)
+    def own(self, request, object_id=None):
+        pass
+
+    errors = own_admin(**{option: ["own"]}, own=own).check()
+    assert [error.id for error in errors] == (["basecoat_admin.E011"] if taken else [])
 
 
 def test_custom_urls():

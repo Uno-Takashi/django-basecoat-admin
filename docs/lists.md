@@ -79,6 +79,9 @@ class DeliverySection(TemplateSection):
     template_name = "shop/delivery.html"
 ```
 
+A table is left out for users who may not view the related objects, if `related_name` is a relation of the model. For your own
+property, and for a template, decide that in the class method `has_permission(cls, request, model_admin)`.
+
 The template gets the object as `instance`, and what `get_context_data(request, instance)` returns.
 
 The content is part of the page, so load what it needs with `prefetch_related`. Otherwise every row costs a query.

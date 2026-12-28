@@ -5,10 +5,12 @@ import re
 
 import pytest
 from django.contrib import admin as django_admin
+from django.contrib.auth.models import Permission
 from django.db.models import ImageField
 from django.db.models.fields.files import ImageFieldFile
 from django.utils.safestring import mark_safe
 from django.utils.timezone import make_aware
+from example.library.models import Book, Genre
 from example.shop.models import Category, Customer, Order, OrderLine, Payment, Product
 
 from basecoat_admin.decorators import display
@@ -55,6 +57,68 @@ def test_sections(admin, order):
     assert ">Sum</th>" in page
     assert "Not sent yet." in page
     assert "row-sections" not in text(admin.get(f"{ORDERS}?_popup=1"))
+
+
+@pytest.fixture
+def sees(client, django_user_model, order):
+    """`sees("view_order")` is the list of orders for a user with these permissions."""
+    user = django_user_model.objects.create_user("clerk", password="x", is_staff=True)
+    client.force_login(user)
+
+    def sees(*codenames):
+        user.user_permissions.set(Permission.objects.filter(codename__in=codenames))
+        return text(client.get(ORDERS))
+
+    return sees
+
+
+def test_tables_are_for_those_who_may_view_the_related_objects(sees):
+    page = sees("view_order")
+    assert "2026-1" in page
+    assert "Lamp" not in page
+    assert "Not sent yet." in page
+    for permission in ("view_orderline", "change_orderline"):
+        assert "<td>Lamp</td>" in sees("view_order", permission)
+
+
+def test_the_admin_of_the_related_objects_decides(sees, option):
+    class Payments(TableSection):
+        verbose_name = "Paid so far"
+        related_name = "payments"
+
+    option(Order, list_sections=[Payments])
+    assert "Paid so far" in sees("view_order", "view_payment")
+    option(Payment, has_view_or_change_permission=lambda request, obj=None: False)
+    page = sees("view_order", "view_payment")
+    assert "Paid so far" not in page
+    assert "data-row-sections" not in page  # Nothing could open.
+
+
+def test_a_section_needs_no_base_class(sees, option):
+    class Own:
+        def __init__(self, request, instance):
+            self.instance = instance
+
+        def render(self):
+            return f"Own section of {self.instance}"
+
+    option(Order, list_sections=[Own])
+    assert "Own section of 2026-1" in sees("view_order")
+
+
+def test_tables_of_every_kind_of_relation(rf, django_user_model, db):
+    request = rf.get("/")
+    request.user = django_user_model.objects.create_user("clerk", is_staff=True)
+    site = django_admin.site
+
+    def allowed(model, name):
+        section = type("Section", (TableSection,), {"related_name": name})
+        return section.has_permission(request, site.get_model_admin(model))
+
+    assert not allowed(Book, "genres")
+    assert not allowed(Genre, "books")
+    assert not allowed(Order, "lines")
+    assert allowed(Order, "an_own_property")
 
 
 def test_rows_have_no_queries_of_their_own(admin, order, django_assert_num_queries):

@@ -20,6 +20,9 @@ from example.shop.models import (
     Subscription,
 )
 
+from basecoat_admin.admin import GenericTabularInline
+from basecoat_admin.contrib.inlines.admin import NonrelatedTabularInline
+
 PLACED = make_aware(datetime.datetime(2026, 3, 1))
 
 
@@ -128,6 +131,58 @@ def test_new_rows_go_to_the_end(admin, order, order_url):
     admin.post(order_url, form_data(admin.get(order_url), **new))
     assert products(order) == ["Teapot", "Lamp", "Knife", "Pen", "Ink"]
     assert [line.position for line in order.lines.all()] == [0, 1, 2, 3, 4]
+
+
+class LinesWithoutKey(NonrelatedTabularInline):
+    model = OrderLine
+    fields = ["product", "quantity", "price"]
+    ordering_field = "position"
+
+    def get_form_queryset(self, order):
+        return OrderLine.objects.filter(order=order)
+
+    def save_new_instance(self, order, line):
+        line.order = order
+
+
+@pytest.mark.parametrize(
+    ("inline", "prefix"), [(shop.OrderLineInline, "lines"), (LinesWithoutKey, "shop-orderline")]
+)
+def test_new_rows_go_to_the_end_for_those_who_may_only_add(
+    client, django_user_model, order, order_url, monkeypatch, inline, prefix
+):
+    monkeypatch.setattr(django_admin.site._registry[Order], "inlines", [inline])
+    user = django_user_model.objects.create_user("clerk", password="x", is_staff=True)
+    codenames = ("view_order", "change_order", "add_orderline")
+    user.user_permissions.set(Permission.objects.filter(codename__in=codenames))
+    client.force_login(user)
+    pen = Product.objects.create(name="Pen", sku="pen", price=1)
+    new = {"product": pen.pk, "quantity": 1, "price": 1, "position": 0, "order": order.pk}
+    data = {f"{prefix}-TOTAL_FORMS": 1} | {f"{prefix}-0-{name}": value for name, value in new.items()}
+    client.post(order_url, form_data(client.get(order_url), **data))
+    assert products(order) == ["Teapot", "Lamp", "Knife", "Pen"]
+
+
+def test_new_rows_of_a_generic_inline_come_after_those_of_the_same_object(rf, superuser, order):
+    class Sorted(GenericTabularInline):
+        model = Attachment
+        ordering_field = "object_id"
+
+    request = rf.get("/")
+    request.user = superuser
+    products = Product.objects.order_by("pk")
+    for product in products:
+        Attachment.objects.create(title=product.name, target=product)
+    formset = Sorted(Product, django_admin.site).get_formset(request, products[0])
+    hidden = formset(instance=products[0], queryset=Attachment.objects.none())
+    assert [attachment.title for attachment in hidden._siblings()] == ["Teapot"]
+
+
+def test_the_position_of_a_new_row_comes_from_the_database_of_the_inline(rf, superuser, order):
+    request = rf.get("/")
+    request.user = superuser
+    formset = shop.OrderLineInline(Order, django_admin.site).get_formset(request, order)
+    assert formset(instance=order, queryset=OrderLine.objects.using("other"))._siblings().db == "other"
 
 
 def test_a_new_row_keeps_the_position_that_it_was_given(admin, order, order_url):
