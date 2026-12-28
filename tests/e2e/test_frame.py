@@ -51,7 +51,7 @@ def test_sidebar_is_remembered(goto):
 
 
 @pytest.mark.parametrize("width", [390, 1280])
-@pytest.mark.parametrize("path", ["", "book/", "book/{pk}/change/", "book/{pk}/delete/"])
+@pytest.mark.parametrize("path", ["", "book/", "book/?o=5", "book/{pk}/change/", "book/{pk}/delete/"])
 def test_pages_fit_the_window(goto, library, path, width):
     page = goto()
     page.set_viewport_size({"width": width, "height": 800})

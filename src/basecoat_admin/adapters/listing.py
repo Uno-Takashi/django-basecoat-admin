@@ -53,7 +53,7 @@ def list_extras(cl: ChangeList, request: HttpRequest | None, row_actions: Iterab
     return ListExtras(
         request=request,
         row_actions=tuple(row_actions),
-        sections=() if cl.is_popup else tuple(getattr(model_admin, "list_sections", ()) or ()),
+        sections=() if cl.is_popup or request is None else tuple(_sections(model_admin, request)),
         ordering_field=getattr(model_admin, "ordering_field", None),
         direction=_direction(cl, request),
         hidden_column=_hidden_column(model_admin),
@@ -62,6 +62,13 @@ def list_extras(cl: ChangeList, request: HttpRequest | None, row_actions: Iterab
             cl, (name for spec in form_filters for name in spec.expected_parameters())
         ),
     )
+
+
+def _sections(model_admin: Any, request: HttpRequest) -> Iterable[type]:
+    for section in getattr(model_admin, "list_sections", None) or ():
+        allowed = getattr(section, "has_permission", None)
+        if allowed is None or allowed(request, model_admin):
+            yield section
 
 
 def _direction(cl: ChangeList, request: HttpRequest | None) -> str:

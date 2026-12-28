@@ -2,6 +2,7 @@
 
 import datetime
 import decimal
+import math
 from collections.abc import Iterator, Mapping
 from functools import cached_property
 from typing import Any
@@ -142,6 +143,15 @@ class SliderNumericFilter(RangeNumericFilter):
         return found["low"], found["high"]
 
     @property
+    def ends(self) -> tuple[Any, Any]:
+        """The bounds, the upper one on a whole step. A slider cannot stand between two steps."""
+        low, high = self.bounds
+        if not self.STEP:
+            return low, high
+        first, last, step = (decimal.Decimal(str(value)) for value in (low, high, self.STEP))
+        return low, first + math.ceil((last - first) / step) * step
+
+    @property
     def step(self) -> Any:
         if self.STEP:
             return self.STEP
@@ -154,7 +164,7 @@ class SliderNumericFilter(RangeNumericFilter):
         return low != high
 
     def choices(self, changelist: Any) -> Iterator[dict[str, Any]]:
-        low, high = self.bounds
+        low, high = self.ends
         names = self.expected_parameters()
         data = dict(zip(names, (low, high), strict=True)) | valid_values(self.get_form())
         form = self.get_form(changelist, data)

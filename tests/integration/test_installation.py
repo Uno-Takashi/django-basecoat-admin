@@ -50,11 +50,13 @@ def test_settings_are_checked(configure):
         THEME="blue",
         FORMS={},
         SIDEBAR={"navigation": [{"items": [{"title": "x", "icon": "no-such-icon"}, {"icon": "person"}]}]},
+        ACCOUNT={"navigation": [{"title": "y", "icon": "neither-this"}]},
     )
     assert ids(check_settings(None)) == [
         "basecoat_admin.W001",
         "basecoat_admin.E003",
         "basecoat_admin.E004",
+        "basecoat_admin.W002",
         "basecoat_admin.W002",
     ]
 

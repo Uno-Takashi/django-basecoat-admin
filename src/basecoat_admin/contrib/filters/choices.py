@@ -7,7 +7,9 @@ from typing import Any
 from django import forms
 from django.contrib import admin
 from django.contrib.admin.widgets import AutocompleteSelect, AutocompleteSelectMultiple
+from django.core.exceptions import ValidationError
 from django.core.validators import EMPTY_VALUES
+from django.db.models import IntegerField
 from django.http import HttpRequest
 from django.utils.translation import gettext_lazy as _
 
@@ -162,6 +164,25 @@ class AutocompleteSelectFilter(FormFieldFilter, admin.RelatedFieldListFilter):
     @property
     def media(self) -> forms.Media:
         return self.widget.media
+
+    def get_form(self, changelist: Any = None, data: Any = None) -> forms.Form:
+        """Without values that no object can have, such as a number that the database cannot store."""
+        data = (self.request.GET if data is None else data).copy()
+        values = data.getlist(self.lookup_kwarg)
+        data.setlist(self.lookup_kwarg, [value for value in values if self._is_possible(value)])
+        return super().get_form(changelist, data)
+
+    def _is_possible(self, value: str) -> bool:
+        key = self.field.target_field
+        while key.is_relation:
+            key = key.target_field
+        try:
+            value = key.to_python(value)
+            if isinstance(key, IntegerField):
+                key.run_validators(value)
+        except ValidationError:
+            return False
+        return True
 
     def get_fields(self, changelist: Any = None) -> dict[str, forms.Field]:
         field_class = forms.ModelMultipleChoiceField if self.multiple else forms.ModelChoiceField

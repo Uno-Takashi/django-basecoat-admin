@@ -2,9 +2,11 @@
 
 import datetime
 import re
+from types import SimpleNamespace
 
 import pytest
 from django.contrib import admin as django_admin
+from django.db import models
 from django.db.models import Count
 from django.utils.timezone import make_aware
 from example.shop.models import Category, Customer, Order, OrderLine, Payment, Product
@@ -102,6 +104,31 @@ def test_related_objects(admin, shop, option, filter_class, query, expected):
     assert found(response) == expected
     chosen = re.findall(r"<option[^>]* selected>([^<]*)<|<input[^>]* checked[^>]*> ([^<]*)<", text(response))
     assert set(query) <= {name.strip() for pair in chosen for name in pair}
+
+
+@pytest.mark.parametrize(
+    "filter_class", [filters.AutocompleteSelectFilter, filters.AutocompleteSelectMultipleFilter]
+)
+@pytest.mark.parametrize("value", ["9" * 30, "x"])
+def test_autocomplete_with_an_impossible_value(admin, shop, option, filter_class, value):
+    option(Product, list_filter=[("category", filter_class)])
+    response = admin.get(f"{PRODUCTS}?category__id__exact={value}", follow=True)
+    assert response.status_code == 200
+
+
+@pytest.mark.parametrize(
+    ("key", "value", "possible"),
+    [
+        (models.SlugField(), "written before it was a slug", True),
+        (models.UUIDField(), "8c2ad2a0-2f0c-4a53-b9a5-2f5b0f7d9a11", True),
+        (models.UUIDField(), "x", False),
+        (models.BigAutoField(primary_key=True), "9" * 30, False),
+    ],
+)
+def test_keys_that_an_autocomplete_looks_for(db, key, value, possible):
+    spec = filters.AutocompleteSelectFilter.__new__(filters.AutocompleteSelectFilter)
+    spec.field = SimpleNamespace(target_field=key)
+    assert spec._is_possible(value) is possible
 
 
 def test_boolean_and_all_values(admin, shop, option):
@@ -256,6 +283,17 @@ def test_slider_steps(admin, shop, option):
     assert 'step="5"' in text(admin.get(PRODUCTS))
     option(Product, list_filter=[("stock", filters.SliderNumericFilter)])
     assert 'step="1"' in text(admin.get(PRODUCTS))
+
+
+@pytest.mark.parametrize(
+    ("field", "step", "end"), [("stock", 5, "10"), ("price", "2.5", "31.25"), ("price", 0.25, "30.00")]
+)
+def test_a_slider_ends_on_a_whole_step(admin, shop, option, field, step, end):
+    """Otherwise the browser moves it back, and the largest value is left out."""
+    option(Product, list_filter=[(field, type("Steps", (filters.SliderNumericFilter,), {"STEP": step}))])
+    page = text(admin.get(PRODUCTS))
+    assert f'max="{end}"' in page
+    assert f'data-idle="{end}"' in page
 
 
 def test_range_of_an_annotation(admin, shop, option):

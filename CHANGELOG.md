@@ -4,6 +4,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), the versions
 [Semantic Versioning](https://semver.org/). Only a major version changes what the
 [public interface](https://github.com/Uno-Takashi/django-basecoat-admin/blob/main/specs/001-basecoat-admin-theme/contracts/public-api.md) promises.
 
+## Unreleased
+
+- An action with the permission `add` no longer fails on a row, on a form or next to Save
+- A `TableSection` is left out for users who may not view the related objects. The class method `has_permission` of a
+  section decides it for your own properties and templates
+- Buttons next to Save are only shown to users who may change the object
+- New rows of an inline go to the end for users who may only add
+- The upper end of a slider with `STEP` is on a whole step. Before, an unmoved slider could leave out the largest value
+- Autocomplete filters accept a number that the database cannot store. The page failed before
+- After going back in the browser, the number beside a slider and the text of a dropdown with checkboxes match the fields
+- The system checks report an action whose `url_path` is a page of Django, and unknown icons in `ACCOUNT`
+
 ## 1.0.1 (2026-12-28)
 
 - A dark page is printed with dark text on white, also its charts. Filled buttons, badges and checked boxes are printed too

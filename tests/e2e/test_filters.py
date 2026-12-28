@@ -92,3 +92,42 @@ def test_a_filter_with_the_name_id(goto, shop, monkeypatch):
     page.locator("#filter_price_to").fill("5")
     apply(page)
     assert page.url.endswith("/shop/product/?price_to=5")
+
+
+def test_the_slider_after_going_back(goto, shop):
+    page = goto("shop/product/")
+    page.get_by_role("button", name="Filter").click()
+    low = page.get_by_label("From").first
+    low.fill("10")
+    goto()
+    page.go_back()
+    if low.input_value() == "10":  # Not every browser puts it back.
+        expect(page.locator('output[for="filter_price_from"]')).to_have_text("10")
+
+
+def test_a_slider_without_a_label(goto, shop, monkeypatch):
+    class Bare(SliderNumericFilter):
+        def get_fields(self, changelist=None):
+            fields = super().get_fields(changelist)
+            for field in fields.values():
+                field.label = ""
+            return fields
+
+    monkeypatch.setattr(django_admin.site._registry[Product], "list_filter", [("price", Bare)])
+    page = goto("shop/product/")
+    page.get_by_role("button", name="Filter").click()
+    page.locator("#filter_price_to").fill("5")  # An error in the script fails the test.
+    apply(page)
+    assert rows(page) == ["Cup", "Pen"]
+
+
+def test_the_dropdown_after_going_back(goto, shop):
+    page = goto("shop/order/")
+    page.get_by_role("button", name="Filter").click()
+    summary = page.locator(".dropdown-checkboxes > summary")
+    summary.click()
+    page.get_by_label("Paid").check()
+    goto()
+    page.go_back()
+    paid = page.locator('[name="status__exact"][value="paid"]')
+    expect(summary).to_have_text("Paid" if paid.is_checked() else "All")

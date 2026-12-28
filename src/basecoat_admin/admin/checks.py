@@ -13,6 +13,12 @@ from ..domain.errors import ConditionError
 _ACTION_OPTIONS = ("actions_list", "actions_row", "actions_detail", "actions_submit_line")
 # Names that would replace an address of Django's admin.
 _TAKEN = {"add", "autocomplete", "change", "changelist", "delete", "history"}
+# Django's pages where these actions have theirs. Buttons next to Save have no address.
+_PAGES = {
+    "actions_list": {"add"},
+    "actions_row": {"change", "delete", "history"},
+    "actions_detail": {"change", "delete", "history"},
+}
 
 
 class BasecoatModelAdminChecks(ModelAdminChecks):
@@ -60,9 +66,10 @@ class BasecoatModelAdminChecks(ModelAdminChecks):
                 id="basecoat_admin.E010",
             )
             return
-        if name in _TAKEN:
+        address = getattr(method, "url_path", "").strip("/")
+        if name in _TAKEN or address in _PAGES.get(option, ()):
             yield checks.Error(
-                f"The action {name!r} in {option!r} has the name of a page of Django's admin.",
+                f"The action {name!r} in {option!r} has the name or the address of a page of Django's admin.",
                 obj=type(admin_obj),
                 id="basecoat_admin.E011",
             )
