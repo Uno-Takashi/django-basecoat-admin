@@ -4,7 +4,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), the versions
 [Semantic Versioning](https://semver.org/). Only a major version changes what the
 [public interface](https://github.com/Uno-Takashi/django-basecoat-admin/blob/main/specs/001-basecoat-admin-theme/contracts/public-api.md) promises.
 
-## Unreleased
+## 1.0.1 (2026-12-28)
 
 - A dark page is printed with dark text on white, also its charts. Filled buttons, badges and checked boxes are printed too
 - In the contrast themes of a system ("forced colours"), the current entry of the menu, the current tab and the number of
