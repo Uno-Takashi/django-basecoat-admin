@@ -13,6 +13,9 @@ class Values:
     def resolve(self, value, *args):
         return value(*args) if callable(value) else value
 
+    def open(self, value):
+        return self.resolve(value), self
+
     def allows(self, permission):
         return permission is None or permission in self.allowed
 

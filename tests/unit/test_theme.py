@@ -1,3 +1,5 @@
+import time
+
 import pytest
 
 from basecoat_admin.domain._palettes import PALETTES
@@ -37,6 +39,29 @@ def test_colours_are_accepted(value, expected):
 def test_anything_else_is_refused(value):
     with pytest.raises(ThemeError):
         css_color(value)
+
+
+@pytest.mark.parametrize("notation", ["hsl", "oklch"])
+def test_a_long_colour_is_read_at_once(notation):
+    started = time.perf_counter()
+    build_theme(colors={"primary": {"600": f"{notation}({'1' * 20_000})"}})
+    assert time.perf_counter() - started < 0.3
+
+
+def test_a_long_length_is_refused_at_once():
+    started = time.perf_counter()
+    with pytest.raises(ThemeError):
+        build_theme(radius="1" * 20_000)
+    assert time.perf_counter() - started < 0.3
+
+
+@pytest.mark.parametrize(
+    ("value", "is_read"),
+    [("hsl(.5 100% 50.5%)", True), ("oklch(.6 0.2 29)", True), ("oklch(1.2.3 0 0)", False)],
+)
+def test_numbers_in_colours(value, is_read):
+    assert (contrast(value, "#ffffff") is not None) == is_read
+    assert build_theme(colors={"primary": {"600": value}}).light["primary"] == value
 
 
 def test_no_settings_give_no_stylesheet():

@@ -1,5 +1,5 @@
 {% extends "admin/base_site.html" %}
-{% load i18n admin_urls basecoat_admin %}
+{% load i18n l10n admin_urls basecoat_admin %}
 
 {% block breadcrumbs %}
 <ol class="breadcrumbs">
@@ -14,7 +14,7 @@
 {% block content %}
 <div id="content-main">
   <div id="change-history" class="module">
-    {% if action_list %}
+    {% if action_list or action_list.has_previous %}
     <div class="table-container">
       <table class="table">
         <thead>
@@ -37,15 +37,22 @@
     </div>
     <div class="changelist-footer">
       <nav class="paginator" aria-label="{% blocktranslate with name=opts.verbose_name %}Pagination {{ name }} entries{% endblocktranslate %}">
+        {% if action_list.paginator.is_infinite %}
+        <ul class="pages">
+          {% if action_list.has_previous %}<li><a href="?{{ page_var }}={{ action_list.previous_page_number|unlocalize }}" rel="prev" class="btn" data-variant="outline" data-size="sm">{% icon "chevron-left" "rtl:rotate-180" %}{% translate 'Previous page' %}</a></li>{% endif %}
+          {% if action_list.has_next %}<li><a href="?{{ page_var }}={{ action_list.next_page_number|unlocalize }}" rel="next" class="btn" data-variant="outline" data-size="sm">{% translate 'Next page' %}{% icon "chevron-right" "rtl:rotate-180" %}</a></li>{% endif %}
+        </ul>
+        {% else %}
         <span class="paginator-count">{{ action_list.paginator.count }} {% blocktranslate count counter=action_list.paginator.count %}entry{% plural %}entries{% endblocktranslate %}</span>
         {% if pagination_required %}
         <ul>
           {% for i in page_range %}
           {% if i == action_list.paginator.ELLIPSIS %}<li class="paginator-gap" aria-hidden="true">{{ i }}</li>
           {% elif i == action_list.number %}<li><a href="" class="btn" data-variant="outline" data-size="sm" aria-current="page">{{ i }}</a></li>
-          {% else %}<li><a href="?{{ page_var }}={{ i }}" class="btn" data-variant="ghost" data-size="sm">{{ i }}</a></li>{% endif %}
+          {% else %}<li><a href="?{{ page_var }}={{ i|unlocalize }}" class="btn" data-variant="ghost" data-size="sm">{{ i }}</a></li>{% endif %}
           {% endfor %}
         </ul>
+        {% endif %}
         {% endif %}
       </nav>
     </div>

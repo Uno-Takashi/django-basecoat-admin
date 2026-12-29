@@ -2,11 +2,15 @@
 
 import datetime
 import re
+from unittest import mock
 
 import pytest
-from django import VERSION
+from django import VERSION, forms
+from django.contrib import admin as django_admin
+from django.contrib.admin.widgets import RelatedFieldWidgetWrapper
 from django.contrib.auth.models import Permission
 from django.utils.timezone import make_aware
+from django.utils.translation import override
 from example.library.models import Author, Book, Copy, Genre, Loan, Review
 
 
@@ -210,3 +214,32 @@ def test_fields_in_tables_have_a_name(admin, book):
     html = admin.get(f"/admin/library/book/{book.pk}/change/").text
     assert re.search(r'<input[^>]*name="copies-0-shelf"[^>]*aria-label="Shelf"', html)
     assert re.search(r'<input[^>]*name="copies-0-DELETE"[^>]*aria-label="Delete"', html)
+
+
+def test_a_field_for_a_file_has_a_name(admin):
+    html = admin.get("/admin/library/book/add/").text
+    [field] = re.findall(r'<input[^>]*name="cover"[^>]*>', html)
+    # Since Django 6.0 the field is a group with a legend.
+    assert ('aria-label="Cover"' if VERSION >= (6, 0) else 'id="id_cover"') in field
+    assert ('<label for="id_cover"' in html) == (VERSION < (6, 0))
+
+
+def test_labels_only_lead_to_fields_that_exist(admin, superuser):
+    html = admin.get(f"/admin/auth/user/{superuser.pk}/change/").text
+    assert "algorithm" in html  # The summary of the password has no field.
+    ids = set(re.findall(r' id="([^"]+)"', html))
+    assert set(re.findall(r'<label for="([^"]*)"', html)) <= ids
+
+
+def test_names_of_related_objects_with_quotation_marks():
+    field = Book._meta.get_field("author")
+    widget = RelatedFieldWidgetWrapper(
+        forms.Select(), field.remote_field, django_admin.site, can_add_related=True, can_change_related=True
+    )
+    with override("ru"), mock.patch.object(Author._meta, "verbose_name", 'A "&" B'):
+        html = widget.render("author", None, {"id": "id_author"})
+    titles = re.findall(r'title="([^"]*)"', html)
+    assert titles == re.findall(r'<span class="sr-only">([^<]*)</span>', html)
+    assert len(titles) == 2
+    assert all("A &quot;&amp;&quot; B" in title for title in titles)
+    assert "&amp;_popup=1" in html

@@ -2,11 +2,13 @@ from collections.abc import Callable
 from typing import Any
 
 from django.contrib.admin import AdminSite
+from django.contrib.auth.decorators import login_not_required
 from django.contrib.auth.views import RedirectURLMixin
 from django.http import HttpRequest, HttpResponse, HttpResponseBase
 from django.template.response import TemplateResponse
 from django.urls import URLPattern, URLResolver, path, reverse
 from django.utils.cache import patch_cache_control, patch_vary_headers
+from django.utils.decorators import method_decorator
 from django.utils.functional import cached_property
 from django.utils.module_loading import import_string
 
@@ -53,6 +55,7 @@ class BasecoatAdminSite(AdminSite):
 
     # Views
 
+    @method_decorator(login_not_required)
     def theme_css(self, request: HttpRequest) -> HttpResponse:
         """The colours from the settings. Public, because the login page needs it."""
         css = theme_css(self.settings_name, RequestValues(request))
@@ -86,6 +89,7 @@ class BasecoatAdminSite(AdminSite):
             response.context_data = function(request, response.context_data)
         return response
 
+    @method_decorator(login_not_required)
     def login(self, request: HttpRequest, extra_context: dict[str, Any] | None = None) -> HttpResponseBase:
         target = get_config(self.settings_name)["LOGIN"]["redirect_after"]
         if target and RedirectURLMixin.redirect_field_name not in request.GET:
@@ -122,9 +126,7 @@ class BasecoatAdminSite(AdminSite):
             "site_symbol": resolve(config["SITE_SYMBOL"]),
             "site_logo": self._image(config["SITE_LOGO"], values),
             "site_icon": self._image(config["SITE_ICON"], values),
-            "site_favicons": [
-                {**icon, "href": resolve(icon["href"])} for icon in resolve(config["SITE_FAVICONS"]) or ()
-            ],
+            "site_favicons": self._favicons(config["SITE_FAVICONS"], values),
             "login_image": resolve(config["LOGIN"]["image"]),
             "environment": self._environment(resolve(config["ENVIRONMENT"])),
             "environment_title_prefix": resolve(config["ENVIRONMENT_TITLE_PREFIX"]),
@@ -150,8 +152,8 @@ class BasecoatAdminSite(AdminSite):
             "command_show_history": resolve(config["COMMAND"]["show_history"]),
             "sidebar_show_search": resolve(config["SIDEBAR"]["show_search"]),
             "sidebar_show_all_applications": resolve(config["SIDEBAR"]["show_all_applications"]),
-            "styles": [resolve(item) for item in resolve(config["STYLES"]) or ()],
-            "scripts": [resolve(item) for item in resolve(config["SCRIPTS"]) or ()],
+            "styles": self._files(config["STYLES"], values),
+            "scripts": self._files(config["SCRIPTS"], values),
         }
 
     def _menus(self, config: dict[str, Any], values: RequestValues, *, permitted: bool) -> dict[str, Any]:
@@ -169,21 +171,30 @@ class BasecoatAdminSite(AdminSite):
         }
 
     @staticmethod
+    def _files(setting: Any, values: RequestValues) -> list[Any]:
+        files, inside = values.open(setting)
+        return [inside.resolve(file) for file in files or ()]
+
+    @staticmethod
+    def _favicons(setting: Any, values: RequestValues) -> list[dict[str, Any]]:
+        icons, inside = values.open(setting)
+        return [{**icon, "href": inside.resolve(icon["href"])} for icon in icons or ()]
+
+    @staticmethod
     def _image(setting: Any, values: RequestValues) -> dict[str, Any] | None:
         """One image, or one per mode."""
-        image = values.resolve(setting)
-        if not image:
+        light, inside = values.open(setting)
+        dark = None
+        if isinstance(light, dict):
+            light, dark = (inside.resolve(light.get(mode)) for mode in ("light", "dark"))
+        if not (light or dark):
             return None
-        if isinstance(image, dict):
-            return {"light": values.resolve(image["light"]), "dark": values.resolve(image["dark"])}
-        return {"light": image, "dark": None}
+        return {"light": light or dark, "dark": dark if light else None}
 
     @staticmethod
     def _environment(value: Any) -> dict[str, Any] | None:
         """`"Production"`, or `("Production", "danger")`."""
         if not value:
             return None
-        if isinstance(value, str):
-            return {"title": value, "tone": tone(None)}
-        title, color = value
+        title, color = value if isinstance(value, list | tuple) else (value, None)
         return {"title": title, "tone": tone(color)}

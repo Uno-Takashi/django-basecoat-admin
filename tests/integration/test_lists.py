@@ -214,3 +214,16 @@ def test_nothing_is_inline(admin, books):
     html = text(admin.get(LIST))
     assert "<style" not in html
     assert not re.search(r"<[^>]+\s(on[a-z]+|style)\s*=", html)
+
+
+def test_a_list_in_a_template_of_a_project(admin, books, monkeypatch, settings, tmp_path):
+    """It knows only the tags of Django."""
+    (tmp_path / "list.html").write_text(
+        """{% extends "admin/base_site.html" %}{% load admin_list %}
+{% block content %}{% result_list cl %}{% endblock %}"""
+    )
+    settings.TEMPLATES = [{**options, "DIRS": [tmp_path, *options["DIRS"]]} for options in settings.TEMPLATES]
+    monkeypatch.setattr(django_admin.site._registry[Book], "change_list_template", "list.html")
+    html = text(admin.get(LIST))
+    assert 'id="result_list"' in html
+    assert "Persuasion" in html

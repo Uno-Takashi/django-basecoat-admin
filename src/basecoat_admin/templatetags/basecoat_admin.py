@@ -7,7 +7,7 @@ from django import template
 from django.conf import settings
 from django.contrib.admin.templatetags.admin_modify import submit_row
 from django.contrib.admin.views.main import PAGE_VAR
-from django.forms import BoundField, CheckboxInput, Media
+from django.forms import BoundField, CheckboxInput, FileInput, Media
 from django.template.loader import select_template
 from django.utils.html import conditional_escape, format_html_join
 from django.utils.module_loading import import_string
@@ -213,7 +213,9 @@ def page_url(cl: Any, number: int) -> str:
 @register.inclusion_tag("basecoat_admin/helpers/row_tools.html")
 def row_tools(cl: Any, index: int) -> dict[str, Any]:
     """The handle to move a row and the button that opens its sections."""
-    return {"cl": cl, "row": index, "object": cl.result_list[index]}
+    # Since Django 6.1 the row of an object that the user may not change has no fields.
+    movable = cl.basecoat.draggable and cl.basecoat.ordering_field in cl.formset.forms[index].fields
+    return {"cl": cl, "row": index, "object": cl.result_list[index], "movable": movable}
 
 
 @register.inclusion_tag("basecoat_admin/helpers/row_sections.html")
@@ -228,14 +230,15 @@ def row_sections(cl: Any, index: int) -> dict[str, Any]:
 
 @register.filter
 def in_hidden_column(html: Any, cl: Any) -> bool:
-    return cl.basecoat.hides(html)
+    """Templates of other apps show a list without `prepare_list`."""
+    return hasattr(cl, "basecoat") and cl.basecoat.hides(html)
 
 
 @register.simple_tag
 def list_cell(cl: Any, html: Any) -> SafeString:
     """A cell of Django's `result_list`, which is finished HTML."""
     html = style_checkbox(html)
-    if cl.basecoat.hides(html):
+    if in_hidden_column(html, cl):
         return mark_safe(html.replace(" ", " hidden ", 1))  # noqa: S308
     return html
 
@@ -275,6 +278,8 @@ def default_submit_name(context: template.Context) -> str:
 def styled(field: BoundField) -> BoundField:
     """The field with Basecoat's classes on its widget."""
     style_widget(field.field.widget)
+    if isinstance(field.field.widget, FileInput) and field.use_fieldset:
+        name_widget(field.field.widget, capfirst(field.label))  # A legend names the group, not the field.
     if bind := getattr(field.field.widget, "bind", None):
         bind(field)
     if field.errors:

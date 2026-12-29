@@ -25,6 +25,7 @@ from ..domain.actions import ActionMenu, ActionSpec, ActionVariant, Declared, ac
 from ..forms import BaseDialogForm
 
 DIALOG_HEADER = "X-Basecoat-Dialog"
+_SAVE_BUTTONS = {"_save", "_continue", "_addanother", "_saveasnew"}
 
 
 class ActionsMixin:
@@ -54,7 +55,7 @@ class ActionsMixin:
             title=getattr(method, "short_description", None) or capfirst(name.replace("_", " ")),
             icon=getattr(method, "icon", None),
             variant=getattr(method, "variant", ActionVariant.DEFAULT),
-            has_dialog=bool(getattr(method, "dialog", None)),
+            has_dialog=getattr(method, "dialog", None) is not None,
             post=getattr(method, "post", False),
             attrs=getattr(method, "attrs", {}),
             in_menu=options.get("display_in_dropdown", True),
@@ -146,7 +147,7 @@ class ActionsMixin:
             raise PermissionDenied
         method = self._action_method(name)
         kwargs = {} if object_id is None else {"object_id": unquote(object_id)}
-        if dialog := getattr(method, "dialog", None):
+        if (dialog := getattr(method, "dialog", None)) is not None:
             return self._run_dialog(request, name, dialog, obj, kwargs)
         if getattr(method, "post", False) and request.method != "POST":
             return HttpResponseNotAllowed(["POST"])
@@ -223,6 +224,23 @@ class ActionsMixin:
         if not in_page:
             response.headers[DIALOG_HEADER] = "invalid" if form.is_bound else "form"
         return response
+
+    def changeform_view(
+        self,
+        request: HttpRequest,
+        object_id: str | None = None,
+        form_url: str = "",
+        extra_context: dict[str, Any] | None = None,
+    ) -> HttpResponseBase:
+        """The buttons next to Save count as "Save".
+
+        From Django 6.1, a form that was sent with none of its own buttons runs the action chosen above it.
+        """
+        own = {self._action_url_name(name) for name in action_names(self.actions_submit_line)}
+        if request.method == "POST" and own & request.POST.keys() and not _SAVE_BUTTONS & request.POST.keys():
+            request.POST = request.POST.copy()
+            request.POST["_save"] = "1"
+        return super().changeform_view(request, object_id, form_url, extra_context)
 
     def save_related(self, request: HttpRequest, form: Any, formsets: Any, change: bool) -> None:
         """Actions next to Save run last, when the object and everything that belongs to it is saved."""

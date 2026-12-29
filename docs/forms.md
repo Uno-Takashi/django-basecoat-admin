@@ -58,8 +58,8 @@ value means that no longer applies.
 
 `get_count_variant(request, obj)` returns the colour of the badge.
 
-- Rows that are dragged exchange their numbers, so the objects on other pages keep theirs. New rows go to the end; they can be
-  moved once they are saved.
+- Rows that are dragged exchange their numbers, so the objects on other pages keep theirs. Each needs a number of its own, and
+  the field must not be `unique`. New rows go to the end; they can be moved once they are saved.
 - With `per_page`, "Save as new" copies only the objects of the open page.
 
 ### Without a foreign key
@@ -79,6 +79,7 @@ class SubscriptionInline(NonrelatedTabularInline):
 ```
 
 `save_new_instance` connects a new object. It is saved afterwards. `NonrelatedStackedInline` is the other form.
+Limit `get_form_queryset` with filters. A slice limits only what is shown, not what can be changed.
 
 ## Widgets
 
@@ -110,7 +111,7 @@ class ProductForm(forms.ModelForm):
 | `AdminExpandableTextareaWidget` | Grows with its content |
 | `AdminPrefixSuffixInputWidget` | Fixed text or icons beside the field: `prefix`, `suffix`, `prefix_icon`, `suffix_icon` |
 | `AdminTextInputWidget` | The usual text field, for code that names it |
-| `ArrayWidget` | A list of values, for an `ArrayField` of PostgreSQL. With `as_json=True` for a list in a `JSONField`. `ArrayWidget(forms.NumberInput, as_json=True)` keeps numbers as numbers |
+| `ArrayWidget` | A list of values, for an `ArrayField` of PostgreSQL. With `as_json=True` for a list in a `JSONField`. `ArrayWidget(forms.NumberInput, as_json=True)` keeps numbers as numbers, `ArrayWidget(choices=[...])` offers choices |
 
 In own templates, show an `ArrayWidget` for an `ArrayField` with `{{ form.tags|styled }}`. Django joins the values of this
 field with commas, and only the filter knows the values themselves.

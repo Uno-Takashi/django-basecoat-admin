@@ -1,5 +1,5 @@
-{% if title %}<h3 class="table-title">{{ title }}</h3>{% endif %}
-<div class="table-container"{% if height %} data-max-height="{{ height }}"{% endif %}>
+{% load l10n %}{% if title %}<h3 class="table-title">{{ title }}</h3>{% endif %}
+<div class="table-container"{% if height %} data-max-height="{{ height|unlocalize }}"{% endif %}>
   <table class="table">
     {% if table.headers %}<thead><tr>{% for header in table.headers %}<th scope="col">{{ header|capfirst }}</th>{% endfor %}</tr></thead>{% endif %}
     <tbody>

@@ -70,6 +70,31 @@ def test_notes(project):
     assert "old one" not in notes
 
 
+def test_notes_keep_blocks_and_numbers(project):
+    entry = """How to change:
+
+1. First, which is
+   longer
+2. Then `one`
+   `two`
+
+```python
+a = 1
+b = 2
+```
+
+* Another
+* list
+"""
+    (project / "CHANGELOG.md").write_text(
+        f"## Unreleased\n\n{entry}\n## 1.2.3 (2026-01-31)\n", encoding="utf-8"
+    )
+    assert run(project, "minor").returncode == 0
+    notes = (project / "notes.md").read_text(encoding="utf-8")
+    unwrapped = entry.replace("is\n   longer", "is longer").replace("`one`\n   `two`", "`one` `two`")
+    assert notes.startswith(unwrapped)
+
+
 @pytest.mark.parametrize("entry", ["", "## Unreleased\n\n"])
 def test_nothing_to_release(project, entry):
     changelog = f"# Changelog\n\n{entry}## 1.2.3 (2026-01-31)\n\n- An old one\n"

@@ -1,6 +1,7 @@
 """Components for dashboards and other own pages, and the tags they need."""
 
 import json
+import re
 from datetime import date
 from decimal import Decimal
 
@@ -209,6 +210,49 @@ def test_chart_of_points():
     assert '<tr><th scope="row">June</th><td>0</td><td>–</td></tr>' in html
     assert '<tr><th scope="row">July</th><td>–</td><td>1</td></tr>' in html
     assert "No data" in component("chart/bar", "with data=data", data={"datasets": [{"data": [1, 2]}]})
+
+
+def rows(data, options=None):
+    html = component("chart/bar", "with data=data options=options", data=data, options=options or {})
+    return re.findall(r'<tr><th scope="row">(.*?)</th><td>(.*?)</td></tr>', html)
+
+
+def test_chart_with_points_in_other_forms():
+    expected = [("May", "3"), ("June", "4")]
+    parts = [{"month": "May", "sold": {"net": 3}}, {"month": "June", "sold": {"net": 4}}]
+    keys = {"xAxisKey": "month", "yAxisKey": "sold.net"}
+    assert rows({"datasets": [{"data": {"May": 3, "June": 4}}]}) == expected
+    assert rows({"labels": ["May", "June"], "datasets": [{"data": {"June": 4, "May": 3}}]}) == expected
+    assert rows({"datasets": [{"data": parts, "parsing": keys}]}) == expected
+    assert rows({"datasets": [{"data": parts}]}, {"parsing": keys}) == expected
+    points = [{"y": "May", "x": 3}, {"y": "June", "x": 4}]
+    assert rows({"datasets": [{"data": points}]}, {"indexAxis": "y"}) == expected
+    # A new place gets a label. A number that is no label is not a place.
+    points = [{"x": "May", "y": 3}, {"x": "June", "y": 4}]
+    assert rows({"labels": ["May"], "datasets": [{"data": points}]}) == expected
+    points = [{"x": 0, "y": 3}, {"x": 7, "y": 4}]
+    assert rows({"labels": ["May", "June"], "datasets": [{"data": points}]}) == expected
+    # The label decides, not the order. A label may have several lines.
+    points = [{"x": "June", "y": 4}, {"x": "May", "y": 3}]
+    assert rows({"labels": ["May", "June"], "datasets": [{"data": points}]}) == expected
+    lines = {"labels": [["May", "2026"], "June"], "datasets": [{"data": [3, 4]}]}
+    assert rows(lines) == [("May 2026", "3"), ("June", "4")]
+    for label in (None, "None"):
+        named = {"labels": [label, "b"], "datasets": [{"data": [3, 4]}]}
+        assert rows(named) == [("None", "3"), ("b", "4")]
+        html = component("chart/line", "with data=data", data=named)
+        assert chart_attribute(html, "data-chart")["labels"] == ["None", "b"]
+
+
+def test_every_axis_of_a_chart_has_its_unit():
+    datasets = [
+        {"label": "Revenue", "data": [9], "suffixYAxis": "EUR"},
+        {"label": "Margin", "data": [5], "yAxisID": "y1", "suffixYAxis": "%"},
+        {"label": "Costs", "data": [4], "yAxisID": "y"},
+        {"label": "Orders", "data": [3], "yAxisID": "y2"},
+    ]
+    html = component("chart/line", "with data=data", data={"labels": ["May"], "datasets": datasets})
+    assert "<td>9 EUR</td><td>5 %</td><td>4 EUR</td><td>3</td>" in html
 
 
 @pytest.mark.parametrize("value", [float("nan"), float("inf"), float("-inf")])

@@ -1,7 +1,7 @@
 {% load i18n basecoat_admin %}
 <td class="row-tools">
   <div>
-    {% if cl.basecoat.draggable %}{% include "basecoat_admin/helpers/drag_handle.html" %}{% endif %}
+    {% if movable %}{% include "basecoat_admin/helpers/drag_handle.html" %}{% endif %}
     {% if cl.basecoat.sections %}<button type="button" class="btn" data-variant="ghost" data-size="icon-sm" data-row-sections="row-{{ row }}-sections" aria-controls="row-{{ row }}-sections" aria-expanded="false" aria-label="{% translate 'Details' %}: {{ object|object_text }}">{% icon "chevron-right" %}</button>{% endif %}
   </div>
 </td>

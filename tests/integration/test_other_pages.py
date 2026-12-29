@@ -6,9 +6,10 @@ import pytest
 from django import VERSION
 from django.contrib.admin import ModelAdmin, site
 from django.contrib.admin.models import CHANGE, LogEntry
-from django.contrib.auth.models import Permission, User
+from django.contrib.auth.models import AnonymousUser, Permission, User
 from django.contrib.auth.tokens import default_token_generator
 from django.contrib.contenttypes.models import ContentType
+from django.shortcuts import render
 from django.urls import reverse
 from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
@@ -152,6 +153,11 @@ def test_password_of_a_user(admin, superuser):
     assert 'name="unset-password"' not in page
 
 
+@pytest.mark.parametrize("address", ["", "done/"])
+def test_password_reset_of_somebody_who_is_signed_in(admin, address):
+    assert " outside" in text(admin.get(f"/admin/password_reset/{address}"))
+
+
 def test_a_popup_answers_its_opener(admin):
     response = admin.post("/admin/library/genre/add/?_popup=1", {"name": "Poetry", "_popup": "1"})
     page = text(response)
@@ -204,3 +210,14 @@ def test_texts_that_differ_between_versions():
         assert compat.django_text("Not in any catalogue", "Home") == "ホーム"
         assert compat.django_text("Home", "Delete") == "ホーム"
     assert compat.django_text("Newest", "Older") == "Newest"
+
+
+@pytest.mark.parametrize(
+    ("context", "is_staff", "is_outside"),
+    [({}, True, False), ({}, False, True), ({"has_permission": False}, True, True)],
+)
+def test_the_width_of_a_page_without_the_variables_of_the_admin(rf, superuser, context, is_staff, is_outside):
+    request = rf.get("/")
+    request.user = superuser if is_staff else AnonymousUser()
+    page = render(request, "admin/base_site.html", context)
+    assert ('class="outside ' in text(page)) is is_outside

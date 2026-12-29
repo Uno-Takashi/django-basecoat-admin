@@ -23,7 +23,7 @@
 {% block extrahead %}{% endblock %}
 </head>
 
-<body class="{% if is_popup %}popup {% endif %}{% if not has_permission %}outside {% endif %}{% block bodyclass %}{% endblock %}"
+<body class="{% if is_popup %}popup {% endif %}{% if has_permission is False or not has_permission and not user.is_staff %}outside {% endif %}{% block bodyclass %}{% endblock %}"
   data-admin-utc-offset="{% now "Z" %}"
   data-admin-server-timezone="{% get_current_timezone as time_zone %}{{ time_zone }}">
 <a href="#content-start" class="skip-to-content-link">{% translate 'Skip to main content' %}</a>
@@ -72,7 +72,7 @@
       {% block nav-global %}{% endblock %}
       {% url 'admin:basecoat_search' as search_url %}
       {% if search_url %}<button type="button" class="btn command-button" data-variant="outline" data-size="sm" data-open-dialog="command" aria-keyshortcuts="Control+K Meta+K">{% icon "search" %}<span>{% translate 'Search' %}</span><kbd class="kbd" aria-hidden="true">Ctrl K</kbd></button>{% endif %}
-      {% if environment %}<span class="badge" data-variant="{{ environment.tone }}" id="environment">{{ environment.title }}</span>{% endif %}
+      {% if environment %}<span class="badge" data-variant="{{ environment.tone }}" id="environment" title="{{ environment.title }}">{{ environment.title }}</span>{% endif %}
       {% if show_languages %}{% include "basecoat_admin/helpers/languages.html" %}{% endif %}
       {% include "admin/color_theme_toggle.html" %}
       {% block usertools %}

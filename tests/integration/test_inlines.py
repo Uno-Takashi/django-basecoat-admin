@@ -2,10 +2,16 @@
 
 import datetime
 import re
+import time
 
 import pytest
+from django import VERSION
 from django.contrib import admin as django_admin
 from django.contrib.auth.models import Permission
+from django.core.exceptions import ValidationError
+from django.core.validators import MinValueValidator
+from django.db.models import NOT_PROVIDED, Value
+from django.db.models.expressions import DatabaseDefault
 from django.test import RequestFactory
 from django.utils.timezone import make_aware
 from example.shop import admin as shop
@@ -20,7 +26,8 @@ from example.shop.models import (
     Subscription,
 )
 
-from basecoat_admin.admin import GenericTabularInline
+from basecoat_admin.admin import GenericTabularInline, TabularInline
+from basecoat_admin.admin.inlines import OrderedFormSetMixin
 from basecoat_admin.contrib.inlines.admin import NonrelatedTabularInline
 
 PLACED = make_aware(datetime.datetime(2026, 3, 1))
@@ -183,6 +190,86 @@ def test_the_position_of_a_new_row_comes_from_the_database_of_the_inline(rf, sup
     request.user = superuser
     formset = shop.OrderLineInline(Order, django_admin.site).get_formset(request, order)
     assert formset(instance=order, queryset=OrderLine.objects.using("other"))._siblings().db == "other"
+
+
+def test_a_new_row_after_the_largest_number(admin, order, order_url):
+    largest = OrderLine._meta.get_field("position").validators[-1].limit_value
+    OrderLine.objects.filter(order=order).update(position=largest)
+    data = form_data(admin.get(order_url)) | {"lines-TOTAL_FORMS": "4"}
+    data |= {"lines-3-product": Product.objects.first().pk, "lines-3-quantity": "1", "lines-3-price": "1"}
+    data["lines-3-position"] = "0"
+    response = admin.post(order_url, data)
+    assert response.status_code == 302, [f.formset.errors for f in response.context["inline_admin_formsets"]]
+    assert set(OrderLine.objects.filter(order=order).values_list("position", flat=True)) == {largest}
+
+
+@pytest.fixture
+def field(monkeypatch):
+    """Changes a field of a model. Django keeps what it has read of the default and the validators."""
+
+    def field(model, name, **values):
+        found = model._meta.get_field(name)
+        if "default" in values:
+            monkeypatch.setattr(found, "default", values["default"])
+            monkeypatch.setitem(found.__dict__, "_get_default", lambda: values["default"])
+        if "db_default" in values:
+            monkeypatch.setattr(found, "default", NOT_PROVIDED)
+            monkeypatch.setattr(found, "db_default", values["db_default"])
+            default = DatabaseDefault(values["db_default"], found)
+            monkeypatch.setitem(found.__dict__, "_get_default", lambda: default)
+        if "validators" in values:
+            monkeypatch.setitem(found.__dict__, "validators", values["validators"])
+        monkeypatch.setattr(found, "blank", values.get("blank", found.blank))
+
+    return field
+
+
+@pytest.mark.parametrize(
+    ("name", "options", "expected"),
+    [
+        ("position", {}, [0, 1]),
+        ("position", {"default": 1, "validators": [MinValueValidator(1)]}, [1, 2]),
+        ("price", {"default": 0}, [0, 1]),
+        ("position", {"default": None, "blank": True, "validators": [MinValueValidator(5)]}, [5, 6]),
+    ],
+)
+def test_the_first_rows_of_an_object(admin, order, order_url, option, field, name, options, expected):
+    field(OrderLine, name, **options)
+    fields = {"position": ["product", "quantity", "price"], "price": ["product", "quantity"]}
+    option(shop.OrderLineInline, ordering_field=name, fields=fields[name])
+    order.lines.all().delete()
+    product = Product.objects.first().pk
+    data = form_data(admin.get(order_url)) | {"lines-TOTAL_FORMS": "2"}
+    for row in ("lines-0", "lines-1"):
+        data |= {f"{row}-product": product, f"{row}-quantity": "1", f"{row}-price": "0"}
+        default = options.get("default", 0)
+        data[f"{row}-{name}"] = "" if default is None else str(default)
+    response = admin.post(order_url, data)
+    assert response.status_code == 302, [f.formset.errors for f in response.context["inline_admin_formsets"]]
+    assert list(order.lines.order_by("pk").values_list(name, flat=True)) == expected
+
+
+DATABASE_DEFAULTS = [(Value(5), [5, 6]), (Value("5"), [5, 6]), (Value(2) + Value(3), [0, 1])]
+
+
+@pytest.mark.parametrize("is_shown_only", [False, True])
+@pytest.mark.parametrize(("default", "expected"), DATABASE_DEFAULTS)
+def test_the_first_rows_with_a_default_of_the_database(
+    admin, order, order_url, option, field, default, expected, is_shown_only
+):
+    if is_shown_only and VERSION < (6, 1):
+        pytest.skip("Django cannot show such a field")
+    field(OrderLine, "position", db_default=default, blank=True)
+    fields = ["product", "quantity", "price", "position"]
+    option(shop.OrderLineInline, ordering_field="position", fields=fields)
+    option(shop.OrderLineInline, readonly_fields=["position"] if is_shown_only else [])
+    order.lines.all().delete()
+    data = form_data(admin.get(order_url)) | {"lines-TOTAL_FORMS": "2"}
+    for row in ("lines-0", "lines-1"):
+        data |= {f"{row}-product": Product.objects.first().pk, f"{row}-quantity": "1", f"{row}-price": "0"}
+        data[f"{row}-position"] = ""
+    assert admin.post(order_url, data).status_code == 302
+    assert list(order.lines.order_by("pk").values_list("position", flat=True)) == expected
 
 
 def test_a_new_row_keeps_the_position_that_it_was_given(admin, order, order_url):
@@ -356,7 +443,7 @@ def test_an_error_on_a_page(admin, orders, customer_url):
     assert 'aria-current="page">2</a>' in group(response, "orders")
 
 
-@pytest.mark.parametrize("key", ["x", "", "999999"])
+@pytest.mark.parametrize("key", ["x", "", "999999", "9" * 30])
 def test_forged_keys(admin, orders, customer, customer_url, key):
     stranger = Customer.objects.create(name="B", email="b@example.com", joined="2026-01-01")
     foreign = Order.objects.create(number="foreign", customer=stranger, placed=PLACED)
@@ -365,6 +452,136 @@ def test_forged_keys(admin, orders, customer, customer_url, key):
     assert response.status_code == 200
     foreign.refresh_from_db()
     assert foreign.total == 0
+
+
+def test_a_forged_number_of_rows(admin, orders, customer_url):
+    data = form_data(admin.get(customer_url)) | {"orders-INITIAL_FORMS": "3000000"}
+    started = time.monotonic()
+    assert admin.post(customer_url, data).status_code in (200, 302)
+    assert time.monotonic() - started < 1
+    assert Order.objects.count() == len(orders)
+
+
+def test_keys_that_their_field_would_refuse(admin, orders, customer, customer_url, field):
+    """Django does not check a key that is stored."""
+
+    def refuse(key):
+        raise ValidationError("No")
+
+    field(Order, "id", validators=[refuse])
+    response = admin.post(customer_url, form_data(admin.get(customer_url), **{"orders-0-total": "77"}))
+    assert response.status_code == 302
+    assert customer.orders.filter(total=77).count() == 1
+
+
+@pytest.mark.parametrize("part", ["slice", "extra"])
+def test_pages_of_a_queryset_that_cannot_be_ordered(
+    client, subscriptions, customer_url, option, django_user_model, part
+):
+    def queryset(self, customer):
+        found = Subscription.objects.filter(email=customer.email)
+        return found.order_by("pk")[:2] if part == "slice" else found.extra(order_by=["id"])
+
+    option(shop.SubscriptionInline, get_form_queryset=queryset, per_page=5)
+    viewer = django_user_model.objects.create_user("viewer", password="x", is_staff=True)
+    names = ["view_customer", "view_subscription"]
+    viewer.user_permissions.set(Permission.objects.filter(codename__in=names))
+    client.force_login(viewer)
+    page = text(client.get(customer_url))
+    if part == "slice" or VERSION < (6, 1):  # Since then Django itself gives the second one another order.
+        assert page.index("Offers") < page.index("Events")
+
+
+def first_of(customer):
+    return Subscription.objects.filter(email=customer.email).order_by("pk")[:1]
+
+
+def last_of(customer):
+    return Subscription.objects.filter(email=customer.email).order_by("-pk")[:1]
+
+
+def both_of(customer):
+    subscriptions = Subscription.objects.filter(email=customer.email).order_by()
+    news = subscriptions.filter(newsletter="News")
+    return news.union(subscriptions.exclude(newsletter="News")).order_by("pk")
+
+
+@pytest.mark.parametrize("part", [first_of, both_of])
+@pytest.mark.parametrize("ordering_field", [None, "since"])
+def test_saving_a_part_of_a_queryset(admin, subscriptions, customer_url, option, ordering_field, part):
+    option(shop.SubscriptionInline, get_form_queryset=lambda self, customer: part(customer))
+    option(shop.SubscriptionInline, ordering_field=ordering_field)
+    option(shop.SubscriptionInline, per_page=5)
+    response = admin.post(
+        customer_url, form_data(admin.get(customer_url), **{"shop-subscription-0-newsletter": "Books"})
+    )
+    assert response.status_code == 302
+    assert names(subscriptions) == ["Books", "Events"]
+
+
+def test_a_row_that_has_left_the_part_since(admin, customer, subscriptions, customer_url, option):
+    option(shop.SubscriptionInline, get_form_queryset=lambda self, customer: last_of(customer), per_page=5)
+    data = form_data(admin.get(customer_url), **{"shop-subscription-0-newsletter": "Books"})
+    Subscription.objects.create(email=customer.email, newsletter="Later", since="2026-02-01")
+    assert admin.post(customer_url, data).status_code == 302
+    assert "Books" in Subscription.objects.filter(email=customer.email).values_list("newsletter", flat=True)
+
+
+def test_the_titles_of_combined_querysets_after_a_mistake(
+    admin, customer, subscriptions, customer_url, option
+):
+    option(shop.SubscriptionInline, get_form_queryset=lambda self, customer: both_of(customer), per_page=1)
+    address = f"{customer_url}?shop-subscription-page=2"
+    page = admin.post(address, form_data(admin.get(address), name=""))
+    (inline,) = [
+        inline for inline in page.context["inline_admin_formsets"] if inline.formset.model is Subscription
+    ]
+    shown = [(row.original, row.form.instance) for row in inline if row.original]
+    assert shown
+    assert all(original == instance for original, instance in shown)
+
+
+def test_a_new_row_beside_combined_querysets(admin, order, order_url, option):
+    order.lines.update(position=7)
+    lines = order.lines.order_by()
+    both = lines.filter(quantity=1).union(lines.exclude(quantity=1))
+    option(shop.OrderLineInline, ordering_field="position")
+    option(OrderedFormSetMixin, _siblings=lambda self: both)
+    data = form_data(admin.get(order_url)) | {"lines-TOTAL_FORMS": "4"}
+    pen = Product.objects.create(name="Pen", sku="pen", price=1)
+    new = {"product": pen.pk, "quantity": "1", "price": "1", "position": "0"}
+    data |= {f"lines-3-{name}": value for name, value in new.items()}
+    assert admin.post(order_url, data).status_code == 302
+    assert order.lines.get(product=pen).position == 8
+
+
+def test_equal_rows_have_a_fixed_place(admin, orders, customer, customer_url, option):
+    option(shop.OrderInline, ordering=["status"])
+    formset = admin.get(customer_url).context["inline_admin_formsets"][-1].formset
+    for ordered in (formset.page.object_list, formset.get_queryset()):
+        assert ordered.query.order_by[:2] == ("status", "pk")
+
+
+def test_the_largest_number_of_rows_counts_all_pages(admin, orders, customer_url, option):
+    count = Order.objects.count()
+    for more in (0, 2):
+        option(shop.OrderInline, max_num=count + more, extra=5)
+        for number in (1, 2, 3):
+            response = admin.get(f"{customer_url}?orders-page={number}")
+            [formset] = [
+                i.formset for i in response.context["inline_admin_formsets"] if i.formset.prefix == "orders"
+            ]
+            assert len(formset.extra_forms) == more
+
+
+@pytest.mark.parametrize("number", [1, 2])
+@pytest.mark.parametrize("least", [2, 3])
+def test_the_least_number_of_rows_counts_all_pages(admin, order, order_url, option, number, least):
+    option(shop.OrderLineInline, per_page=2, min_num=least, validate_min=True)
+    url = f"{order_url}?lines-page={number}"
+    data = form_data(admin.get(url))
+    assert data["lines-TOTAL_FORMS"] == str(3 - number)
+    assert admin.post(url, data).status_code == 302
 
 
 def test_new_rows_go_behind_the_last_page(admin, order, order_url, option):
@@ -508,6 +725,35 @@ def test_generic_inline(admin, order):
     assert '<span class="sr-only">Manual</span>' in group(admin.get(url), prefix)
 
 
+@pytest.fixture
+def clients_with_a_key(monkeypatch):
+    """Like a model whose key is a UUID, a new customer has one before it is saved."""
+    monkeypatch.setattr(Customer._meta.pk, "_get_default", lambda: 4711, raising=False)
+    monkeypatch.setattr(Customer._meta.pk, "default", 4711)
+
+
+def test_a_new_object_has_no_rows_yet(admin, order, clients_with_a_key, monkeypatch):
+    class Lines(LinesWithoutKey):
+        show_count = True
+
+        def get_form_queryset(self, customer):
+            return OrderLine.objects.all()
+
+    monkeypatch.setattr(django_admin.site._registry[Customer], "inlines", [Lines])
+    page = group(admin.get("/admin/shop/customer/add/"), "shop-orderline")
+    assert 'name="shop-orderline-INITIAL_FORMS" value="0"' in page
+    assert "Teapot</" not in page.split("<select")[0]
+    assert 'class="badge"' not in page
+
+
+def test_a_row_that_someone_else_has_deleted(admin, order, order_url, monkeypatch):
+    monkeypatch.setattr(django_admin.site._registry[Order], "inlines", [LinesWithoutKey])
+    data = form_data(admin.get(order_url), **{"shop-orderline-0-DELETE": "on"})
+    order.lines.first().delete()
+    assert admin.post(order_url, data).status_code in (200, 302)
+    assert products(order) == ["Lamp", "Knife"]
+
+
 def test_djangos_own_inlines_still_work(admin, order, order_url):
     Payment.objects.create(order=order, method="Card", amount=3, paid=PLACED)
     payments = group(admin.get(order_url), "payments")
@@ -523,3 +769,14 @@ def test_readonly_preprocess_fields(admin, order_url, option):
         readonly_preprocess_fields={"quantity": lambda x: f"{x} pcs"},
     )
     assert '<div class="readonly">1 pcs</div>' in group(admin.get(order_url), "lines")
+
+
+@pytest.mark.parametrize("base", [TabularInline, GenericTabularInline, NonrelatedTabularInline])
+def test_an_unknown_ordering_field_is_reported(base):
+    class Inline(base):
+        model = Attachment if base is GenericTabularInline else OrderLine
+        ordering_field = "positon"
+
+    [error] = Inline(Order, django_admin.site).check()
+    assert error.id == "basecoat_admin.E014"
+    assert "'positon'" in error.msg

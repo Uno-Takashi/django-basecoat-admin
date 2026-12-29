@@ -41,7 +41,10 @@ def unreleased(changelog: str) -> str:
 
 def unwrap(text: str) -> str:
     """One line for each paragraph and list item, because GitHub shows the line breaks of release notes."""
-    return re.sub(r"(?<=\S)\n *(?![\s#>|`-])", " ", text)
+    parts = re.split(r"(^```.*?^```$)", text, flags=re.MULTILINE | re.DOTALL)
+    # Every second part is a block of code.
+    parts[::2] = [re.sub(r"(?<=\S)\n *(?=\S)(?![#>|]|[-*+] |\d+\. )", " ", part) for part in parts[::2]]
+    return "".join(parts)
 
 
 def release(bump: str, notes: Path) -> str:

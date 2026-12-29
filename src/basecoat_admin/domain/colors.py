@@ -19,8 +19,10 @@ _REFERENCE = re.compile(r"var\(--[a-z0-9-]+\)\Z", re.IGNORECASE)
 _NAME = re.compile(r"[a-z]+\Z", re.IGNORECASE)
 _CHANNELS = re.compile(r"\d{1,3}[\s,]+\d{1,3}[\s,]+\d{1,3}\Z")
 
-_OKLCH = re.compile(r"oklch\(\s*([\d.]+)(%?)\s+([\d.]+)(%?)\s+([\d.]+)(?:deg)?\s*\)\Z")
-_HSL = re.compile(r"hsl\(\s*(\d*\.?\d+)(?:deg)?[\s,]+(\d*\.?\d+)%[\s,]+(\d*\.?\d+)%\s*\)\Z")
+NUMBER = r"(?:\d+(?:\.\d+)?|\.\d+)"
+
+_OKLCH = re.compile(rf"oklch\(\s*({NUMBER})(%?)\s+({NUMBER})(%?)\s+({NUMBER})(?:deg)?\s*\)\Z")
+_HSL = re.compile(rf"hsl\(\s*({NUMBER})(?:deg)?[\s,]+({NUMBER})%[\s,]+({NUMBER})%\s*\)\Z")
 _RGB = re.compile(r"rgb\(\s*(\d+)[ ,]+(\d+)[ ,]+(\d+)\s*\)\Z")
 _OPAQUE_HEX = re.compile(r"#([0-9a-f]{3}|[0-9a-f]{6})\Z", re.IGNORECASE)
 

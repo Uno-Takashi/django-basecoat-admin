@@ -25,8 +25,9 @@ class SiteCatalogue:
         """At most `limit` records per model, only from models with search fields that the user may view."""
         for app in self.app_list():
             for entry in app["models"]:
-                if only is None or entry["model"]._meta.label_lower in only:
-                    yield from self._records(entry["model"], term, limit)
+                model = entry.get("model")  # The entries of a project may have none.
+                if model and (only is None or model._meta.label_lower in only):
+                    yield from self._records(model, term, limit)
 
     def _records(self, model: Any, term: str, limit: int) -> Iterator[SearchResult]:
         model_admin = self.site._registry.get(model)

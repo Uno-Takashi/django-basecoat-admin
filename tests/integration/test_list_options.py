@@ -3,17 +3,23 @@
 import datetime
 import re
 
+import django
 import pytest
 from django.contrib import admin as django_admin
+from django.contrib.admin.models import LogEntry
+from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Permission
+from django.contrib.contenttypes.models import ContentType
 from django.db.models import ImageField
 from django.db.models.fields.files import ImageFieldFile
+from django.template import engines
 from django.utils.safestring import mark_safe
 from django.utils.timezone import make_aware
 from example.library.models import Book, Genre
 from example.shop.models import Category, Customer, Order, OrderLine, Payment, Product
 
 from basecoat_admin.decorators import display
+from basecoat_admin.paginator import InfinitePaginator
 from basecoat_admin.sections import BaseSection, TableSection, TemplateSection
 
 ORDERS = "/admin/shop/order/"
@@ -79,6 +85,18 @@ def test_tables_are_for_those_who_may_view_the_related_objects(sees):
     assert "Not sent yet." in page
     for permission in ("view_orderline", "change_orderline"):
         assert "<td>Lamp</td>" in sees("view_order", permission)
+
+
+def test_the_title_of_a_column_comes_from_its_method(admin, order, option):
+    class Items(TableSection):
+        related_name = "lines"
+        fields = ["line_total"]
+
+        def line_total(self, line):
+            return line.price * line.quantity
+
+    option(Order, list_sections=[Items])
+    assert '<th scope="col">Line total</th>' in text(admin.get(ORDERS))
 
 
 def test_the_admin_of_the_related_objects_decides(sees, option):
@@ -212,6 +230,17 @@ def test_rows_do_not_move_without_permission(client, django_user_model, categori
     assert "drag-handle" not in text(client.get(CATEGORIES))
 
 
+@pytest.mark.skipif(django.VERSION < (6, 1), reason="Checks the permission for each row since Django 6.1")
+def test_only_rows_that_may_be_changed_have_a_handle(admin, categories, monkeypatch):
+    model_admin = django_admin.site._registry[Category]
+    monkeypatch.setattr(
+        model_admin, "has_change_permission", lambda request, obj=None: obj is None or obj.name != "Home"
+    )
+    page = text(admin.get(CATEGORIES))
+    assert page.count("drag-handle") == Category.objects.count() - 1
+    assert "Move: Home" not in page
+
+
 # Pages without a count
 
 
@@ -226,6 +255,42 @@ def test_infinite_paginator(admin, order):
     page = text(admin.get("/admin/shop/payment/?p=2"))
     assert "Next page" not in page
     assert 'href="?p=1" rel="prev"' in page
+
+
+def test_the_history_without_a_count(admin, order, option):
+    kind = ContentType.objects.get_for_model(Order)
+    user = get_user_model().objects.get()
+    entry = {"user": user, "content_type": kind, "object_id": order.pk, "object_repr": "x", "action_flag": 2}
+    LogEntry.objects.bulk_create(LogEntry(**entry) for _ in range(150))
+    option(Order, paginator=InfinitePaginator)
+    first, second = (text(admin.get(f"{ORDERS}{order.pk}/history/?p={page}")) for page in (1, 2))
+    assert 'href="?p=2" rel="next"' in first
+    assert 'rel="prev"' not in first
+    assert 'href="?p=1" rel="prev"' in second
+    assert 'rel="next"' not in second
+    assert "9999999999" not in first + second
+
+
+def test_an_empty_page_of_the_history_leads_back(admin, order, option):
+    kind = ContentType.objects.get_for_model(Order)
+    user = get_user_model().objects.get()
+    entry = {"user": user, "content_type": kind, "object_id": order.pk, "object_repr": "x", "action_flag": 2}
+    LogEntry.objects.bulk_create(LogEntry(**entry) for _ in range(100))
+    option(Order, paginator=InfinitePaginator)
+    page = text(admin.get(f"{ORDERS}{order.pk}/history/?p=2"))
+    assert 'href="?p=1" rel="prev"' in page
+    assert "have a change history" not in page
+
+
+def test_an_autocomplete_without_a_count_comes_to_an_end(admin, order, option):
+    option(Customer, paginator=InfinitePaginator)
+    Customer.objects.bulk_create(
+        Customer(name=f"C{n}", email=f"{n}@example.com", joined="2026-01-01") for n in range(24)
+    )
+    url = "/admin/autocomplete/?app_label=shop&model_name=order&field_name=customer&term=&page="
+    answers = [admin.get(f"{url}{page}").json() for page in (1, 2)]
+    assert [len(answer["results"]) for answer in answers] == [20, 5]
+    assert [answer["pagination"]["more"] for answer in answers] == [True, False]
 
 
 def test_infinite_paginator_does_not_count(admin, order, django_assert_num_queries):
@@ -312,6 +377,17 @@ def test_display_dropdown_with_finished_html():
     html = str(display(dropdown=True)(lambda: value)())
     assert "<p>Own</p>" in html
     assert "unused" not in html
+
+
+def test_large_sizes_have_no_separators(settings):
+    settings.USE_THOUSAND_SEPARATOR = True
+    value = {"title": "More", "items": [{"title": "One"}], "max_height": 1200, "width": 1000}
+    html = str(display(dropdown=True)(lambda: value)())
+    assert 'data-max-height="1200" data-width="1000"' in html
+    template = engines["django"].from_string(
+        "{% include 'basecoat_admin/components/table.html' with height=1200 %}"
+    )
+    assert 'data-max-height="1200"' in template.render({})
 
 
 def test_display_keeps_the_options_of_django():

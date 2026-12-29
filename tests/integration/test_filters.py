@@ -1,9 +1,12 @@
 """The filters with form fields."""
 
 import datetime
+import decimal
 import re
+import time
 from types import SimpleNamespace
 
+import django
 import pytest
 from django.contrib import admin as django_admin
 from django.db import models
@@ -285,6 +288,24 @@ def test_slider_steps(admin, shop, option):
     assert 'step="1"' in text(admin.get(PRODUCTS))
 
 
+@pytest.mark.skipif(django.VERSION < (6, 1), reason="A `DecimalField` needs its places before Django 6.1")
+def test_slider_for_numbers_with_any_number_of_places(admin, shop, option, monkeypatch):
+    option(Product, list_filter=[("price", filters.SliderNumericFilter)])
+    monkeypatch.setattr(Product._meta.get_field("price"), "decimal_places", None)
+    page = text(admin.get(PRODUCTS))
+    assert re.search(r'name="price_from" value="1\.250*" min="1\.250*" max="30\.?0*" step="any"', page)
+
+
+def test_slider_for_very_large_numbers(admin, shop, option, monkeypatch):
+    option(Product, list_filter=[("price", filters.SliderNumericFilter)])
+    price = Product._meta.get_field("price")
+    monkeypatch.setattr(price, "max_digits", 38)
+    monkeypatch.setattr(price, "decimal_places", 18)
+    monkeypatch.setattr(price, "context", decimal.Context(prec=38))
+    Product.objects.filter(name="Pen").update(price=20_000_000_000)
+    assert 'max="20000000000.000000000000000000"' in text(admin.get(PRODUCTS))
+
+
 @pytest.mark.parametrize(
     ("field", "step", "end"), [("stock", 5, "10"), ("price", "2.5", "31.25"), ("price", 0.25, "30.00")]
 )
@@ -294,6 +315,22 @@ def test_a_slider_ends_on_a_whole_step(admin, shop, option, field, step, end):
     page = text(admin.get(PRODUCTS))
     assert f'max="{end}"' in page
     assert f'data-idle="{end}"' in page
+
+
+@pytest.mark.parametrize("number", ["1E+999999", "1E+999999999", "-1E+999999", "9" * 101])
+def test_a_number_that_would_take_minutes(admin, shop, option, number):
+    class Lines(filters.RangeNumericListFilter):
+        title = "lines"
+        parameter_name = "line_count"
+
+    counted = Order.objects.annotate(line_count=Count("lines"))
+    option(Order, list_filter=[Lines], get_queryset=lambda request: counted)
+    option(Product, list_filter=[("price", filters.RangeNumericFilter)])
+    started = time.monotonic()
+    for url in (f"{ORDERS}?line_count_from={number}", f"{PRODUCTS}?price_from={number}"):
+        page = admin.get(url.replace("+", "%2B"))
+        assert "no more than 100 digits" in text(page)
+    assert time.monotonic() - started < 3
 
 
 def test_range_of_an_annotation(admin, shop, option):

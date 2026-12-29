@@ -37,7 +37,7 @@ def inline_extras(inline: Any) -> InlineExtras:
     anchor = f"form-tab-{formset.prefix}" if is_tab else f"{formset.prefix}-group"
     page = getattr(formset, "page", None)
     return InlineExtras(
-        title=capfirst(options.verbose_name if formset.max_num == 1 else options.verbose_name_plural),
+        title=capfirst(options.verbose_name if type(formset).max_num == 1 else options.verbose_name_plural),
         anchor=anchor,
         is_tab=is_tab,
         is_foldable=bool(getattr(options, "collapsible", False)),
@@ -51,7 +51,11 @@ def inline_extras(inline: Any) -> InlineExtras:
 
 
 def _count(options: Any, formset: Any, page: Page | None) -> int | str | None:
-    if not getattr(options, "show_count", False) or getattr(formset.instance, "pk", None) is None:
+    if (
+        not getattr(options, "show_count", False)
+        or formset.instance is None
+        or formset.instance._state.adding
+    ):
         return None
     if (count := getattr(formset, "basecoat_count", None)) is not None:
         return count

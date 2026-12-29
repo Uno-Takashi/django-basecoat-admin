@@ -4,7 +4,7 @@
 {% block title %}{% if form.errors %}{% translate "Error:" %} {% endif %}{{ block.super }}{% endblock %}
 {% block extrastyle %}{{ block.super }}{% media_with_nonce form.media %}{% endblock %}
 
-{% block bodyclass %}{{ block.super }} login{% if login_image %} with-image{% endif %}{% endblock %}
+{% block bodyclass %}{{ block.super }} outside login{% if login_image %} with-image{% endif %}{% endblock %}
 
 {% block content_title %}{% endblock %}
 

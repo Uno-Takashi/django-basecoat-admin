@@ -12,6 +12,9 @@ class Values(Protocol):
     def resolve(self, value: Any, *args: Any) -> Any:
         """A callable, or the dotted path of one, is called; anything else is returned unchanged."""
 
+    def open(self, value: Any) -> tuple[Any, "Values"]:
+        """The value of something with parts, and what resolves these. Paths count only in the settings."""
+
     def allows(self, permission: Any) -> bool:
         """Whether a permission callback agrees. No callback means yes."""
 
