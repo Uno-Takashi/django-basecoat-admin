@@ -33,7 +33,9 @@ def covered(page, key: str, end: str) -> list[str]:
         if page.evaluate("end => document.activeElement.matches(`body, ${end}`)", end):
             return found
         if page.evaluate(HIDDEN):
-            found.append(page.evaluate(NAME))
+            page.wait_for_timeout(300)  # WebKit scrolls a moment after the key.
+            if page.evaluate(HIDDEN):
+                found.append(page.evaluate(NAME))
     pytest.fail(f"{end} never got the focus.")
 
 
