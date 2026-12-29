@@ -1,37 +1,41 @@
 """The colours and the style of a page, as the settings have them."""
 
-from collections.abc import Mapping
 from typing import Any
 
 from django.core.exceptions import ImproperlyConfigured
 from django.http import HttpRequest
 from django.urls import NoReverseMatch, reverse
 
+from ..application.ports import Values
 from ..domain.errors import ThemeError
-from ..domain.theme import DEFAULT_STYLE, build_theme, css_version, render_css
+from ..domain.theme import DEFAULT_STYLE, Theme, build_theme, css_version, render_css
 from .settings import SETTINGS_NAME, get_config
 from .values import RequestValues
 
 
-def theme_css(settings_name: str, values: RequestValues) -> str:
-    """The stylesheet with the colours from the settings; empty if there are none."""
+def read_theme(settings_name: str, values: Values) -> Theme:
+    """The theme from the settings."""
     config = get_config(settings_name)
 
-    def scales(setting: Any) -> dict[str, Mapping[Any, Any]]:
-        resolved = values.resolve(setting) or {}
-        return {name: values.resolve(scale) or {} for name, scale in resolved.items()}
+    def parts(setting: Any) -> dict[str, Any]:
+        named, inside = values.open(setting)
+        return {name: inside.resolve(part) for name, part in (named or {}).items()}
 
+    return build_theme(
+        accent=values.resolve(config["THEME_ACCENT"]),
+        base=values.resolve(config["THEME_BASE"]),
+        colors=parts(config["COLORS"]),
+        tokens=parts(config["TOKENS"]),
+        radius=values.resolve(config["BORDER_RADIUS"]),
+    )
+
+
+def theme_css(settings_name: str, values: RequestValues) -> str:
+    """The stylesheet with the colours from the settings; empty if there are none."""
     try:
-        theme = build_theme(
-            accent=values.resolve(config["THEME_ACCENT"]),
-            base=values.resolve(config["THEME_BASE"]),
-            colors=scales(config["COLORS"]),
-            tokens=scales(config["TOKENS"]),
-            radius=values.resolve(config["BORDER_RADIUS"]),
-        )
+        return render_css(read_theme(settings_name, values))
     except ThemeError as error:
         raise ImproperlyConfigured(f"{settings_name}: {error}") from error
-    return render_css(theme)
 
 
 def page_look(settings_name: str, values: RequestValues) -> dict[str, Any]:

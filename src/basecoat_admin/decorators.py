@@ -22,7 +22,7 @@ def action(
     extra_options: Mapping[str, Any] | None = None,
     post: bool = False,
 ) -> Callable:
-    """Describe an action. It also works for Django's own `actions`.
+    """Describe an action. It also works for Django's own `actions`, which know only the names of methods.
 
     `permissions` are names of `has_<name>_permission` methods or full permission names (`"shop.refund"`).
     They are checked when the action is shown and again when it is called. With `post=True` the button sends a

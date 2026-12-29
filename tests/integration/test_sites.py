@@ -90,6 +90,16 @@ def test_own_page_of_a_site(client, django_user_model, report, db):
     assert 'id="sidebar"' in response.text
 
 
+def test_sign_in_with_the_middleware_that_asks_everyone(client, db, configure, settings):
+    configure(THEME_ACCENT="teal")
+    settings.MIDDLEWARE = [*settings.MIDDLEWARE, "django.contrib.auth.middleware.LoginRequiredMiddleware"]
+    page = client.get("/admin/login/")
+    assert page.status_code == 200
+    [address] = re.findall(r'href="([^"]*theme\.css[^"]*)"', page.text)
+    assert client.get(address).status_code == 200
+    assert client.get("/admin/").status_code == 302
+
+
 def test_own_pages_are_only_for_users_of_the_admin(client, django_user_model, order, settings, configure):
     """The permission alone is not enough."""
     customer = django_user_model.objects.create_user("customer")

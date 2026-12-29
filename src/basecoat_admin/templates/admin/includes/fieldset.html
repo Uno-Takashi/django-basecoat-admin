@@ -15,7 +15,7 @@
         {% if field.is_checkbox %}
         {{ field.field|styled }}
         <section>
-          <label for="{{ field.field.id_for_label }}"{% if field.field.field.required %} class="required"{% endif %}>{{ field.field.label|capfirst }}</label>
+          <label{% if field.field.id_for_label %} for="{{ field.field.id_for_label }}"{% endif %}{% if field.field.field.required %} class="required"{% endif %}>{{ field.field.label|capfirst }}</label>
           {% if field.field.help_text %}<div class="help" id="{{ field.field.auto_id }}_helptext">{{ field.field.help_text|safe }}</div>{% endif %}
           {% if field.errors %}<div role="alert">{{ field.errors }}</div>{% endif %}
         </section>
@@ -25,7 +25,7 @@
         {% if field.field.help_text %}<div class="help">{{ field.field.help_text|safe }}</div>{% endif %}
         {% else %}
         {% if field.field.use_fieldset %}<legend{% if field.field.field.required %} class="required"{% endif %}>{{ field.field.label|capfirst }}</legend>
-        {% else %}<label for="{{ field.field.id_for_label }}"{% if field.field.field.required %} class="required"{% endif %}>{{ field.field.label|capfirst }}</label>{% endif %}
+        {% else %}<label{% if field.field.id_for_label %} for="{{ field.field.id_for_label }}"{% endif %}{% if field.field.field.required %} class="required"{% endif %}>{{ field.field.label|capfirst }}</label>{% endif %}
         <div class="control">{{ field.field|styled }}</div>
         {% if field.field.help_text %}<div class="help{% if field.field.is_hidden %} hidden{% endif %}"{% if field.field.auto_id %} id="{{ field.field.auto_id }}_helptext"{% endif %}>{{ field.field.help_text|safe }}</div>{% endif %}
         {% if field.errors %}<div role="alert">{{ field.errors }}</div>{% endif %}

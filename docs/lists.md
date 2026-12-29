@@ -37,7 +37,7 @@ class CustomerAdmin(ModelAdmin):
 |---|---|
 | `label=True`, a colour, or `{value: colour}` | The value, or the value and its text |
 | `header=True` | Title and second line, then optionally initials, or `{"path": ..., "squared": ..., "borderless": ...}` for a picture |
-| `dropdown=True` | `{"title": ..., "items": [{"title": ..., "link": ...}]}`, or `"content"` with finished HTML instead of `items` |
+| `dropdown=True` | `{"title": ..., "items": [{"title": ..., "link": ...}]}`, or `"content"` with finished HTML instead of `items`. Optionally `"width"` and `"max_height"` in pixels, and `"striped"` |
 | `image=True` | An address, or an image field |
 
 Use one of them at a time. `wrapper_class` puts a class around any of them. An empty value stays Django's empty value.
@@ -57,7 +57,8 @@ Use one of them at a time. `wrapper_class` puts a class around any of them. An e
 | `custom_urls` | `()` | Own pages, see [Components](components.md#own-pages) |
 
 For `ordering_field`, add the field to `ordering` in the model or in the admin class. The new order is saved with the
-button "Save", as with `list_editable`.
+button "Save", as with `list_editable`. Rows exchange their numbers, so each needs one of its own: number the rows of an
+existing table in a migration. The field must not be `unique`, because the rows are saved one after the other.
 
 ### Content below a row
 

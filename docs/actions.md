@@ -35,7 +35,7 @@ class OrderAdmin(ModelAdmin):
 ```
 
 An action may return a response, such as a redirect or a file. If it returns nothing, the user goes back to the page where
-it was started.
+it was started. What an action next to Save returns is not used.
 
 A dictionary with `title`, `items` and optionally `icon` and `variant` makes a menu.
 
@@ -69,8 +69,11 @@ Each entry of `permissions` has to hold. It is one of:
 An action without `permissions` is for everyone who may view or change the model. Buttons next to Save are only for those who
 may change the object.
 
+For Django's own `actions`, where the decorator works too, Django checks them: only names of methods, of which one has to hold.
+
 Permissions are checked when the button is shown and again when the action runs. For the buttons on rows they are checked without
-an object, so that a list costs no query per row; when the action runs, `obj` is there.
+an object, so that a list costs no query per row; when the action runs, `obj` is there. The buttons on rows are named after
+the object: if its `__str__` uses a relation, add this to `list_select_related`.
 
 ## Dialogs
 
@@ -89,6 +92,7 @@ class OrderAdmin(ModelAdmin):
 
     @action(
         description="Send",
+        permissions=["change"],
         dialog={"title": "Send the order", "form_class": SendForm, "form_submit_text": "Send"},
     )
     def send(self, request, form, object_id):
@@ -97,6 +101,7 @@ class OrderAdmin(ModelAdmin):
 
     @action(
         description="Cancel",
+        permissions=["change"],
         variant=ActionVariant.DANGER,
         dialog={"title": "Cancel the order?", "description": "The customer gets a message."},
     )

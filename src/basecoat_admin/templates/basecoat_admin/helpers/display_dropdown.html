@@ -1,8 +1,8 @@
-{% load basecoat_admin %}
+{% load l10n basecoat_admin %}
 {% if dropdown.items or dropdown.content %}
 <div class="popover display-dropdown">
   <button type="button" class="btn" data-variant="ghost" data-size="sm" aria-expanded="false">{{ dropdown.title }}{% icon "chevrons-up-down" %}</button>
-  <div data-popover aria-hidden="true"{% if dropdown.max_height %} data-max-height="{{ dropdown.max_height }}"{% endif %}{% if dropdown.width %} data-width="{{ dropdown.width }}"{% endif %}>
+  <div data-popover aria-hidden="true"{% if dropdown.max_height %} data-max-height="{{ dropdown.max_height|unlocalize }}"{% endif %}{% if dropdown.width %} data-width="{{ dropdown.width|unlocalize }}"{% endif %}>
     {% if dropdown.content %}{{ dropdown.content }}{% else %}
     <ul{% if dropdown.striped %} class="striped"{% endif %}>
       {% for item in dropdown.items %}<li>{% if item.link %}<a href="{{ item.link }}">{{ item.title }}</a>{% else %}<span>{{ item.title }}</span>{% endif %}</li>{% endfor %}

@@ -1,8 +1,8 @@
-{% load i18n static basecoat_admin %}
+{% load i18n l10n basecoat_admin static %}
 {% chart_data data options as chart %}
 {% if chart.rows %}
 <div class="component-chart{% if class %} {{ class }}{% endif %}">
-  <div class="chart"{% if height %} data-height="{{ height }}"{% endif %}{% if width %} data-width="{{ width }}"{% endif %}>
+  <div class="chart"{% if height %} data-height="{{ height|unlocalize }}"{% endif %}{% if width %} data-width="{{ width|unlocalize }}"{% endif %}>
     <canvas role="img" aria-label="{% if label %}{{ label }}{% else %}{% translate 'Chart' %}{% endif %}" data-chart="{{ chart.data }}" data-options="{{ chart.options }}" data-type="{{ type }}"{% if tooltip is not None %} data-tooltip="{{ tooltip|yesno:"true,false" }}"{% endif %} data-scripts="{% static 'basecoat_admin/js/chart.umd.min.js' %} {% static 'basecoat_admin/js/basecoat-chart.min.js' %}"></canvas>
   </div>
   <details class="chart-table">

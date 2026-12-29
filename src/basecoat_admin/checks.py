@@ -4,11 +4,14 @@ from typing import Any
 from django.apps import apps
 from django.conf import settings
 from django.core import checks
+from django.urls import get_resolver
 
 from .adapters.icons import exists
 from .adapters.settings import DEFAULTS, IGNORED, SETTINGS_NAME
+from .adapters.theme import read_theme
 from .adapters.values import load
-from .domain.theme import DEFAULT_STYLE, STYLES
+from .domain.errors import ThemeError
+from .domain.theme import DEFAULT_STYLE, PARTS, STYLES
 
 
 def check_installation(app_configs: Any, **kwargs: Any) -> list[checks.CheckMessage]:
@@ -32,40 +35,90 @@ def check_installation(app_configs: Any, **kwargs: Any) -> list[checks.CheckMess
 
 
 def check_settings(app_configs: Any, **kwargs: Any) -> list[checks.CheckMessage]:
-    config = getattr(settings, SETTINGS_NAME, {})
-    return [*_check_keys(config), *_check_style(config), *_check_theme(config), *_check_icons(config)]
+    return [message for name in _settings_names() for message in _check_dictionary(name)]
 
 
-def _check_keys(config: Mapping[str, Any]) -> Iterator[checks.CheckMessage]:
-    for key in sorted(set(config) - set(DEFAULTS) - IGNORED):
-        yield checks.Warning(f"{SETTINGS_NAME} has an unknown key {key!r}.", id="basecoat_admin.W001")
+def _settings_names() -> list[str]:
+    """The setting of the theme, and those of the project's own sites."""
+    if not apps.is_installed("django.contrib.admin"):
+        return [SETTINGS_NAME]
+    from django.contrib.admin.sites import all_sites
+
+    if getattr(settings, "ROOT_URLCONF", None):
+        _ = get_resolver().url_patterns  # A site may be made there.
+    own = {getattr(site, "settings_name", SETTINGS_NAME) for site in all_sites} - {SETTINGS_NAME}
+    return [SETTINGS_NAME, *sorted(own)]
 
 
-def _check_style(config: Mapping[str, Any]) -> Iterator[checks.CheckMessage]:
+def _check_dictionary(name: str) -> Iterator[checks.CheckMessage]:
+    config = getattr(settings, name, {})
+    yield from _check_keys(name, config)
+    yield from _check_style(name, config)
+    yield from _check_mode(name, config)
+    yield from _check_look(name)
+    yield from _check_icons(name, config)
+
+
+def _check_keys(name: str, config: Mapping[str, Any]) -> Iterator[checks.CheckMessage]:
+    unknown = [(name, key) for key in sorted(set(config) - set(DEFAULTS) - IGNORED)]
+    parts = {**DEFAULTS, "COLORS": dict.fromkeys(PARTS), "TOKENS": {"light": None, "dark": None}}
+    for part, known in parts.items():
+        if known and isinstance(known, dict) and isinstance(given := config.get(part), Mapping):
+            unknown += [(f"{name}[{part!r}]", key) for key in sorted(set(given) - set(known))]
+    for place, key in unknown:
+        yield checks.Warning(f"{place} has an unknown key {key!r}.", id="basecoat_admin.W001")
+
+
+def _check_style(name: str, config: Mapping[str, Any]) -> Iterator[checks.CheckMessage]:
     style = config.get("STYLE") or DEFAULT_STYLE
     if style not in STYLES:
         yield checks.Error(
-            f"{SETTINGS_NAME}['STYLE'] is {style!r}; it must be one of {', '.join(STYLES)}.",
-            id="basecoat_admin.E003",
+            f"{name}['STYLE'] is {style!r}; it must be one of {', '.join(STYLES)}.", id="basecoat_admin.E003"
         )
 
 
-def _check_theme(config: Mapping[str, Any]) -> Iterator[checks.CheckMessage]:
+def _check_mode(name: str, config: Mapping[str, Any]) -> Iterator[checks.CheckMessage]:
     theme = load(config.get("THEME"))
     if not callable(theme) and theme not in (None, "light", "dark"):
         yield checks.Error(
-            f"{SETTINGS_NAME}['THEME'] must be 'light', 'dark' or a function.", id="basecoat_admin.E004"
+            f"{name}['THEME'] must be 'light', 'dark' or a function.", id="basecoat_admin.E004"
         )
 
 
-def _check_icons(config: Mapping[str, Any]) -> Iterator[checks.CheckMessage]:
-    for name in sorted(_icon_names(config)):
-        if not exists(name):
-            yield checks.Warning(
-                f"The icon {name!r} in {SETTINGS_NAME} is unknown; a circle is shown instead.",
-                hint="Use a name from https://lucide.dev/icons.",
-                id="basecoat_admin.W002",
-            )
+def _check_look(name: str) -> Iterator[checks.CheckMessage]:
+    try:
+        read_theme(name, _Constants())
+    except ThemeError as error:
+        yield checks.Error(f"{name}: {error}", id="basecoat_admin.E005")
+
+
+class _Constants:
+    """The `Values` port without a request. What a function returns is not known then."""
+
+    def resolve(self, value: Any, *args: Any) -> Any:
+        loaded = load(value)
+        return None if callable(loaded) else loaded
+
+    def open(self, value: Any) -> tuple[Any, "_Constants"]:
+        return self.resolve(value), self
+
+    def allows(self, permission: Any) -> bool:
+        return True
+
+
+def _check_icons(name: str, config: Mapping[str, Any]) -> Iterator[checks.CheckMessage]:
+    for icon in sorted(_icon_names(config)):
+        if not exists(icon):
+            yield unknown_icon(icon, name)
+
+
+def unknown_icon(icon: str, place: str, obj: Any = None) -> checks.Warning:
+    return checks.Warning(
+        f"The icon {icon!r} in {place} is unknown; a circle is shown instead.",
+        hint="Use a name from https://lucide.dev/icons.",
+        obj=obj,
+        id="basecoat_admin.W002",
+    )
 
 
 def _icon_names(config: Mapping[str, Any]) -> set[str]:

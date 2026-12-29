@@ -96,6 +96,20 @@ def test_own_results(admin, configure):
     assert results(admin, "x") == [("boss: x", "", "")]
 
 
+def test_entries_of_the_navigation_without_a_model(admin, records, configure, monkeypatch):
+    site = django_admin.site
+    entry = {"name": "Sales", "object_name": "Sales", "admin_url": "/sales/", "view_only": True}
+    app = {"name": "Reports", "app_label": "reports", "app_url": "/r/", "has_module_perms": True}
+    apps = site.get_app_list
+    monkeypatch.setattr(
+        site, "get_app_list", lambda request, label=None: [{**app, "models": [entry]}, *apps(request, label)]
+    )
+    for models in (True, ["shop.product"]):
+        configure(COMMAND={"search_models": models})
+        assert "Teapot" in [title for title, *_ in results(admin, "teapot")]
+    assert ("Sales", "Reports", "/sales/") in results(admin, "sales")
+
+
 def test_only_for_staff(client, db):
     response = client.get(URL, {"s": "x"})
     assert response.status_code == 302

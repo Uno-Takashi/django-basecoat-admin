@@ -3,7 +3,7 @@
 Everything is in one dictionary, `BASECOAT_ADMIN`. All keys are optional.
 
 Almost every value may be a constant, a function that gets the request, or the dotted path of such a function. A text
-that is not the path of something importable is used as it is.
+that is not the path of something importable is used as it is, and so is every text that a function returns.
 
 ```python
 from django.templatetags.static import static
@@ -140,6 +140,7 @@ Colours of labels are `primary`, `secondary`, `success`, `info`, `warning`, `dan
 },
 ```
 
+- `badge` and `badge_variant` work for a group too.
 - `permission` is the name of a permission or a function that gets the request. A group without visible items disappears.
 - The current item is found from the address. `active` decides it yourself, with a value or a function.
 - `target` is the attribute of the link, for example `"_blank"`.
@@ -190,6 +191,8 @@ def search(request, term):
         return [SearchResult("Website", "Opens the shop", "/", "globe")]
     return []
 ```
+
+A `SearchResult` has a `title`, a `description`, a `link` and an `icon`.
 
 Records are only found in models that the user may view, through the queryset of their admin: at most 20 per model and 100
 in all.

@@ -4,6 +4,7 @@ import datetime
 import re
 
 import pytest
+from django import VERSION
 from django.contrib import admin as django_admin
 from django.contrib.auth.models import Permission
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -303,6 +304,16 @@ def test_confirmation_without_fields(admin, order):
     assert order.status == Order.Status.CANCELLED
 
 
+def test_an_empty_dialog_still_asks(admin, order, monkeypatch):
+    model_admin = django_admin.site._registry[Order]
+    monkeypatch.setattr(type(model_admin).cancel, "dialog", {})
+    url = f"{ORDERS}{order.pk}/cancel/"
+    assert f'href="{url}" data-action-dialog' in text(admin.get(ORDERS + f"{order.pk}/change/"))
+    assert "<h2" in text(admin.get(url, headers=FORM))
+    order.refresh_from_db()
+    assert order.status == Order.Status.NEW
+
+
 def test_dialog_with_a_file(admin):
     url = f"{ORDERS}import_orders/"
     assert 'enctype="multipart/form-data"' in text(admin.get(url, headers=FORM))
@@ -399,6 +410,42 @@ def test_an_address_of_django_cannot_be_taken(option, url_path, taken):
     assert [error.id for error in errors] == (["basecoat_admin.E011"] if taken else [])
 
 
+def test_unknown_icons_of_actions():
+    @action(icon="does_not_exist")
+    def one(self, request):
+        pass
+
+    @action(icon="check")
+    def two(self, request):
+        pass
+
+    menu = {"title": "More", "icon": "nope", "items": ["two"]}
+    messages = own_admin(actions_list=["one", menu], one=one, two=two).check()
+    assert [message.id for message in messages] == ["basecoat_admin.W002"] * 2
+    assert ["does_not_exist" in messages[0].msg, "nope" in messages[1].msg] == [True, True]
+
+
+@pytest.mark.parametrize(
+    ("options", "reported"),
+    [
+        ({"actions_list": ["one", {"title": "x", "items": ["two"]}]}, True),
+        ({"actions_row": ["one"], "actions_detail": ["two"]}, True),
+        ({"actions_row": ["one"], "actions_detail": ["one"]}, False),
+        ({"actions_list": ["one"], "actions_detail": ["two"]}, False),
+    ],
+)
+def test_two_actions_with_the_same_address(options, reported):
+    @action(url_path="two")
+    def one(self, request, object_id=None):
+        pass
+
+    def two(self, request, object_id=None):
+        pass
+
+    errors = own_admin(**options, one=one, two=two).check()
+    assert [error.id for error in errors] == (["basecoat_admin.E015"] if reported else [])
+
+
 def test_custom_urls():
     def view(request, model_admin):
         pass
@@ -423,3 +470,24 @@ def test_actions_without_permissions_need_access_to_the_object(admin, order, mon
     monkeypatch.setattr(model_admin, "has_view_permission", lambda request, obj=None: obj is None)
     assert admin.get(ORDERS).status_code == 200
     assert admin.get(f"{ORDERS}{order.pk}/receipt/").status_code == 403
+
+
+@pytest.mark.skipif(VERSION < (6, 1), reason="Actions above forms are new in Django 6.1")
+@pytest.mark.parametrize("chosen", ["", "print_label"])
+def test_buttons_next_to_save_do_not_run_the_action_above_the_form(admin, order, monkeypatch, chosen):
+    from django.contrib.admin import ActionLocation
+
+    @django_admin.action(description="Print a label", location=ActionLocation.CHANGE_FORM)
+    def print_label(modeladmin, request, queryset):
+        modeladmin.message_user(request, "Printed")
+
+    monkeypatch.setattr(django_admin.site._registry[Order], "actions", [print_label])
+    above = {"CHANGE_FORM-action": chosen, "_selected_action": order.pk}
+    data = form_data(order, note="Gift", **above)
+    page = text(
+        admin.post(f"{ORDERS}{order.pk}/change/", data | {"shop_order_save_and_pay": "1"}, follow=True)
+    )
+    order.refresh_from_db()
+    assert (order.note, order.status) == ("Gift", "paid")
+    assert "2026-1 is saved and paid." in page
+    assert "Printed" not in page

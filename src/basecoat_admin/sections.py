@@ -5,6 +5,7 @@ from typing import Any
 from django.contrib.admin.utils import display_for_field, display_for_value, label_for_field, lookup_field
 from django.contrib.auth import get_permission_codename
 from django.db.models import ForeignObjectRel, Model
+from django.forms.utils import pretty_name
 from django.http import HttpRequest
 from django.template.loader import render_to_string
 
@@ -61,7 +62,9 @@ class TableSection(BaseSection):
 
     def _header(self, name: str, model: type[Model]) -> Any:
         method = self._method(name)
-        return getattr(method, "short_description", name) if method else label_for_field(name, model)
+        if method:
+            return getattr(method, "short_description", pretty_name(name))
+        return label_for_field(name, model)
 
     def _cell(self, name: str, instance: Model) -> Any:
         if method := self._method(name):
