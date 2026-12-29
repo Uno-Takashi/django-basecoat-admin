@@ -1,9 +1,12 @@
 """Django's own scripts, which know the forms only by their ids and classes."""
 
 import datetime
+import re
 
 import pytest
-from example.library.models import Book, Loan
+from django import VERSION
+from django.contrib import admin as django_admin
+from example.library.models import Author, Book, Loan
 from playwright.sync_api import expect
 
 
@@ -121,3 +124,28 @@ def test_users_without_a_password(goto):
     expect(password).to_be_visible()
     page.get_by_label("Disabled").check()
     expect(password).to_be_hidden()
+
+
+@pytest.mark.skipif(VERSION < (6, 1), reason="Fields refer to the note from Django 6.1 on")
+def test_the_note_about_the_time_zone_belongs_to_its_fields(goto):
+    page = goto()
+    page.add_init_script("Date.prototype.getTimezoneOffset = () => -540")
+    goto("shop/order/add/")
+    for index in (0, 1):
+        expect(page.locator(f"#id_placed_{index}")).to_have_accessible_description(
+            re.compile("Enter times in")
+        )
+
+
+def test_dual_lists_in_a_table_can_be_read(goto, library, monkeypatch):
+    class BookInline(django_admin.TabularInline):
+        model = Book
+        fk_name = "author"
+        fields = ["title", "slug", "genres", "published", "price", "summary"]
+        filter_horizontal = ["genres"]
+        extra = 0
+
+    monkeypatch.setattr(django_admin.site._registry[Author], "inlines", [BookInline])
+    page = goto(f"library/author/{library.author_id}/change/")
+    for part in (".selector-available", ".selector-chosen"):
+        assert page.locator(f"#books-0 {part}").bounding_box()["width"] >= 200

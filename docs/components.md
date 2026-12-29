@@ -43,30 +43,34 @@ All templates are in `basecoat_admin/components/`:
 | Component | Values |
 |---|---|
 | `button.html` | `href`, or `submit`, `name`, `value`, `form`; `variant`, `size`, `icon`, `title`, `attrs` |
-| `card.html` | `title`, `description`, `title_icon`, `icon`, `label`, `action`, `footer`, `href`, `size` |
+| `card.html` | `title`, `description`, `title_icon`, `icon`, `label`, `action`, `footer`, `href`, `size`; `title_class`, `icon_class` |
 | `chart/bar.html`, `chart/line.html` | `data`, `options`, `height`, `width`, `label`, `tooltip` |
-| `container.html` | Centres its content |
-| `flex.html` | `col` for a column |
+| `container.html` | Centres its content, at most 1200 pixels wide |
+| `flex.html` | Its content in a row, or with `col` in a column |
 | `icon.html` | The name of the icon is the content |
 | `link.html` | `href`, `icon`, `external` |
 | `navigation.html` | `items` with `title`, `link`, `icon`, `active`; `label` |
-| `progress.html` | `title`, `description`, `value`, `color`; or `items` with `title`, `value`, `color` |
+| `progress.html` | `title`, `description`, `value`, `color`, `progress_class`; or `items` with `title`, `value`, `color` |
 | `separator.html` | `vertical` |
 | `table.html` | `table` with `headers`, `rows`, `empty`; `title`, `height` |
 | `text.html`, `title.html` | Only their content |
 | `tracker.html` | `data` with `color`, `tooltip`, `href`; `label`, `size` |
 
-All of them take `class`, except the table. Colours are the names of labels: `success`, `info`, `warning`, `danger` and so on.
+All of them take `class`, except the table. `size="small"` makes a button, a card or a tracker smaller. Colours are the names of labels: `success`, `info`, `warning`, `danger` and so on.
 
 Icons in your own markup: `{% icon "truck" %}`.
 
 ### Charts
 
 `data` and `options` are what [Chart.js](https://www.chartjs.org/docs/latest/) expects, as Python objects or as JSON.
-Colours, grid and tooltips follow the theme, in light and in dark. Up to eight series have their own colours.
+Texts, grid and tooltips follow the theme, in light and in dark. Up to eight series have fixed colours of their own;
+`borderColor` and `backgroundColor` in a dataset change them, for example to `"var(--primary)"`.
 
 - `label` is the name of the chart for screen readers. Every chart also offers its numbers as a table.
-- `suffixYAxis` in a dataset puts a unit behind the numbers.
+- `suffixYAxis` in a dataset puts a unit behind the numbers of its axis. `displayXAxis` and `displayYAxis` hide an axis with `False`,
+  and `maxTicksXLimit` limits the labels below.
+- `options={"indexAxis": "y"}` lays the bars down.
+- Axes of the type `time` do not work, because Chart.js needs another package for them. Use texts as labels.
 - The script of Chart.js is loaded only on pages with a chart.
 
 ### Components with their own data

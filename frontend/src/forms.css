@@ -118,6 +118,10 @@
       }
     }
   }
+  /* An address that opens a tab shows the tabs, too. */
+  :is(.form-tabs, .fieldset-tabs) > [role="tabpanel"] {
+    @apply scroll-mt-18;
+  }
 
   /* A line whose fields are all hidden by their conditions */
   .fieldset-body > .form-row:not(:has(> .field:not([hidden]))) {
@@ -137,6 +141,9 @@
 
       > :is(label, legend, .field-label) {
         @apply md:pt-2;
+      }
+      > legend {
+        @apply md:float-start; /* Otherwise it is no part of the grid. */
       }
       > .readonly {
         @apply md:pt-1.5;
@@ -185,6 +192,13 @@
   .readonly {
     @apply text-sm leading-relaxed wrap-anywhere whitespace-pre-line;
 
+    pre {
+      @apply whitespace-pre-wrap;
+    }
+    /* A column gets room for its longest word, so that no number breaks, but not for a long address. */
+    td & {
+      @apply max-w-80 wrap-break-word;
+    }
     > p {
       @apply whitespace-normal;
     }
@@ -200,7 +214,7 @@
   select.select[multiple] {
     @apply h-auto min-h-32 bg-none p-1;
     > option {
-      @apply rounded-sm px-2 py-1;
+      @apply checked:bg-accent rounded-sm px-2 py-1;
     }
   }
   .control > .input[type="number"] {
@@ -230,9 +244,6 @@
   }
 
   /* Inlines */
-  .inline-group {
-    @apply scroll-mt-20;
-  }
   .inline-paginator {
     @apply border-t px-6 py-3;
   }
@@ -249,7 +260,7 @@
       @apply flex flex-col gap-4;
     }
     > .inline-related > h3 {
-      @apply flex flex-wrap items-center gap-x-2 gap-y-1 text-sm;
+      @apply flex flex-wrap items-center gap-x-2 gap-y-1 text-sm wrap-anywhere;
       b {
         @apply font-medium;
       }
@@ -324,8 +335,8 @@
       :is(th, td):last-child {
         @apply pe-6;
       }
-      /* Without saved objects the first column is empty. */
-      &:not(:has(tr.has_original)) .original {
+      /* Without handles, titles and links the first column is empty. */
+      &:not(:has(.original > .drag-handle, .original > p > :not(.sr-only))) .original {
         @apply w-px p-0;
 
         + :is(th, td) {
@@ -357,6 +368,16 @@
       }
       .control {
         @apply min-w-32;
+        /* The table scrolls sideways instead of squeezing a field with buttons beside it, or the two lists. */
+        &:has(> .related-widget-wrapper > a) {
+          @apply min-w-64;
+        }
+        &:has(.selector) {
+          @apply min-w-60;
+        }
+        &:has(.selector:not(.stacked)) {
+          @apply md:min-w-xl;
+        }
         &:has(> [type="checkbox"]) {
           @apply min-w-0 pt-1.5;
         }

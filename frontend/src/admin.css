@@ -75,6 +75,9 @@
     @apply bg-warning/20 dark:bg-warning/30;
   }
 
+  .alert {
+    @apply wrap-anywhere;
+  }
   .alert[data-variant="success"] {
     @apply border-success/30 bg-success/5 text-success;
   }

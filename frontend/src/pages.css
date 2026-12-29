@@ -5,6 +5,8 @@
     @apply px-6;
   }
   .delete-confirmation .card {
+    @apply wrap-anywhere;
+
     h2 {
       @apply mb-2 text-sm font-semibold;
     }

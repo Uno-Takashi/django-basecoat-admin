@@ -1,6 +1,19 @@
 /* Buttons and menus of actions, and their dialog. */
 
 @layer components {
+  @media (width <= 30rem) {
+    /* The name of a model may be longer than a phone is wide. */
+    :is(.object-tools, .submit-row, dialog footer) :is(.btn, button),
+    .btn.addlink {
+      @apply h-auto max-w-full min-h-(--button-height) wrap-anywhere whitespace-normal;
+    }
+    dialog footer {
+      @apply flex-wrap;
+    }
+  }
+  .table-container:has(.row-actions) {
+    @apply scroll-pe-24;
+  }
   /* The actions of a row stay in sight while a wide table scrolls. */
   .row-actions {
     @apply bg-card sticky end-0 w-px py-1! text-end whitespace-nowrap;
@@ -8,7 +21,7 @@
     tr:hover > & {
       background: color-mix(in oklab, var(--muted) 50%, var(--card));
     }
-    tr:has(.action-select:checked) > & {
+    tr:is(.dragging, :has(.action-select:checked)) > & {
       @apply bg-muted;
     }
     /* Above the same column of the rows below. */

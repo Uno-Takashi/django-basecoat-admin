@@ -46,7 +46,7 @@
     }
   }
   .choices {
-    @apply flex flex-col gap-2.5;
+    @apply flex flex-col gap-2.5 wrap-anywhere;
 
     /* `inline` is Django's class, and also one of Tailwind's. */
     &.inline {
@@ -95,7 +95,7 @@
   }
 
   .file-upload {
-    @apply flex flex-col gap-2 text-sm;
+    @apply grid grid-cols-[minmax(0,1fr)] gap-2 text-sm wrap-anywhere;
     a {
       @apply underline underline-offset-4;
     }
@@ -115,8 +115,8 @@
 
   /* Date and time: the scripts add links after the field. */
   .datetime {
-    @apply flex flex-wrap gap-4;
-    > div {
+    @apply my-0 flex flex-wrap gap-4;
+    > span {
       @apply flex flex-wrap items-center gap-2;
       > label {
         @apply text-muted-foreground w-full text-xs font-normal;
@@ -164,6 +164,15 @@
     &::backdrop {
       @apply bg-transparent;
     }
+    /* Beside the field there is no room. */
+    @media (width < 48rem) {
+      position: fixed !important;
+      inset: 0 !important;
+      block-size: fit-content;
+      max-block-size: 100dvh;
+      margin: auto;
+      overflow-y: auto;
+    }
     h2 {
       @apply px-2 pb-2 text-sm font-medium;
     }
@@ -181,10 +190,12 @@
   .calendarnav-next {
     @apply relative z-10 size-7 overflow-hidden -indent-96;
   }
-  .calendarnav-previous {
+  .calendarnav-previous,
+  .calendarnav-next:dir(rtl) {
     background: url("../img/left.svg") center / 1rem no-repeat;
   }
-  .calendarnav-next {
+  .calendarnav-next,
+  .calendarnav-previous:dir(rtl) {
     background: url("../img/right.svg") center / 1rem no-repeat;
   }
   .calendar {
@@ -281,7 +292,7 @@
       @apply md:flex-row;
     }
     button {
-      @apply bg-background hover:bg-muted dark:bg-input/30 focus-visible:ring-ring/50 block size-8 cursor-pointer overflow-hidden rounded-md border -indent-96 outline-none focus-visible:ring-3 disabled:pointer-events-none disabled:opacity-50 max-md:rotate-90 rtl:rotate-180;
+      @apply bg-background hover:bg-muted dark:bg-input/30 focus-visible:ring-ring/50 block size-8 cursor-pointer overflow-hidden rounded-md border -indent-96 outline-none focus-visible:ring-3 disabled:pointer-events-none disabled:opacity-50 max-md:rotate-90 md:rtl:rotate-180;
     }
     .stacked & button {
       @apply rotate-90;
@@ -309,7 +320,8 @@
   .select2-selection--multiple {
     @apply border-input dark:bg-input/30 min-h-9 rounded-md border bg-transparent shadow-xs outline-none;
   }
-  .select2-selection--single {
+  /* Two classes, because Select2 has stronger rules for text from right to left. */
+  .select2-selection.select2-selection--single {
     @apply h-9;
     .select2-selection__rendered {
       @apply text-foreground px-2.5 text-sm leading-[2.125rem];
@@ -325,12 +337,23 @@
       @apply text-muted-foreground;
     }
   }
+  .select2-selection--multiple .select2-search__field {
+    @apply min-h-0;
+  }
   .select2-selection--multiple .select2-selection__choice {
     @apply bg-secondary text-secondary-foreground rounded-sm border-0 text-xs;
   }
   &.select2-container--focus .select2-selection,
   &.select2-container--open .select2-selection {
     @apply border-ring ring-ring/50 ring-3;
+
+    @media (forced-colors: active) {
+      outline: 2px solid Highlight;
+      outline-offset: -1px;
+    }
+  }
+  [aria-invalid="true"] + & .select2-selection.select2-selection {
+    @apply border-destructive;
   }
   .select2-dropdown {
     @apply bg-popover text-popover-foreground border-border rounded-md border text-sm shadow-md;
@@ -345,7 +368,7 @@
     @apply bg-transparent text-foreground p-1;
   }
   .select2-results__option {
-    @apply rounded-sm px-2 py-1.5;
+    @apply rounded-sm px-2 py-1.5 wrap-anywhere whitespace-normal;
   }
   .select2-results__option[aria-selected="true"] {
     @apply bg-transparent text-foreground font-medium;

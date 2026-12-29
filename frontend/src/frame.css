@@ -1,5 +1,16 @@
 /* The page around the content: sidebar, header, titles, home page, login. */
 
+/* The header and the buttons below a form would cover the field that gets the focus. The script measures them. */
+@layer base {
+  html {
+    scroll-padding-block: 4.5rem calc(var(--form-footer, 4rem) + 1rem);
+
+    @media (prefers-reduced-motion: reduce) {
+      scroll-behavior: auto;
+    }
+  }
+}
+
 @layer components {
   .skip-to-content-link {
     @apply bg-background text-foreground sr-only z-50 rounded-md border px-3 py-2 text-sm focus:not-sr-only focus:fixed focus:start-2 focus:top-2;
@@ -99,6 +110,9 @@
       @apply text-sidebar-foreground/60 truncate px-2 pt-2 text-xs;
     }
   }
+  .sidebar > nav > section:has(.nav-filter-box) {
+    @apply scroll-pt-14;
+  }
   .nav-filter-box {
     @apply bg-sidebar sticky top-0 z-10 p-2 pt-0;
   }
@@ -142,10 +156,26 @@
     }
   }
   .header-tools {
-    @apply ms-auto flex shrink-0 items-center gap-1;
+    @apply flex items-center justify-end gap-1 max-md:grow md:ms-auto md:shrink-0;
 
+    > * {
+      @apply shrink-0;
+    }
+    > a {
+      @apply whitespace-nowrap;
+    }
     .badge {
       @apply me-1;
+    }
+  }
+  #environment {
+    @apply block max-w-64 truncate;
+
+    /* Takes the room that is left, and on all but the smallest phones enough to be read. */
+    @media (width < 48rem) {
+      flex: 1 0 auto;
+      inline-size: clamp(0px, 100vw - 20rem, 3.5rem);
+      max-inline-size: max-content;
     }
   }
   .command-button {
@@ -168,7 +198,7 @@
     @apply truncate;
   }
   .command-description {
-    @apply text-muted-foreground ms-auto shrink-0 ps-3 text-xs;
+    @apply text-muted-foreground ms-auto max-w-1/2 shrink-0 truncate ps-3 text-xs;
   }
   .command [role="option"] {
     @apply w-full;
@@ -257,7 +287,7 @@
       li {
         @apply flex items-center gap-1 px-4 py-1.5;
         > span:first-child {
-          @apply min-w-0 flex-1 truncate;
+          @apply min-w-0 flex-1 wrap-anywhere;
           > a {
             @apply hover:underline;
           }
@@ -300,6 +330,11 @@
   /* Login and other pages outside of the admin */
   .corner-tools {
     @apply absolute end-4 top-4 z-10;
+
+    /* A project may have its own beside the name of the site. */
+    .standalone-brand:has(.theme-menu) ~ #container & {
+      @apply hidden;
+    }
   }
   body.outside {
     @apply bg-muted dark:bg-background flex min-h-svh flex-col;
