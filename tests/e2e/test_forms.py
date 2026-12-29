@@ -57,7 +57,9 @@ def test_dual_list(form, library):
 def test_autocomplete(form, library):
     form.locator(".field-author .select2-selection").click()
     form.locator(".select2-search__field").fill("wells")
-    form.locator(".select2-results__option", has_text="H. G. Wells").click()
+    options = form.locator(".select2-results__option")
+    expect(options).to_have_text(["H. G. Wells"])  # A click while the list changes chooses nothing.
+    options.click()
     form.get_by_role("button", name="Save and continue editing").first.click()
     expect(form.get_by_text("was changed successfully")).to_be_visible()
     library.refresh_from_db()
