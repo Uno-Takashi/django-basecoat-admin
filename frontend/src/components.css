@@ -76,6 +76,9 @@
   .dashboard-section {
     @apply mb-6 flex flex-col gap-4 xl:mb-0;
   }
+  .container {
+    @apply mx-auto w-full max-w-[1200px]!; /* Tailwind has a utility of the same name. */
+  }
   .component-title {
     @apply text-2xl font-semibold tracking-tight;
   }
@@ -156,7 +159,7 @@
     &[data-size="md"] {
       @apply h-6;
     }
-    &[data-size="sm"] {
+    &:is([data-size="sm"], [data-size="small"]) {
       @apply h-4;
     }
     > li {
@@ -176,6 +179,10 @@
 
     &[data-height] {
       @apply aspect-auto;
+    }
+    /* In a contrast theme every text has the same colour. The series keep theirs. */
+    @media (forced-colors: active) {
+      forced-color-adjust: none;
     }
     @media (scripting: none) {
       @apply hidden;

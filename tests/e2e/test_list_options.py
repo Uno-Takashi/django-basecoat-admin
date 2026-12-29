@@ -1,6 +1,8 @@
 import datetime
 
+import django
 import pytest
+from django.contrib import admin as django_admin
 from django.utils.timezone import make_aware
 from example.shop.models import Category, Customer, Order
 from playwright.sync_api import expect
@@ -53,6 +55,42 @@ def test_move_a_row_with_the_keyboard(categories):
     assert saved(categories) == expected
 
 
+@pytest.mark.skipif(django.VERSION < (6, 1), reason="Checks the permission for each row since Django 6.1")
+def test_rows_that_may_not_be_changed_keep_their_place(categories, monkeypatch):
+    model_admin = django_admin.site._registry[Category]
+    monkeypatch.setattr(model_admin, "list_editable", ["position", "name"])
+    monkeypatch.setattr(model_admin, "list_display", ["pk", "position", "name"])
+    monkeypatch.setattr(model_admin, "list_display_links", ["pk"])
+    monkeypatch.setattr(
+        model_admin, "has_change_permission", lambda request, obj=None: obj is None or obj.name != "Kitchen"
+    )
+    categories.reload()
+    rows = categories.locator("#result_list tbody tr:not(.row-errors)")
+    expect(rows.nth(1).locator(".drag-handle")).to_have_count(0)
+    categories.get_by_role("button", name="Move: Home").press("ArrowDown")
+    # An error brings the rows back, in their new order.
+    categories.locator("input[value=Garden]").fill("")
+    categories.evaluate("document.querySelector('#changelist-form').noValidate = true")
+    categories.get_by_role("button", name="Save").click()
+    expect(categories.locator(".errornote")).to_be_visible()
+    expect(rows.nth(1)).to_contain_text("Kitchen")
+    expect(rows.nth(0).locator("input[value=Office]")).to_be_visible()
+    categories.locator("input[id$=name]").last.fill("Garden")
+    assert saved(categories) == ["Office", "Kitchen", "Home", "Garden"]
+
+
+def test_an_action_asks_before_a_new_order_is_lost(categories):
+    asked = []
+    categories.on("dialog", lambda dialog: (asked.append(dialog.message), dialog.dismiss()))
+    categories.get_by_role("button", name="Move: Home").press("ArrowDown")
+    categories.locator(".action-select").first.check()
+    categories.locator("select[name=action]").select_option("delete_selected")
+    categories.get_by_role("button", name="Run").click()
+    assert len(asked) == 1
+    assert "unsaved changes" in asked[0]
+    assert names(categories)[0] == "Kitchen"
+
+
 def test_sections_of_a_row(goto, order):
     page = goto("shop/order/")
     button = page.get_by_role("button", name="Details: 2026-1")
@@ -75,3 +113,15 @@ def test_menu_in_a_cell(goto, order):
     page.get_by_role("button", name="1 orders").click()
     page.get_by_role("link", name="2026-1").click()
     expect(page.get_by_role("heading", name="Change order")).to_be_visible()
+
+
+def test_an_order_that_was_not_saved(categories):
+    categories.get_by_role("button", name="Move: Office").press("ArrowUp")
+    categories.get_by_role("link", name="Orders").first.click()
+    expect(categories.get_by_role("heading", name="Select order to change")).to_be_visible()
+    categories.go_back()
+    expect(categories.locator("#result_list")).to_be_visible()
+    shown = names(categories)
+    with categories.expect_navigation():  # Without a message if the browser has forgotten the new order
+        categories.get_by_role("button", name="Save").click()
+    assert [category.name for category in Category.objects.all()] == shown

@@ -42,6 +42,56 @@ Pages and components:
 - A permission that has the name of a module is still a permission
 - Login and password reset have their card for signed-in staff, too
 
+Keyboard and focus:
+
+- The header, the buttons of a form, the actions of a row and the filter of the sidebar no longer cover the field that has
+  the focus
+- Alt, Control or Command with an arrow key belong to the browser, in menus and tabs, too
+- The page does not scroll smoothly for users who have asked for less motion
+- An address that opens a tab shows the tabs
+
+Phones:
+
+- Calendars and clocks open in the middle of a narrow window, and stay inside every other one
+- Every button of the header can be reached. Long buttons, choices and words get several lines instead of a wider page
+- The search button and the name of the site have a name for screen readers
+
+Charts:
+
+- The tooltip shows the values of one place, and own options for points, axes, legend and title keep the colours of the
+  theme
+- Axes may have names, bars may lie, a value without neighbours is shown, and a chart without series keeps its grid
+- A chart that fails or a script that does not arrive leaves the rest of the page alone
+- Charts and the place of the sidebar wait for the stylesheets, which Safari does not do by itself
+
+Forms in the browser:
+
+- Conditions of fields know lists of two sides, dates with a time, files, groups with one choice, fields for yes and no with
+  choices, and a value before the name of the field
+- The question before unsaved changes are lost also comes for actions and for a new order, and is right while a page still
+  loads
+- A dialog that is closed while it is checked does nothing
+- The script leaves the tabs of other packages alone
+
+Look:
+
+- Fields with an addition and autocomplete fields turn red on errors, and chosen options in a list of several are marked
+  without the focus
+- Lists of two sides, related objects and long addresses can be read in tables. Lines of code stay in read-only fields
+- Labels stand beside all kinds of fields with `compressed_fields`
+- Links in the blocks `branding` and `nav-global` can be read, and the template from Django's tutorial gives one choice of the
+  colour scheme
+- Lists of two sides, autocomplete fields and the arrows of the calendar fit to text from right to left
+- On paper, tables and lists of values are whole, and the buttons of a form cover nothing
+- In the contrast themes of a system, fields, menus and search results show the focus
+- The component `container.html` centres its content, and `size="small"` makes a card smaller
+- Readable colours and one height where another package loads the stylesheets of Django again, and repairs for the markup of
+  django-admin-rangefilter, django-parler and of editors
+
+Licences:
+
+- The notices have the licence of Django, whose templates are the base of ours
+
 System checks:
 
 - `manage.py check` reports a look that no page could show, unknown keys inside a part of the settings, unknown icons of

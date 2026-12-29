@@ -1,4 +1,4 @@
-{% load basecoat_admin %}<{% if href %}a href="{{ href }}"{% else %}div{% endif %} class="card{% if class %} {{ class }}{% endif %}"{% if size == "sm" or size == "md" %} data-size="sm"{% endif %}>
+{% load basecoat_admin %}<{% if href %}a href="{{ href }}"{% else %}div{% endif %} class="card{% if class %} {{ class }}{% endif %}"{% if size == "small" or size == "sm" or size == "md" %} data-size="sm"{% endif %}>
 {% if title or description or action or label or icon %}
 <header>
   {% if title %}<h2{% if title_class %} class="{{ title_class }}"{% endif %}>{% if title_icon %}{% icon title_icon %}{% endif %}{{ title }}</h2>{% endif %}

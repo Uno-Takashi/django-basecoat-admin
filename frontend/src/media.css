@@ -11,6 +11,30 @@
     ::after {
       transition: none !important;
     }
+    /* Django loads the styles of Select2 only for screens, where the script puts it in place of a list. */
+    .row-actions,
+    .select2-container {
+      display: none !important;
+    }
+    /* What scrolls on a screen is cut off on paper. */
+    :is(body, #changelist-form, .table-container) {
+      max-block-size: none !important;
+      overflow: visible !important;
+    }
+    .form-footer {
+      position: static;
+    }
+    .selector :is(.selector-available, .selector-chooser) {
+      display: none !important;
+    }
+    .selector {
+      display: block;
+    }
+    select[multiple] {
+      block-size: auto;
+      max-block-size: none;
+      field-sizing: content;
+    }
   }
 
   @media (forced-colors: active) {
@@ -26,6 +50,28 @@
       color: HighlightText !important;
       background-color: Highlight !important;
       forced-color-adjust: none;
+
+      > .badge {
+        forced-color-adjust: auto;
+      }
+    }
+    /* Fields show the focus by the colour of their frame. */
+    :is(input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea):focus:not(
+        .selector select, .input-group input, .select2-search__field
+      ),
+    :is(.input-group, .selector-available, .selector-chosen):focus-within {
+      outline: 2px solid Highlight;
+      outline-offset: -1px;
+    }
+    .select2-results__option--highlighted.select2-results__option--highlighted {
+      color: HighlightText !important;
+      background-color: Highlight !important;
+      forced-color-adjust: none;
+    }
+    .command [role="option"].active,
+    :is(.filter, [data-filter-title], .calendar) .selected > a {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
     }
   }
 }

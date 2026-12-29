@@ -176,13 +176,13 @@
 
   /* Filters, in a sheet or beside the list */
   .filter-panel {
-    @apply bg-card text-card-foreground flex scroll-mt-20 flex-col gap-3 rounded-xl border p-4 text-sm shadow-xs;
+    @apply bg-card text-card-foreground flex flex-col gap-3 rounded-xl border p-4 text-sm shadow-xs;
 
     h2 {
       @apply font-medium;
     }
     #changelist-filter {
-      @apply scroll-mt-32;
+      @apply scroll-mt-12;
     }
     #changelist-filter-extra-actions {
       @apply flex flex-wrap gap-2 border-t pt-3;
@@ -197,7 +197,8 @@
       @apply min-h-0 flex-1 overflow-y-auto px-4;
     }
   }
-  .filter {
+  /* Templates of other packages and projects have only the attribute, as Django's own. */
+  :is(.filter, [data-filter-title]) {
     > summary {
       @apply focus-visible:ring-ring/50 flex cursor-pointer list-none items-center gap-2 rounded-md py-1 text-sm font-medium outline-none focus-visible:ring-3;
       &::-webkit-details-marker {
