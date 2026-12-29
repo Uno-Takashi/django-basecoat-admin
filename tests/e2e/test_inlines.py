@@ -67,10 +67,9 @@ def test_order_after_a_mistake(goto, order):
     page.locator("#id_number").fill("")
     page.get_by_role("button", name="Save and continue editing").click()
     expect(page.locator(".errornote")).to_be_visible()
-    values = page.locator("#lines-group tr.has_original select").evaluate_all(
-        "selects => selects.map((select) => select.selectedOptions[0].text)"
-    )
-    assert values == ["Teapot", "Knife", "Lamp"]
+    # The script sorts the rows a moment after they are shown.
+    chosen = page.locator("#lines-group tr.has_original option:checked")
+    expect(chosen).to_have_text(["Teapot", "Knife", "Lamp"])
 
 
 def test_a_new_row_goes_to_the_end(goto, order):
