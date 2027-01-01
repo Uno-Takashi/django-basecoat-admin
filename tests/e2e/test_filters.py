@@ -41,6 +41,15 @@ def settle(page) -> None:
     )
 
 
+def choose_ann(page) -> None:
+    """Waits for each answer of the server. The next one replaces the list, and a press in between is lost."""
+    bob = page.get_by_role("option", name="Bob")
+    expect(bob).to_be_visible()
+    page.locator(".select2-search__field").fill("An")
+    expect(bob).to_be_hidden()
+    page.get_by_role("option", name="Ann").click()
+
+
 def test_several_filters_at_once(goto, shop):
     page = goto("shop/customer/")
     page.get_by_label("Italy").check()
@@ -71,8 +80,7 @@ def test_autocomplete_in_the_sheet(goto, shop):
     page.locator("#changelist-filter .select2-selection").click()
     close = page.get_by_role("button", name="Close")
     assert close.bounding_box()["y"] < 50  # Basecoat places it by its order in the sheet.
-    page.locator(".select2-search__field").fill("An")
-    page.get_by_role("option", name="Ann").click()
+    choose_ann(page)
     apply(page)
     assert rows(page) == ["N1"]
 
@@ -185,11 +193,7 @@ def test_autocomplete_beside_the_list(goto, shop, monkeypatch):
     assert page.locator(".select2-dropdown").bounding_box()["x"] == pytest.approx(
         field.bounding_box()["x"], abs=2
     )
-    expect(
-        page.get_by_role("option", name="Bob")
-    ).to_be_visible()  # Two requests at once are too much for the database.
-    page.locator(".select2-search__field").fill("An")
-    page.get_by_role("option", name="Ann").click()
+    choose_ann(page)
     apply(page)
     assert rows(page) == ["N1"]
 
