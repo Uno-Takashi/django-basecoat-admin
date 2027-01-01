@@ -155,9 +155,8 @@ class AutocompleteSelectFilter(FormFieldFilter, admin.RelatedFieldListFilter):
 
     @cached_property
     def widget(self) -> Any:
-        attrs = {"aria-label": self.title}
-        if getattr(self.model_admin, "list_filter_sheet", False):
-            attrs["data-dropdown-parent"] = "#changelist-filter-results"  # The page below is inert.
+        # Filters can stand in a dialog, and the page below that is inert.
+        attrs = {"aria-label": self.title, "data-dropdown-parent": "#changelist-filter-results"}
         widget_class = AutocompleteSelectMultiple if self.multiple else AutocompleteSelect
         return widget_class(self.field, self.model_admin.admin_site, attrs=attrs)
 

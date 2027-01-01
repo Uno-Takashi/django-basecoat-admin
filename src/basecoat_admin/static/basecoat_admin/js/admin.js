@@ -317,7 +317,24 @@
     const chosen = $$('input:checked', dropdown).map((input) => input.parentElement.textContent.trim());
     summary.textContent = chosen.join(', ') || summary.dataset.empty;
   };
+  // Filters beside a list stand in a sheet while there is no room beside it. What is printed changes nothing.
+  const setUpFilterPanel = () => {
+    const panel = $('.filter-panel');
+    const sheet = $('#changelist-filter-sheet');
+    if (!panel || !sheet) return;
+    const parts = [...panel.children];
+    const wide = matchMedia('(width >= 80rem)');
+    const place = () => {
+      const target = wide.matches ? panel : sheet.firstElementChild;
+      if (matchMedia('print').matches || parts[0].parentElement === target) return;
+      if (sheet.open) sheet.close();
+      target.prepend(...parts);
+    };
+    place();
+    wide.addEventListener('change', place);
+  };
   const setUpFilters = () => {
+    setUpFilterPanel();
     // What filters nothing stays out of the address.
     document.addEventListener('formdata', ({ target, formData }) => {
       if (target !== $('#changelist-filter-form')) return;

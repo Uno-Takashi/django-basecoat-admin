@@ -441,8 +441,6 @@ def test_autocomplete(admin, shop, option):
     assert 'data-dropdown-parent="#changelist-filter-results"' in select
     assert "Ann" not in select
     assert page.count("admin/js/autocomplete.js") == 1
-    option(Order, list_filter_sheet=False)
-    assert "data-dropdown-parent" not in text(admin.get(ORDERS))
     option(Order, list_filter=[])
     assert "admin/js/autocomplete.js" not in text(admin.get(ORDERS))
 

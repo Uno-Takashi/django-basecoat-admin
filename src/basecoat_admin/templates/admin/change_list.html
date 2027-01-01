@@ -53,11 +53,7 @@
       <div class="changelist-bar">
         {% block search %}{% search_form cl %}{% endblock %}
         {% if cl.has_filters %}
-        {% if cl.model_admin.list_filter_sheet %}
-        <button type="button" class="btn" data-variant="outline" id="changelist-filter-button" data-open-dialog="changelist-filter-sheet">{% icon "list-filter" %}{% translate 'Filter' %}{% if cl.has_active_filters %}<span class="active-dot"><span class="sr-only">{% translate 'active' %}</span></span>{% endif %}</button>
-        {% else %}
-        <a href="#changelist-filter" class="btn xl:hidden" data-variant="outline" id="changelist-filter-button">{% icon "list-filter" %}{% translate 'Filter' %}</a>
-        {% endif %}
+        <button type="button" class="btn{% if not cl.model_admin.list_filter_sheet %} xl:hidden noscript:hidden{% endif %}" data-variant="outline" id="changelist-filter-button" data-open-dialog="changelist-filter-sheet">{% icon "list-filter" %}{% translate 'Filter' %}{% if cl.has_active_filters %}<span class="active-dot"><span class="sr-only">{% translate 'active' %}</span></span>{% endif %}</button>
         {% endif %}
       </div>
       {% block date_hierarchy %}{% if cl.date_hierarchy %}{% date_hierarchy cl %}{% endif %}{% endblock %}
@@ -79,15 +75,11 @@
     </div>
     {% block filters %}
     {% if cl.has_filters %}
-    {% if cl.model_admin.list_filter_sheet %}
+    {% if not cl.model_admin.list_filter_sheet %}<div class="filter-panel">{% include "admin/filter_panel.html" %}</div>{% endif %}
     <dialog class="sheet" id="changelist-filter-sheet" aria-labelledby="changelist-filter-header"><div>
-      {% include "admin/filter_panel.html" %}
-      <div id="changelist-filter-results" class="absolute inset-x-0 top-0"></div>
+      {% if cl.model_admin.list_filter_sheet %}{% include "admin/filter_panel.html" %}{% endif %}
       <button type="button" class="btn" data-variant="ghost" data-size="icon-sm" data-close-dialog aria-label="{% translate 'Close' %}">{% icon "x" %}</button>
     </div></dialog>
-    {% else %}
-    <div class="filter-panel">{% include "admin/filter_panel.html" %}</div>
-    {% endif %}
     {% endif %}
     {% endblock %}
   </div>
