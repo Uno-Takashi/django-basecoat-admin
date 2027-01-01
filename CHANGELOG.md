@@ -4,7 +4,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), the versions
 [Semantic Versioning](https://semver.org/). Only a major version changes what the
 [public interface](https://github.com/Uno-Takashi/django-basecoat-admin/blob/main/specs/001-basecoat-admin-theme/contracts/public-api.md) promises.
 
-## Unreleased
+## 1.1.0 (2027-01-01)
 
 - In windows narrower than 1280 pixels, filters that stand beside a list (`list_filter_sheet = False`, and admin classes
   that do not use the classes of this package) open in a card at the side with the button "Filter". They stood below the
