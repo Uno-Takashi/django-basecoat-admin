@@ -144,9 +144,9 @@ def test_the_dropdown_after_going_back(goto, shop):
 
 @pytest.mark.parametrize("width", [390, 1279])
 @pytest.mark.parametrize("path", ["library/book/", "shop/order/"])
-def test_filters_in_a_card(goto, shop, path, width):
+def test_filters_in_a_card(watched, goto, shop, path, width):
+    watched.set_viewport_size({"width": width, "height": 800})
     page = goto(path)
-    page.set_viewport_size({"width": width, "height": 800})
     button = page.locator("#changelist-filter-button")
     button.click()
     settle(page)
@@ -208,10 +208,10 @@ def test_filters_without_scripts(goto, browser):
     context.close()
 
 
-def test_own_filters_of_a_project(goto, monkeypatch):
+def test_own_filters_of_a_project(watched, goto, monkeypatch):
     monkeypatch.setattr(django_admin.site._registry[Book], "change_list_template", "library/own_filters.html")
+    watched.set_viewport_size({"width": 390, "height": 800})
     page = goto("library/book/")
-    page.set_viewport_size({"width": 390, "height": 800})
     expect(page.locator("#changelist-filter-button")).to_be_hidden()
     page.get_by_role("link", name="Only e-books").click()
     expect(page.locator("#result_list > tbody > tr")).to_have_count(1)
