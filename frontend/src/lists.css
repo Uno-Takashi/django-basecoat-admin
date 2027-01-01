@@ -7,6 +7,10 @@
     &[data-filter-panel] {
       @apply xl:grid xl:grid-cols-[minmax(0,1fr)_17rem] xl:items-start;
     }
+    /* A project can fill the template block `filters` with something else. That stays below the list. */
+    &:not(:has(#changelist-filter-sheet)) #changelist-filter-button {
+      @apply hidden;
+    }
   }
   .changelist-main {
     @apply flex min-w-0 flex-col gap-4;
@@ -174,15 +178,27 @@
     }
   }
 
-  /* Filters, in a sheet or beside the list */
+  /* Filters: in a sheet that looks like a card, or beside the list. Where there is no room beside it, the script moves
+     them into the sheet. */
+  #changelist-filter-sheet {
+    &:dir(rtl) {
+      --_sheet-travel: -2.5rem;
+    }
+    > * {
+      @apply inset-y-4 right-4 h-auto max-h-[calc(100dvh-2rem)] w-80 max-w-[calc(100%-2rem)] rounded-xl border rtl:right-auto rtl:left-4;
+    }
+  }
   .filter-panel {
-    @apply bg-card text-card-foreground flex flex-col gap-3 rounded-xl border p-4 text-sm shadow-xs;
+    @apply bg-card text-card-foreground relative flex flex-col gap-3 rounded-xl border p-4 text-sm shadow-xs;
+
+    @media (width < 80rem) and (scripting: enabled) {
+      &:has(~ #changelist-filter-sheet) {
+        @apply hidden;
+      }
+    }
 
     h2 {
       @apply font-medium;
-    }
-    #changelist-filter {
-      @apply scroll-mt-12;
     }
     #changelist-filter-extra-actions {
       @apply flex flex-wrap gap-2 border-t pt-3;

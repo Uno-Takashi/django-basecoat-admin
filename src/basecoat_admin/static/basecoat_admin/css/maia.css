@@ -893,6 +893,11 @@
   .dark\:hidden:is(html.dark *) {
     display: none;
   }
+  @media (scripting: none) {
+    .noscript\:hidden {
+      display: none;
+    }
+  }
 }
 :root {
   --radius: 0.625rem;
@@ -11433,6 +11438,9 @@
         align-items: flex-start;
       }
     }
+    &:not(:has(#changelist-filter-sheet)) #changelist-filter-button {
+      display: none;
+    }
   }
   .changelist-main {
     display: flex;
@@ -11733,7 +11741,28 @@
       color: var(--color-muted-foreground);
     }
   }
+  #changelist-filter-sheet:dir(rtl) {
+    --_sheet-travel: -2.5rem;
+  }
+  #changelist-filter-sheet > * {
+    inset-block: calc(var(--spacing) * 4);
+    right: calc(var(--spacing) * 4);
+    height: auto;
+    max-height: calc(100dvh - 2rem);
+    width: calc(var(--spacing) * 80);
+    max-width: calc(100% - 2rem);
+    border-radius: var(--radius-xl);
+    border-style: var(--tw-border-style);
+    border-width: 1px;
+    &:where(:dir(rtl), [dir="rtl"], [dir="rtl"] *) {
+      right: auto;
+    }
+    &:where(:dir(rtl), [dir="rtl"], [dir="rtl"] *) {
+      left: calc(var(--spacing) * 4);
+    }
+  }
   .filter-panel {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: calc(var(--spacing) * 3);
@@ -11747,12 +11776,14 @@
     color: var(--color-card-foreground);
     --tw-shadow: 0 1px 2px 0 var(--tw-shadow-color, rgb(0 0 0 / 0.05));
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+    @media (width < 80rem) and (scripting: enabled) {
+      &:has(~ #changelist-filter-sheet) {
+        display: none;
+      }
+    }
     h2 {
       --tw-font-weight: var(--font-weight-medium);
       font-weight: var(--font-weight-medium);
-    }
-    #changelist-filter {
-      scroll-margin-top: calc(var(--spacing) * 12);
     }
     #changelist-filter-extra-actions {
       display: flex;

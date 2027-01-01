@@ -316,11 +316,11 @@ def test_templates_around_the_list(admin, order, option):
 
 def test_layout_options(admin, order, option):
     page = text(admin.get(ORDERS))
-    assert '<dialog class="sheet" id="changelist-filter-sheet"' in page
+    assert "filter-panel" not in page
     assert "fullwidth" not in page
     option(Order, list_filter_sheet=False, list_fullwidth=True, show_add_link=False)
     page = text(admin.get(ORDERS))
-    assert "changelist-filter-sheet" not in page
+    assert 'filter-panel">' in page
     assert 'change-list fullwidth"' in page
     assert "addlink" not in page
 

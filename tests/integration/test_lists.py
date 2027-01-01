@@ -125,14 +125,17 @@ def test_filters(admin, books):
     assert "Hide counts" in text(admin.get(LIST, {"_facets": "True"}))
 
 
-def test_filters_in_a_sheet(admin, books, monkeypatch):
+def test_places_of_the_filters(admin, books, monkeypatch):
+    sheet, filters = '<dialog class="sheet" id="changelist-filter-sheet"', 'id="changelist-filter"'
     html = text(admin.get(LIST))
-    assert 'class="filter-panel"' in html
-    assert "changelist-filter-sheet" not in html
+    assert 'data-open-dialog="changelist-filter-sheet"' in html
+    # Beside the list. The script moves them into the sheet when there is no room.
+    assert html.index('filter-panel">') < html.index(filters) < html.index(sheet)
     monkeypatch.setattr(django_admin.site._registry[Book], "list_filter_sheet", True, raising=False)
     html = text(admin.get(LIST))
     assert 'data-open-dialog="changelist-filter-sheet"' in html
-    assert '<dialog class="sheet" id="changelist-filter-sheet"' in html
+    assert 'filter-panel">' not in html
+    assert html.index(sheet) < html.index(filters)
 
 
 def test_date_hierarchy(admin, books):

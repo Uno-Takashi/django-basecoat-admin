@@ -49,7 +49,7 @@ Use one of them at a time. `wrapper_class` puts a class around any of them. An e
 | `list_sections` | `()` | Content that opens below a row |
 | `list_sections_classes` | `""` | `"lg:grid-cols-2"`, 3 or 4 places the sections side by side |
 | `list_before_template`, `list_after_template` | `None` | Templates before and after the table |
-| `list_filter_sheet` | `True` | Filters open at the side. `False` places them beside the list |
+| `list_filter_sheet` | `True` | Filters open in a card at the side. `False` places them beside the list in windows that are at least 1280 pixels wide |
 | `list_fullwidth` | `False` | Uses the whole width of the window |
 | `ordering_field` | `None` | A number field. Rows can be dragged while the list is sorted by it |
 | `hide_ordering_field` | `False` | Hides the column of this field |
